@@ -144,7 +144,7 @@ test('expense with a receipt → add to invoice', async ({ page }) => {
   await row.getByRole('button', { name: vendor }).click();
   const details = page.getByRole('dialog', { name: vendor });
   await expect(details.getByRole('list', { name: 'Receipts' }).getByRole('link', { name: 'ticket.png' })).toBeVisible();
-  await details.getByRole('button', { name: 'Close' }).click();
+  await details.getByRole('button', { name: 'Close', exact: true }).click();
 
   await row.getByRole('checkbox', { name: `Choose ${vendor}` }).check();
   await page.getByRole('button', { name: /^Add to invoice/ }).click();

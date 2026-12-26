@@ -85,7 +85,7 @@ test('categorize expenses → review → apply selected', async ({ page }) => {
     .click();
   await expect(row(course)).toContainText('Applied');
   await expect(row(mystery).getByRole('button', { name: /^Apply/ })).toBeDisabled();
-  await dialog.getByRole('button', { name: 'Close' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
   // Only the category changed; amounts are as entered.
   const expenses = page.getByRole('table', { name: 'Expenses' });
@@ -143,7 +143,7 @@ test('read contract terms → apply rate and payment terms to a project', async 
   await expect(terms.getByRole('status')).toContainText(
     new RegExp(`Applied \\d changes to the contract and ${project}`),
   );
-  await terms.getByRole('button', { name: 'Close' }).click();
+  await terms.getByRole('button', { name: 'Close', exact: true }).click();
   await edit.getByRole('button', { name: 'Cancel' }).click();
 
   await page.goto(projectURL);

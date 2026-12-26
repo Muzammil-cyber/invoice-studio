@@ -169,7 +169,7 @@ test('an old version can be previewed and restored', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'History' }).click();
   await expect(versions.getByRole('button', { name: /^Version 3\s*Current/ })).toContainText('Restored from version 1');
   await expect(versions.getByRole('button')).toHaveCount(3);
-  await dialog.getByRole('button', { name: 'Close' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
   await deleteDesign(page, id);
 });

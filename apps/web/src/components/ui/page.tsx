@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -55,7 +56,10 @@ export function Badge({ tone = 'neutral', children }: { tone?: keyof typeof badg
 
 /**
  * A modal dialog built on the native <dialog> element (focus trapping and Escape
- * come from the browser). Render it with open={true} to show it.
+ * come from the browser). Render it with open={true} to show it. It closes with
+ * the header's close button or Escape; the header and footer stay in view and
+ * only the body scrolls. A click on the backdrop doesn't close it, so a
+ * half-filled form isn't lost to a stray click.
  */
 export function Dialog({
   open,
@@ -85,15 +89,26 @@ export function Dialog({
       onClose={onClose}
       aria-label={title}
       className={cn(
-        'm-auto w-full max-w-lg rounded-lg border border-line bg-panel p-0 text-ink shadow-paper backdrop:bg-black/40',
+        'm-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-hidden rounded-lg border border-line bg-panel p-0 text-ink shadow-paper backdrop:bg-black/40',
         className,
       )}
     >
-      <div className="border-b border-line px-5 py-4">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-5">
+          <h2 className="text-[15px] font-semibold">{title}</h2>
+          <button
+            type="button"
+            onClick={() => ref.current?.close()}
+            aria-label="Close dialog"
+            title="Close (Esc)"
+            className="grid size-8 shrink-0 place-items-center rounded-md text-ink-muted hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
       </div>
-      <div className="px-5 py-4">{children}</div>
-      {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
     </dialog>
   );
 }

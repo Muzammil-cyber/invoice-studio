@@ -116,7 +116,7 @@ test('Invoice editor: write descriptions from notes and review the draft', async
   await expect(review.getByRole('list', { name: 'Review findings' })).toContainText('no address');
   await review.getByRole('button', { name: 'Use this wording' }).click();
   await expect(review.getByText('Applied')).toBeVisible();
-  await review.getByRole('button', { name: 'Close' }).click();
+  await review.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Description, line 1' })).toHaveValue(
     'Design work as agreed, with deliverables listed in the details',
   );
