@@ -230,7 +230,9 @@ New library pieces: the `panel` variant of `amountDue` (props `showMeta`, `minHe
   Required components (line items, totals) can't be removed.
 - **Style overrides** (`components.<id>.style`): text colour and background (theme tokens, so
   dark variants still apply), padding, alignment and text scale. Text on the override
-  background must reach 3:1 (error) and should reach 4.5:1 (warning).
+  background is checked like the theme: below 3:1 and below 4.5:1 are both warnings. Low
+  contrast never blocks your own design (preview, PDF and saving all work), but designs the AI
+  proposes must reach 3:1, and it retries when they don't.
 - **Background shapes** (`decorations`): rectangles, circles (fill and/or outline) and lines,
   drawn in the page background behind all content, on every page or the first only. Validation
   warns when a shape behind the content area leaves text below 4.5:1 (muted text below 3:1),

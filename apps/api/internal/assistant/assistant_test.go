@@ -49,6 +49,19 @@ func TestCheckSpecCatchesOutOfRangeValues(t *testing.T) {
 	}
 }
 
+// People may keep low contrast in their own designs, but an AI proposal with
+// unreadable text is sent back for a fix.
+func TestCheckSpecRejectsUnreadableColours(t *testing.T) {
+	s := design.Builtins()[0]
+	s.Theme.Colors.Text = "#F5F5F5"
+	if design.HasErrors(design.Validate(s)) {
+		t.Fatal("a person's low-contrast design should only be warned about")
+	}
+	if !design.HasErrors(CheckSpec(s)) {
+		t.Fatal("an AI design with unreadable text should fail its check")
+	}
+}
+
 // The designspec-authoring skill documents every component type, variant and
 // font; this fails when the registry changes and the skill doesn't.
 func TestDesignSkillCoversRegistry(t *testing.T) {

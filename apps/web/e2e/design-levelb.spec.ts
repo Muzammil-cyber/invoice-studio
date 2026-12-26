@@ -173,3 +173,17 @@ test('an old version can be previewed and restored', async ({ page }) => {
 
   await deleteDesign(page, id);
 });
+
+test('low contrast is a warning: the preview keeps rendering', async ({ page }) => {
+  await openDesign(page, 'grid');
+  await page.getByText('Layout', { exact: true }).click();
+  await page.getByRole('button', { name: 'Select Notes' }).click();
+  // Default text on the accent colour is hard to read, but it's the person's call.
+  await page.getByRole('combobox', { name: 'Background' }).selectOption({ label: 'Accent' });
+  await expect(
+    page.getByRole('listitem').filter({ hasText: /Text colour “Text” on background “Accent” is hard to read/ }),
+  ).toBeVisible();
+  await expect(firstPage(page)).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Preview paused' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download PDF' })).toBeEnabled();
+});

@@ -125,6 +125,20 @@ func Validate(s Spec) []Issue {
 
 	out = append(out, checkDecorations(s)...)
 
+	out = append(out, contrastIssues(s, SeverityWarning)...)
+	return out
+}
+
+// contrastIssues checks that text stays readable on its background, in the
+// theme, the dark variant and every style override. Below 3:1 is reported with
+// severity hard: a warning for people's own designs (the design is theirs to
+// keep; the Checks panel still says it's hard to read), an error for designs
+// the AI proposes (see Unreadable).
+func contrastIssues(s Spec, hard Severity) []Issue {
+	var out []Issue
+	add := func(sev Severity, path, format string, args ...any) {
+		out = append(out, Issue{Severity: sev, Path: path, Message: fmt.Sprintf(format, args...)})
+	}
 	palettes := []struct {
 		path   string
 		colors Colors
@@ -136,7 +150,7 @@ func Validate(s Spec) []Issue {
 		}{"variants.dark.colors", s.Variants.Dark.Colors})
 	}
 	for _, p := range palettes {
-		out = append(out, checkContrast(p.path, p.colors)...)
+		out = append(out, checkContrast(p.path, p.colors, hard)...)
 	}
 
 	// Style overrides: text on its own background must stay readable in
@@ -163,12 +177,26 @@ func Validate(s Spec) []Issue {
 			if p.path != "theme.colors" {
 				where = " in the dark variant"
 			}
+			pair := fmt.Sprintf("Text colour “%s” on background “%s”", colourLabel(fg), colourLabel(bg))
 			switch {
 			case r < 3:
-				add(SeverityError, path, "%s text on %s is %.1f:1 contrast%s; pick colours at least 3:1 apart", fg, bg, r, where)
+				add(hard, path, "%s is hard to read (%.1f:1 contrast%s). Pick colours at least 3:1 apart%s", pair, r, where, contrastHint(fg, bg))
 			case r < 4.5:
-				add(SeverityWarning, path, "%s text on %s is %.1f:1 contrast%s; 4.5:1 or more reads better", fg, bg, r, where)
+				add(SeverityWarning, path, "%s is %.1f:1 contrast%s; 4.5:1 or more reads better", pair, r, where)
 			}
+		}
+	}
+	return out
+}
+
+// Unreadable returns the places where text falls below 3:1 contrast, as
+// errors. Designs the AI proposes must pass it; people's own designs only get
+// a warning from Validate.
+func Unreadable(s Spec) []Issue {
+	var out []Issue
+	for _, is := range contrastIssues(s, SeverityError) {
+		if is.Severity == SeverityError {
+			out = append(out, is)
 		}
 	}
 	return out
@@ -376,8 +404,8 @@ func checkProp(pk PropKind, val any) string {
 func fmtNum(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
 
 // Contrast rules (WCAG 2.x ratios): body text and labels need 4.5:1;
-// below 3:1 is an error because the document becomes hard to read.
-func checkContrast(path string, c Colors) []Issue {
+// below 3:1 is reported with severity hard (see contrastIssues).
+func checkContrast(path string, c Colors, hard Severity) []Issue {
 	var out []Issue
 	pairs := []struct{ fg, bg, name string }{
 		{c.Text, c.Background, "text on background"},
@@ -392,7 +420,7 @@ func checkContrast(path string, c Colors) []Issue {
 		}
 		switch {
 		case r < 3:
-			out = append(out, Issue{SeverityError, path, fmt.Sprintf("%s contrast is %.1f:1; it must be at least 3:1", p.name, r)})
+			out = append(out, Issue{hard, path, fmt.Sprintf("%s contrast is %.1f:1, which is hard to read; pick colours at least 3:1 apart", p.name, r)})
 		case r < 4.5:
 			out = append(out, Issue{SeverityWarning, path, fmt.Sprintf("%s contrast is %.1f:1; 4.5:1 or more reads better", p.name, r)})
 		}
@@ -426,4 +454,33 @@ func luminance(hex string) (float64, bool) {
 		return math.Pow((s+0.055)/1.055, 2.4)
 	}
 	return 0.2126*ch(1) + 0.7152*ch(3) + 0.0722*ch(5), true
+}
+
+// colourLabel names a colour as the Design Studio's menus do.
+func colourLabel(c string) string {
+	switch c {
+	case "text":
+		return "Text"
+	case "muted":
+		return "Secondary text"
+	case "accent":
+		return "Accent"
+	case "onAccent":
+		return "Text on accent"
+	case "background":
+		return "Paper"
+	case "surface":
+		return "Tint"
+	case "rule":
+		return "Rules"
+	}
+	return c // a #RRGGBB value
+}
+
+// contrastHint suggests a fix when one is obvious.
+func contrastHint(fg, bg string) string {
+	if bg == "accent" && fg != "onAccent" {
+		return ", for example text colour “Text on accent”"
+	}
+	return ""
 }

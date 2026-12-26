@@ -97,11 +97,20 @@ func TestStyleOverrideChecks(t *testing.T) {
 	if is := issuesAt(Validate(withStyle("totals", ComponentStyle{Fill: "accent", Color: "onAccent"})), SeverityError, "components.totals"); len(is) > 0 {
 		t.Fatalf("onAccent on accent: %v", is)
 	}
-	is := issuesAt(Validate(withStyle("notes", ComponentStyle{Fill: "accent"})), SeverityError, "components.notes.style")
-	if len(is) != 1 || !strings.Contains(is[0], "text text on accent") {
+	// Low contrast is the person's call: a warning from Validate, never a block.
+	notes := withStyle("notes", ComponentStyle{Fill: "accent"})
+	if is := issuesAt(Validate(notes), SeverityError, "components.notes.style"); len(is) > 0 {
+		t.Fatalf("low contrast must not block a person's design: %v", is)
+	}
+	if is := issuesAt(Validate(notes), SeverityWarning, "components.notes.style"); len(is) != 1 || !strings.Contains(is[0], "hard to read") {
+		t.Fatalf("low contrast should still be flagged: %v", is)
+	}
+	// The AI is held to readable colours.
+	is := issuesAt(Unreadable(notes), SeverityError, "components.notes.style")
+	if len(is) != 1 || !strings.Contains(is[0], "Text colour “Text” on background “Accent”") || !strings.Contains(is[0], "“Text on accent”") {
 		t.Fatalf("black text on ultramarine should fail: %v", is)
 	}
-	is = issuesAt(Validate(withStyle("notes", ComponentStyle{Color: "background"})), SeverityError, "components.notes.style")
+	is = issuesAt(Unreadable(withStyle("notes", ComponentStyle{Color: "background"})), SeverityError, "components.notes.style")
 	if len(is) != 1 || !strings.Contains(is[0], "at least 3:1") {
 		t.Fatalf("white text on white should fail: %v", is)
 	}

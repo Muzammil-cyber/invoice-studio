@@ -160,7 +160,6 @@ func TestValidateCatchesProblems(t *testing.T) {
 		"bad panel prop": mutate(func(s *Spec) {
 			s.Components["notes"] = Component{Type: "amountDue", Variant: "panel", Props: map[string]any{"showMeta": "yes"}}
 		}),
-		"unreadable text":    mutate(func(s *Spec) { s.Theme.Colors.Text = "#F5F5F5" }),
 		"band not first row": mutate(func(s *Spec) { s.Layout.Rows[0], s.Layout.Rows[1] = s.Layout.Rows[1], s.Layout.Rows[0] }),
 	}
 	for name, s := range cases {
@@ -185,5 +184,23 @@ func TestContrastRatio(t *testing.T) {
 	r, _ := ContrastRatio("#000000", "#FFFFFF")
 	if r < 20.9 || r > 21.1 {
 		t.Errorf("black on white = %.2f, want 21", r)
+	}
+}
+
+func TestUnreadableThemeIsAWarningButTheAIMustAvoidIt(t *testing.T) {
+	s, _ := Builtin("grid")
+	s.Theme.Colors.Text = "#F5F5F5"
+	if HasErrors(Validate(s)) {
+		t.Fatalf("low contrast must not block a person's design: %v", Validate(s))
+	}
+	warned := false
+	for _, is := range Validate(s) {
+		warned = warned || (is.Severity == SeverityWarning && strings.Contains(is.Message, "hard to read"))
+	}
+	if !warned {
+		t.Fatalf("low contrast should still be flagged: %v", Validate(s))
+	}
+	if !HasErrors(Unreadable(s)) {
+		t.Fatal("Unreadable should report light text on paper as an error")
 	}
 }

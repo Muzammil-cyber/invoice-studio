@@ -412,7 +412,8 @@ func CheckSpec(s design.Spec) []design.Issue {
 			issues = append(issues, design.Issue{Severity: design.SeverityError, Message: e.Error()})
 		}
 	}
-	return append(issues, design.Validate(s)...)
+	// The AI is held to readable colours; people may keep low contrast.
+	return append(append(issues, design.Validate(s)...), design.Unreadable(s)...)
 }
 
 func numbersToFloat(v any) any {

@@ -24,7 +24,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { Button, Segmented } from '@/components/ui/controls';
 import { MenuItem, MenuSeparator, Popover } from '@/components/ui/popover';
@@ -41,6 +41,7 @@ import { lastTemplate, rememberTemplate, SaveDesign, UnsavedChangesGuard } from 
 import { StylePanel, type Update } from '@/features/design-studio/style-panel';
 import { VersionHistory } from '@/features/design-studio/version-history';
 import { errorMessage, unwrap } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { useTheme } from '@/lib/theme';
 
 export const Route = createFileRoute('/design')({
@@ -103,7 +104,13 @@ function DesignStudio() {
   const variant: RenderRequestVariant = hasDark ? (variantPref ?? (isDark ? 'dark' : 'default')) : 'default';
 
   const preview = usePreview(spec, sample, variant, businessId);
-  const { ref: deskRef, fit } = useFitZoom(preview.data?.pageSize.width);
+  // While the design has a problem the renderer can't draw, keep the last good
+  // page on screen (faded) rather than an empty desk.
+  const lastGood = useRef(preview.data);
+  if (preview.data) lastGood.current = preview.data;
+  const shown = preview.data ?? lastGood.current;
+  const stale = !preview.data && !!shown;
+  const { ref: deskRef, fit } = useFitZoom(shown?.pageSize.width);
   const zoom = zoomPref ?? fit;
 
   const problems =
@@ -380,8 +387,20 @@ function DesignStudio() {
             <LoaderCircle className="size-3 animate-spin" /> Rendering
           </div>
         )}
-        {preview.data ? (
-          <Canvas preview={preview.data} spec={spec} zoom={zoom} selected={selected} onSelect={setSelected} />
+        {stale && (
+          <div
+            role="status"
+            className="sticky top-3 z-10 mx-auto mt-3 w-fit max-w-[90%] rounded-md border border-line bg-panel px-3 py-1.5 text-[13px] text-ink shadow"
+          >
+            {problems.length > 0
+              ? 'Preview paused: fix the problem under Checks to see your latest changes.'
+              : `Preview paused: ${errorMessage(preview.error)}`}
+          </div>
+        )}
+        {shown ? (
+          <div className={cn(stale && 'opacity-50 transition-opacity')}>
+            <Canvas preview={shown} spec={spec} zoom={zoom} selected={selected} onSelect={setSelected} />
+          </div>
         ) : preview.isError && problems.length === 0 ? (
           <div className="grid h-full place-items-center text-ink-muted">{errorMessage(preview.error)}</div>
         ) : null}
