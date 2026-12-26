@@ -43,7 +43,7 @@ wordmark; Work Sans for everything else, with tabular figures in the table.
 
 ```
 ┌──────────────────────────────────────────────┐
-│ [logo] Muzammil Loya                 Invoice │
+│ [logo] Northwind Studio              Invoice │
 │                                 INV-2027-001 │
 │                                              │
 │ Billed to                                    │
@@ -62,7 +62,7 @@ wordmark; Work Sans for everything else, with tabular figures in the table.
 │                             Total due  …     │
 │                                              │
 │ From                 Payment details         │
-│ Muzammil Loya        Account name  …         │
+│ Northwind Studio     Account name  …         │
 └──────────────────────────────────────────────┘
 ```
 
@@ -108,9 +108,9 @@ and anyone who likes an invoice that looks as if it came from a set of books.
 ```
 ┌──────────────────────────────────────────────┐
 │ [logo]                     ┌───────────────┐ │
-│ Muzammil Loya              │ Issued  5 Jan │ │
-│ Software engineering       │ Due    19 Jan │ │
-│ 12 Canal View, Lahore      │ Terms  Net 14 │ │
+│ Northwind Studio           │ Issued  5 Jan │ │
+│ Design and development     │ Due    19 Jan │ │
+│ 1 Sample Rd, Sampletown    │ Terms  Net 14 │ │
 │                            └───────────────┘ │
 │ ════════════════════════════════════════════ │ ← double rule, green
 │ Invoice                    Billed to         │
@@ -169,7 +169,7 @@ regular for text.
 
 ```
 ┌───────────────────────────┬──────────────────┐ ← panel runs to the
-│ [logo] Muzammil Loya      │ Amount due       │   top and right edges
+│ [logo] Northwind Studio   │ Amount due       │   top and right edges
 │                           │ $8,122.50        │
 │ Invoice                   │ Due 19 Jan 2027  │
 │ INV-2027-002              │                  │
@@ -219,3 +219,28 @@ New library pieces: the `panel` variant of `amountDue` (props `showMeta`, `minHe
 - The `missing` sample (`apps/api/internal/document/samples/missing.json`) has no logo,
   payment details, notes or tax IDs, a very long client name and address, and 0% tax. Every
   template must render it on one page (`TestMissingFieldsFixture`).
+
+---
+
+## Editing beyond templates (Level B), design files and versions
+
+- **Layout:** Design Studio's Layout tab edits the 12-column grid: reorder and remove rows,
+  change a cell's width and empty columns before it, reorder cells, set vertical alignment and
+  spacing, move a component to another cell or a new row, and add any registry component.
+  Required components (line items, totals) can't be removed.
+- **Style overrides** (`components.<id>.style`): text colour and background (theme tokens, so
+  dark variants still apply), padding, alignment and text scale. Text on the override
+  background must reach 3:1 (error) and should reach 4.5:1 (warning).
+- **Background shapes** (`decorations`): rectangles, circles (fill and/or outline) and lines,
+  drawn in the page background behind all content, on every page or the first only. Validation
+  warns when a shape behind the content area leaves text below 4.5:1 (muted text below 3:1),
+  when a shape at 50% opacity or more covers 25% or more of the content area, and when a shape
+  is off the page or invisible.
+- **Design files:** Export downloads the current spec (unsaved edits included) as
+  `<name>.invoice-design.json`. Import (`POST /api/v1/design/templates/import`) accepts up to
+  256 KB, checks `specVersion`, the JSON schema (no unknown fields) and `design.Validate`, then
+  saves a new template. Files are data only; nothing in them is run.
+- **Versions:** every save of a saved template is a version
+  (`GET /api/v1/design/templates/{id}/versions`, `.../versions/{version}`). Restoring
+  (`POST .../versions/{version}/restore`) saves the old design as a new version; history is
+  never rewritten.

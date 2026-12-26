@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # Invoice Studio: one image with the Go server, the embedded web app, the
-# pinned Typst renderer and the bundled fonts. No browser engine.
+# pinned Typst renderer, the bundled fonts and the PostgreSQL client tools
+# (pg_dump/pg_restore, for backups). No browser engine.
 
 # ── Web app ────────────────────────────────────────────────────────────────
 FROM node:26-alpine3.25 AS web
@@ -44,11 +45,26 @@ RUN CGO_ENABLED=0 go build -trimpath \
       -ldflags "-s -w -X invoice-studio/api/internal/httpapi.Version=${VERSION}" \
       -o /out/invoice-studio ./cmd/invoice-studio
 
+# ── PostgreSQL client tools ────────────────────────────────────────────────
+# The app only runs pg_dump and pg_restore, so only those two binaries reach the
+# runtime image (psql, pgbench, readline and ncurses stay behind: ~5 MB).
+# postgresql19-client must match the server's major version (pg_dump refuses to
+# dump a newer server). Change it together with the postgres image tag.
+FROM alpine:3.25 AS pgtools
+RUN apk add --no-cache postgresql19-client \
+    && mkdir /out \
+    && cp /usr/libexec/postgresql19/pg_dump /usr/libexec/postgresql19/pg_restore /out/
+
 # ── Runtime ────────────────────────────────────────────────────────────────
 FROM alpine:3.25
-RUN apk add --no-cache ca-certificates tzdata \
+# libpq, lz4-libs and zstd-libs are the shared libraries pg_dump and pg_restore
+# link against (ldd is checked below, so a missing one fails the build).
+RUN apk add --no-cache ca-certificates-bundle tzdata libpq lz4-libs zstd-libs \
     && addgroup -S app && adduser -S -G app -h /app app \
-    && mkdir -p /data && chown app:app /data
+    && mkdir -p /data /backups && chown app:app /data /backups
+COPY --from=pgtools /out/pg_dump /out/pg_restore /usr/local/bin/
+RUN ! ldd /usr/local/bin/pg_dump /usr/local/bin/pg_restore | grep -i "not found" \
+    && pg_dump --version && pg_restore --version
 COPY --from=typst /out/typst /usr/local/bin/typst
 COPY --from=server /out/invoice-studio /usr/local/bin/invoice-studio
 COPY --from=fonts /src/fonts /app/fonts
@@ -56,11 +72,12 @@ ENV APP_ENV=production \
     HTTP_ADDR=0.0.0.0:8080 \
     LOG_FORMAT=json \
     DATA_DIR=/data \
+    BACKUP_DIR=/backups \
     TYPST_BIN=/usr/local/bin/typst \
     FONT_DIR=/app/fonts
 USER app
 WORKDIR /app
-VOLUME /data
+VOLUME ["/data", "/backups"]
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD wget -qO- http://127.0.0.1:8080/api/v1/health >/dev/null || exit 1

@@ -39,6 +39,16 @@ export interface BusinessProfileInput {
   /** @maxLength 254 */
   email?: string;
   /**
+     * Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}
+     * @maxLength 60
+     */
+  estimateNumberFormat?: string;
+  /**
+     * Defaults to EST when the estimate format is left empty
+     * @maxLength 20
+     */
+  estimatePrefix?: string;
+  /**
      * Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)
      * @minLength 1
      * @maxLength 60
@@ -48,6 +58,11 @@ export interface BusinessProfileInput {
   invoicePrefix: string;
   /** @maxLength 200 */
   legalName?: string;
+  /**
+     * Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en
+     * @maxLength 10
+     */
+  locale?: string;
   /**
      * Name printed on invoices
      * @minLength 1

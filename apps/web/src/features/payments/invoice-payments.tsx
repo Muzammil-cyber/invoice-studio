@@ -76,7 +76,7 @@ function IssuedInvoicePayments({ invoiceId, currency, total, amountPaid, balance
         <h2 id={`payments-${invoiceId}`} className="text-[15px] font-semibold">
           Payments
         </h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {credit && !isZero(credit) && !paidInFull && (
             <Button
               size="sm"
@@ -97,10 +97,17 @@ function IssuedInvoicePayments({ invoiceId, currency, total, amountPaid, balance
         </div>
       </header>
 
-      <dl className="m-0 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line text-[13px]">
+      {/* Two columns with the balance on its own row, so large amounts and long
+          currency symbols fit the side panel without pushing it wider. */}
+      <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line text-[13px]">
         <Figure label="Total" value={formatMoney(totals.total, cur)} />
         <Figure label="Paid" value={formatMoney(totals.paid, cur)} />
-        <Figure label="Balance due" value={formatMoney(totals.balance, cur)} strong={!paidInFull} />
+        <Figure
+          label="Balance due"
+          value={formatMoney(totals.balance, cur)}
+          strong={!paidInFull}
+          className="col-span-2"
+        />
       </dl>
 
       <FormError>{apply.error ? errorMessage(apply.error) : null}</FormError>
@@ -171,9 +178,19 @@ function IssuedInvoicePayments({ invoiceId, currency, total, amountPaid, balance
   );
 }
 
-function Figure({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Figure({
+  label,
+  value,
+  strong,
+  className = '',
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  className?: string;
+}) {
   return (
-    <div className="grid gap-0.5 bg-panel px-3 py-2.5">
+    <div className={`grid min-w-0 gap-0.5 bg-panel px-3 py-2.5 ${className}`}>
       <dt className="text-[12px] text-ink-muted">{label}</dt>
       <dd className={strong ? 'm-0 text-[18px] font-semibold tabular-nums' : 'm-0 text-[15px] tabular-nums'}>
         {value}

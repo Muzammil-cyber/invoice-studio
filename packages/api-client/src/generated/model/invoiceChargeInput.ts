@@ -11,4 +11,9 @@ export interface InvoiceChargeInput {
   amount: string;
   /** @maxLength 100 */
   name: string;
+  /**
+     * Where the charge came from (expense:…). Send back what you received
+     * @maxLength 200
+     */
+  source?: string;
 }

@@ -99,10 +99,21 @@ type Cell struct {
 }
 
 type Component struct {
-	Type    string         `json:"type" doc:"Component type from the registry"`
-	Variant string         `json:"variant,omitempty"`
-	Visible *bool          `json:"visible,omitempty"`
-	Props   map[string]any `json:"props,omitempty"`
+	Type    string          `json:"type" doc:"Component type from the registry"`
+	Variant string          `json:"variant,omitempty"`
+	Visible *bool           `json:"visible,omitempty"`
+	Props   map[string]any  `json:"props,omitempty"`
+	Style   *ComponentStyle `json:"style,omitempty" doc:"Optional overrides of the theme for this component"`
+}
+
+// ComponentStyle overrides the theme for one component. Colours are theme
+// token names, so a dark variant still applies.
+type ComponentStyle struct {
+	Color     string   `json:"color,omitempty" enum:"text,muted,accent,onAccent,background" doc:"Text colour token"`
+	Fill      string   `json:"fill,omitempty" enum:"background,text,muted,accent,onAccent,rule,surface" doc:"Background colour token behind the component"`
+	Padding   *float64 `json:"padding,omitempty" minimum:"0" maximum:"20" doc:"Millimetres between the background's edge and the content"`
+	Align     string   `json:"align,omitempty" enum:"left,center,right" doc:"Text alignment within the cell"`
+	TextScale *float64 `json:"textScale,omitempty" minimum:"0.7" maximum:"1.6" doc:"Multiplies the theme's text sizes for this component"`
 }
 
 // IsVisible reports whether the component is shown (default true).

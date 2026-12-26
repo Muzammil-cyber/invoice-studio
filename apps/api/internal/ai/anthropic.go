@@ -1,0 +1,176 @@
+package ai
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+// anthropicProvider talks to the Claude API through the official SDK.
+type anthropicProvider struct {
+	client anthropic.Client
+	info   Info
+	key    string
+}
+
+func newAnthropic(c Config) *anthropicProvider {
+	opts := []option.RequestOption{
+		option.WithAPIKey(c.APIKey),
+		option.WithRequestTimeout(c.Timeout),
+		option.WithMaxRetries(1),
+	}
+	if c.BaseURL != "" {
+		opts = append(opts, option.WithBaseURL(c.BaseURL))
+	}
+	return &anthropicProvider{
+		client: anthropic.NewClient(opts...),
+		info:   Info{Provider: ProviderAnthropic, Model: c.Model, BaseURLHost: hostOf(c.BaseURL), MaxTokens: c.MaxTokens, Timeout: c.Timeout},
+		key:    c.APIKey,
+	}
+}
+
+func (p *anthropicProvider) Info() Info { return p.info }
+
+func (p *anthropicProvider) Complete(ctx context.Context, req Request) (*Response, error) {
+	maxTokens := req.MaxTokens
+	if maxTokens <= 0 {
+		maxTokens = p.info.MaxTokens
+	}
+	params := anthropic.MessageNewParams{
+		Model:     anthropic.Model(p.info.Model),
+		MaxTokens: int64(maxTokens),
+		Messages:  make([]anthropic.MessageParam, 0, len(req.Messages)),
+	}
+	if req.System != "" {
+		// The system prompt (base instructions + skills) is the same for every
+		// request of a feature, so cache it.
+		params.System = []anthropic.TextBlockParam{{Text: req.System, CacheControl: anthropic.NewCacheControlEphemeralParam()}}
+	}
+	for _, m := range req.Messages {
+		params.Messages = append(params.Messages, anthropicMessage(m))
+	}
+	for _, t := range req.Tools {
+		props, required, extra := splitObjectSchema(t.Schema)
+		params.Tools = append(params.Tools, anthropic.ToolUnionParam{OfTool: &anthropic.ToolParam{
+			Name:        t.Name,
+			Description: anthropic.String(t.Description),
+			InputSchema: anthropic.ToolInputSchemaParam{Properties: props, Required: required, ExtraFields: extra},
+			Strict:      anthropic.Bool(true),
+		}})
+	}
+	if req.Output != nil {
+		params.OutputConfig = anthropic.OutputConfigParam{Format: anthropic.JSONOutputFormatParam{Schema: req.Output.Schema}}
+	}
+
+	msg, err := p.client.Messages.New(ctx, params)
+	if err != nil {
+		return nil, p.mapError(ctx, err)
+	}
+	out := &Response{
+		Raw:   msg.ToParam(),
+		Usage: Usage{InputTokens: msg.Usage.InputTokens + msg.Usage.CacheReadInputTokens + msg.Usage.CacheCreationInputTokens, OutputTokens: msg.Usage.OutputTokens},
+	}
+	for _, block := range msg.Content {
+		switch b := block.AsAny().(type) {
+		case anthropic.TextBlock:
+			out.Text += b.Text
+		case anthropic.ToolUseBlock:
+			out.ToolCalls = append(out.ToolCalls, ToolCall{ID: b.ID, Name: b.Name, Input: json.RawMessage(b.JSON.Input.Raw())})
+		}
+	}
+	switch msg.StopReason {
+	case anthropic.StopReasonToolUse:
+		out.Stop = StopToolUse
+	case anthropic.StopReasonMaxTokens, anthropic.StopReasonModelContextWindowExceeded:
+		out.Stop = StopMaxTokens
+	case anthropic.StopReasonRefusal:
+		out.Stop = StopRefusal
+	default:
+		out.Stop = StopEnd
+	}
+	return out, nil
+}
+
+func anthropicMessage(m Message) anthropic.MessageParam {
+	if m.Role == RoleAssistant {
+		if raw, ok := m.Raw.(anthropic.MessageParam); ok {
+			return raw // thinking and tool-use blocks exactly as received
+		}
+		var blocks []anthropic.ContentBlockParamUnion
+		if m.Text != "" {
+			blocks = append(blocks, anthropic.NewTextBlock(m.Text))
+		}
+		for _, c := range m.ToolCalls {
+			blocks = append(blocks, anthropic.NewToolUseBlock(c.ID, c.Input, c.Name))
+		}
+		return anthropic.NewAssistantMessage(blocks...)
+	}
+	var blocks []anthropic.ContentBlockParamUnion
+	for _, r := range m.ToolResults {
+		blocks = append(blocks, anthropic.NewToolResultBlock(r.CallID, r.Content, r.IsError))
+	}
+	if m.Text != "" {
+		blocks = append(blocks, anthropic.NewTextBlock(m.Text))
+	}
+	return anthropic.NewUserMessage(blocks...)
+}
+
+// splitObjectSchema splits an object schema into the pieces the SDK's tool
+// input schema takes.
+func splitObjectSchema(s map[string]any) (any, []string, map[string]any) {
+	extra := map[string]any{}
+	var props any
+	var required []string
+	for k, v := range s {
+		switch k {
+		case "type":
+		case "properties":
+			props = v
+		case "required":
+			if r, ok := v.([]string); ok {
+				required = r
+			}
+		default:
+			extra[k] = v
+		}
+	}
+	return props, required, extra
+}
+
+func (p *anthropicProvider) mapError(ctx context.Context, err error) error {
+	if ctx.Err() != nil || errors.Is(err, context.DeadlineExceeded) {
+		return newError(ErrTimeout, "The AI provider did not answer in time. Try again, or raise AI_TIMEOUT.")
+	}
+	var apiErr *anthropic.Error
+	if errors.As(err, &apiErr) {
+		return statusError(apiErr.StatusCode, redact(apiErr.Error(), p.key))
+	}
+	return newError(ErrUnavailable, "The AI provider could not be reached: %s", redact(err.Error(), p.key))
+}
+
+// statusError turns an HTTP status from a provider into an Error with advice.
+func statusError(status int, detail string) *Error {
+	switch {
+	case status == http.StatusUnauthorized || status == http.StatusForbidden:
+		return newError(ErrAuth, "The AI provider rejected the API key. Check AI_API_KEY on the server.")
+	case status == http.StatusNotFound:
+		return newError(ErrBadRequest, "The AI provider doesn't know this model or address. Check AI_MODEL and AI_BASE_URL.")
+	case status == http.StatusTooManyRequests:
+		return newError(ErrRateLimit, "The AI provider is rate limiting requests. Wait a moment and try again.")
+	case status >= 400 && status < 500:
+		return newError(ErrBadRequest, "The AI provider refused the request (%d). Check AI_MODEL supports this feature. Details: %s", status, truncate(detail, 300))
+	default:
+		return newError(ErrUnavailable, "The AI provider had a problem (%d). Try again in a moment.", status)
+	}
+}
+
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "…"
+}

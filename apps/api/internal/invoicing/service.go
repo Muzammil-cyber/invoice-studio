@@ -175,6 +175,7 @@ func duplicate(ctx context.Context, q *dbq.Queries, id uuid.UUID, today time.Tim
 	if err != nil {
 		return src, err
 	}
+	d = d.withoutSources()
 	d.profile = dbq.BusinessProfile{ID: src.BusinessProfileID}
 	d.client = dbq.Client{ID: src.ClientID}
 	d.title, d.reference, d.notes, d.footer, d.templateID = src.Title, src.Reference, src.Notes, src.Footer, src.TemplateID
@@ -289,14 +290,14 @@ func toAPI(inv dbq.Invoice, lines []dbq.InvoiceLineItem, taxes []dbq.InvoiceTax,
 	for _, l := range lines {
 		out.Lines = append(out.Lines, InvoiceLine{
 			Description: l.Description, Details: l.Details, Quantity: l.Quantity.String(), Unit: l.Unit,
-			UnitPrice: priceString(l.UnitPrice, cur.MinorUnits), Amount: amt(l.Amount),
+			UnitPrice: priceString(l.UnitPrice, cur.MinorUnits), Amount: amt(l.Amount), Source: l.Source,
 		})
 	}
 	for _, t := range taxes {
 		out.Taxes = append(out.Taxes, InvoiceTax{Name: t.Name, Rate: t.Rate.String(), Amount: amt(t.Amount)})
 	}
 	for _, c := range charges {
-		out.Charges = append(out.Charges, InvoiceCharge{Name: c.Name, Amount: amt(c.Amount)})
+		out.Charges = append(out.Charges, InvoiceCharge{Name: c.Name, Amount: amt(c.Amount), Source: c.Source})
 	}
 	return out, nil
 }

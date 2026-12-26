@@ -9,4 +9,6 @@
 export interface InvoiceCharge {
   amount: string;
   name: string;
+  /** Where the charge came from; see InvoiceChargeInput.source */
+  source?: string;
 }

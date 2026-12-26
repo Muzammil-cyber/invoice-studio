@@ -1,4 +1,5 @@
 import {
+  getExportInvoicesCsvUrl,
   type InvoiceCurrencyTotals,
   type InvoiceListResult,
   type ListInvoicesParams,
@@ -6,12 +7,14 @@ import {
 } from '@invoice-studio/api-client';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { LoaderCircle, Plus, Search } from 'lucide-react';
+import { LoaderCircle, Plus, Repeat, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button, buttonVariants, Select } from '@/components/ui/controls';
 import { FormError, TextInput } from '@/components/ui/form';
 import { EmptyState, PageBody, PageHeader } from '@/components/ui/page';
 import { RowLink, Table, Td, Th } from '@/components/ui/table';
+import { CsvLink } from '@/features/export/csv-link';
+import { DraftsToReview } from '@/features/recurring/drafts-to-review';
 import { errorMessage, unwrap } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -68,16 +71,26 @@ export function InvoiceList({ search, onSearch }: { search: ListSearch; onSearch
       <PageHeader
         title="Invoices"
         actions={
-          <Link
-            to="/invoices/new"
-            search={search.client ? { client: search.client } : {}}
-            className={buttonVariants({ variant: 'primary' })}
-          >
-            <Plus className="size-3.5" /> New invoice
-          </Link>
+          <>
+            <Link to="/invoices/recurring" className={buttonVariants({})}>
+              <Repeat className="size-3.5" aria-hidden /> Recurring
+            </Link>
+            <CsvLink
+              path={getExportInvoicesCsvUrl()}
+              filters={{ status: params.status, client: params.client, q: params.q }}
+            />
+            <Link
+              to="/invoices/new"
+              search={search.client ? { client: search.client } : {}}
+              className={buttonVariants({ variant: 'primary' })}
+            >
+              <Plus className="size-3.5" /> New invoice
+            </Link>
+          </>
         }
       />
       <PageBody className="grid gap-5">
+        <DraftsToReview />
         <div className="flex flex-wrap items-center gap-3">
           <nav aria-label="Filter by status" className="flex rounded-md border border-line bg-panel p-0.5">
             {tabs.map((t) => (

@@ -1,0 +1,26 @@
+# Cloudflare Tunnel for Invoice Studio. Guide: docs/cloudflare-tunnel.md.
+#
+# cloudflared makes an outbound connection to Cloudflare, so the server needs no
+# open ports and no certificate of its own: Cloudflare terminates HTTPS.
+#
+#   cloudflared tunnel login
+#   cloudflared tunnel create invoice-studio        # prints the tunnel ID
+#   cloudflared tunnel route dns invoice-studio invoices.example.com
+#   cloudflared tunnel --config deploy/examples/cloudflared/config.yml run
+#
+# Replace <TUNNEL_ID> and the credentials path with the file `tunnel create` wrote.
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  # cloudflared on the host, app published on 127.0.0.1:8080 (docker-compose.vps.yml).
+  # If cloudflared runs as a container on the compose network instead, use
+  # http://app:8080.
+  - hostname: invoices.example.com
+    service: http://127.0.0.1:8080
+    originRequest:
+      connectTimeout: 10s
+      # Passes the public host to the app, which checks it on sign-in.
+      httpHostHeader: invoices.example.com
+  # Required last rule: anything else is a 404.
+  - service: http_status:404

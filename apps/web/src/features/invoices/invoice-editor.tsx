@@ -13,6 +13,8 @@ import { type ReactNode, useState } from 'react';
 import { Button, Segmented, Select } from '@/components/ui/controls';
 import { FormError, FormField, TextArea, TextInput } from '@/components/ui/form';
 import { Dialog } from '@/components/ui/page';
+import { ReviewDraftButton, WriteLinesButton } from '@/features/ai/invoice-assistant';
+import { InvoiceSourcesPanel } from '@/features/work/links';
 import { errorMessage, unwrap } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { invalidateInvoices, type SaveState, useAutosave } from './autosave';
@@ -55,6 +57,16 @@ export function InvoiceEditor({ invoice }: { invoice: Invoice }) {
         <Button variant="ghost" onClick={() => setDialog('delete')}>
           <Trash2 className="size-3.5" /> Delete draft
         </Button>
+        <ReviewDraftButton
+          invoiceId={server.id}
+          beforeReview={flush}
+          onApplySuggestion={(i, description) =>
+            set(
+              'lines',
+              form.lines.map((l, j) => (j === i ? { ...l, description } : l)),
+            )
+          }
+        />
         <Button onClick={() => void flush()} disabled={state === 'saving'}>
           Save
         </Button>
@@ -66,10 +78,21 @@ export function InvoiceEditor({ invoice }: { invoice: Invoice }) {
       <div className="min-h-0 overflow-y-auto border-r border-line bg-chrome">
         <div className="grid gap-6 px-5 py-5">
           {message && <FormError>{message}</FormError>}
+          <InvoiceSourcesPanel invoiceId={server.id} />
           <PartiesSection form={form} invoice={server} set={set} errors={errors} />
           <DetailsSection form={form} set={set} errors={errors} />
 
-          <Section title="Line items">
+          <Section
+            title="Line items"
+            aside={
+              <WriteLinesButton
+                invoiceId={server.id}
+                currency={form.currency}
+                lines={form.lines}
+                onApply={(lines) => set('lines', lines)}
+              />
+            }
+          >
             <LineItemsEditor
               lines={form.lines}
               onChange={(lines) => set('lines', lines)}

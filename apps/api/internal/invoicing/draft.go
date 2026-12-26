@@ -24,6 +24,7 @@ var maxAmount = decimal.New(1, 13)
 type line struct {
 	description, details, unit string
 	quantity, unitPrice        decimal.Decimal
+	source                     string // see InvoiceLineInput.Source
 }
 
 // draft is a validated InvoiceDraftInput with every default applied and amounts calculated.
@@ -43,7 +44,9 @@ type draft struct {
 	lines      []line
 	taxes      []money.Tax
 	charges    []money.Charge
-	result     money.Result // zero when there are no lines yet
+	// chargeSources[i] is where charges[i] came from (empty when typed).
+	chargeSources []string
+	result        money.Result // zero when there are no lines yet
 }
 
 // resolve validates a draft request and fills in defaults from the business
@@ -192,7 +195,7 @@ func resolve(ctx context.Context, q *dbq.Queries, in InvoiceDraftInput, today ti
 
 	for i, l := range in.Lines {
 		loc := fmt.Sprintf("body.lines[%d]", i)
-		ln := line{description: strings.TrimSpace(l.Description), details: strings.TrimSpace(l.Details), unit: strings.TrimSpace(l.Unit)}
+		ln := line{description: strings.TrimSpace(l.Description), details: strings.TrimSpace(l.Details), unit: strings.TrimSpace(l.Unit), source: cleanSource(l.Source)}
 		if ln.description == "" {
 			fe.add(loc+".description", "describe the work or product")
 		}
@@ -232,6 +235,7 @@ func resolve(ctx context.Context, q *dbq.Queries, in InvoiceDraftInput, today ti
 			fe.add(loc+".amount", "%s amounts have at most %d decimal places", cur.Code, cur.MinorUnits)
 		}
 		d.charges = append(d.charges, money.Charge{Name: name, Amount: v})
+		d.chargeSources = append(d.chargeSources, cleanSource(c.Source))
 	}
 
 	if len(fe) > 0 {
@@ -249,6 +253,16 @@ func resolve(ctx context.Context, q *dbq.Queries, in InvoiceDraftInput, today ti
 		d.result = res
 	}
 	return d, nil
+}
+
+// cleanSource keeps a line source short and printable; sources are internal
+// references, never shown on documents.
+func cleanSource(s string) string {
+	s = strings.TrimSpace(s)
+	if len(s) > 200 {
+		return ""
+	}
+	return s
 }
 
 // parseAmount parses a non-negative decimal string with at most places decimals.
@@ -299,7 +313,7 @@ func writeChildren(ctx context.Context, q *dbq.Queries, id uuid.UUID, d draft) e
 	for i, l := range d.lines {
 		if err := q.CreateInvoiceLineItem(ctx, dbq.CreateInvoiceLineItemParams{
 			InvoiceID: id, Position: int32(i), Description: l.description, Details: l.details,
-			Quantity: l.quantity, Unit: l.unit, UnitPrice: l.unitPrice, Amount: d.result.Lines[i],
+			Quantity: l.quantity, Unit: l.unit, UnitPrice: l.unitPrice, Amount: d.result.Lines[i], Source: l.source,
 		}); err != nil {
 			return err
 		}
@@ -314,7 +328,11 @@ func writeChildren(ctx context.Context, q *dbq.Queries, id uuid.UUID, d draft) e
 		}
 	}
 	for i, c := range d.charges {
-		if err := q.CreateInvoiceCharge(ctx, dbq.CreateInvoiceChargeParams{InvoiceID: id, Position: int32(i), Name: c.Name, Amount: c.Amount}); err != nil {
+		source := ""
+		if i < len(d.chargeSources) {
+			source = d.chargeSources[i]
+		}
+		if err := q.CreateInvoiceCharge(ctx, dbq.CreateInvoiceChargeParams{InvoiceID: id, Position: int32(i), Name: c.Name, Amount: c.Amount, Source: source}); err != nil {
 			return err
 		}
 	}
@@ -333,13 +351,27 @@ func fromStored(inv dbq.Invoice, lines []dbq.InvoiceLineItem, taxes []dbq.Invoic
 		d.discount = &money.Discount{Kind: money.DiscountKind(*inv.DiscountKind), Value: *inv.DiscountValue}
 	}
 	for _, l := range lines {
-		d.lines = append(d.lines, line{description: l.Description, details: l.Details, unit: l.Unit, quantity: l.Quantity, unitPrice: l.UnitPrice})
+		d.lines = append(d.lines, line{description: l.Description, details: l.Details, unit: l.Unit, quantity: l.Quantity, unitPrice: l.UnitPrice, source: l.Source})
 	}
 	for _, t := range taxes {
 		d.taxes = append(d.taxes, money.Tax{Name: t.Name, Rate: t.Rate})
 	}
 	for _, c := range charges {
 		d.charges = append(d.charges, money.Charge{Name: c.Name, Amount: c.Amount})
+		d.chargeSources = append(d.chargeSources, c.Source)
 	}
 	return d, nil
+}
+
+// withoutSources drops where lines and charges came from: a copy of an
+// invoice is not billed from the original's work or expenses.
+func (d draft) withoutSources() draft {
+	lines := make([]line, len(d.lines))
+	for i, l := range d.lines {
+		l.source = ""
+		lines[i] = l
+	}
+	d.lines = lines
+	d.chargeSources = nil
+	return d
 }

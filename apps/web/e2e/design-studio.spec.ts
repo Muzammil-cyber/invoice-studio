@@ -9,20 +9,26 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('shows a live preview of the chosen template', async ({ page }) => {
-  await expect(page.getByRole('button', { name: /^Spec/, pressed: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Change design (current: Spec)' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Select Masthead' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Select Line items' })).toBeVisible();
 });
 
 test('switching template updates the URL and the preview', async ({ page }) => {
   const before = await firstPage(page).getAttribute('src');
-  await page.getByRole('button', { name: /^Grid/ }).click();
+  await page.getByRole('button', { name: /^Change design/ }).click();
+  const gallery = page.getByRole('dialog', { name: 'Choose a design' });
+  await expect(gallery.getByRole('button', { name: /^Spec/, pressed: true })).toBeVisible();
+  await gallery.getByRole('searchbox', { name: 'Search designs' }).fill('swiss');
+  await gallery.getByRole('button', { name: /^Grid/ }).click();
+  await expect(gallery).toBeHidden();
   await expect(page).toHaveURL(/template=grid/);
-  await expect(page.getByRole('button', { name: /^Grid/, pressed: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Change design (current: Grid)' })).toBeVisible();
   await expect(firstPage(page)).not.toHaveAttribute('src', before ?? '');
 });
 
 test('a long invoice flows onto a second page', async ({ page }) => {
+  await page.getByRole('button', { name: 'View options' }).click();
   await page.getByText('30 lines', { exact: true }).click();
   await expect(page.getByRole('img', { name: 'Page 2 of 2' })).toBeVisible();
 });

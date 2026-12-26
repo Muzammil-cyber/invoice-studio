@@ -40,6 +40,18 @@ export interface BusinessProfile {
   defaultTemplateId: string;
   /** @maxLength 254 */
   email?: string;
+  /** The number the next estimate created this year would get */
+  estimateNumberExample: string;
+  /**
+     * Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}
+     * @maxLength 60
+     */
+  estimateNumberFormat?: string;
+  /**
+     * Defaults to EST when the estimate format is left empty
+     * @maxLength 20
+     */
+  estimatePrefix?: string;
   id: string;
   /**
      * Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)
@@ -52,6 +64,11 @@ export interface BusinessProfile {
   isDefault: boolean;
   /** @maxLength 200 */
   legalName?: string;
+  /**
+     * Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en
+     * @maxLength 10
+     */
+  locale?: string;
   logoFileId?: string;
   /** Where to download the logo, when there is one */
   logoUrl?: string;

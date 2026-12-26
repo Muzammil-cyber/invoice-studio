@@ -14,6 +14,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"invoice-studio/api/internal/db/dbq"
+	"invoice-studio/api/internal/finance"
 	"invoice-studio/api/internal/money"
 )
 
@@ -417,7 +418,8 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in PaymentUpdate) (P
 }
 
 // Void voids a payment and releases its allocations: the invoices it paid owe
-// that money again. The payment and its allocations stay on record.
+// that money again. Its settlements (where it landed) are voided with it, with
+// their transactions and FX differences. Everything stays on record.
 func (s *Service) Void(ctx context.Context, id uuid.UUID, reason string) (PaymentDetail, error) {
 	reason = strings.TrimSpace(reason)
 	if reason == "" {
@@ -452,8 +454,14 @@ func (s *Service) Void(ctx context.Context, id uuid.UUID, reason string) (Paymen
 				return err
 			}
 		}
+		// Where it landed goes too: its settlements, their deposit and fee
+		// transactions and FX differences, each with its own audit entry.
+		settlements, err := finance.VoidPaymentSettlements(ctx, q, pay.ID, "Payment voided: "+reason)
+		if err != nil {
+			return err
+		}
 		if err := audit(ctx, q, "payment.voided", "payment", pay.ID, map[string]any{
-			"reason": reason, "releasedInvoiceIds": ids,
+			"reason": reason, "releasedInvoiceIds": ids, "voidedSettlements": settlements,
 		}); err != nil {
 			return err
 		}

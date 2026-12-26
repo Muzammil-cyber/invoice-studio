@@ -1,6 +1,6 @@
 import type { Colors, Spec, TemplateSummary } from '@invoice-studio/api-client';
 import { ColorField, Field, PanelSection, Range, Segmented, Select } from '@/components/ui/controls';
-import { cn } from '@/lib/cn';
+import { TemplatePicker } from './template-picker';
 
 export type Update = (fn: (draft: Spec) => void) => void;
 
@@ -39,25 +39,9 @@ export function StylePanel({
     });
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div>
       <PanelSection title="Template">
-        <div className="grid gap-1.5">
-          {templates.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onTemplate(t.id)}
-              aria-pressed={t.id === templateId}
-              className={cn(
-                'rounded-md border px-3 py-2 text-left transition-colors',
-                t.id === templateId ? 'border-accent bg-accent-soft' : 'border-line bg-panel hover:border-line-strong',
-              )}
-            >
-              <div className="text-[13px] font-medium">{t.name}</div>
-              <div className="mt-0.5 line-clamp-2 text-[12px] text-ink-muted">{t.description}</div>
-            </button>
-          ))}
-        </div>
+        <TemplatePicker templates={templates} templateId={templateId} onTemplate={onTemplate} />
       </PanelSection>
 
       <PanelSection title="Page">

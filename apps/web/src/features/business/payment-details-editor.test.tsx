@@ -34,7 +34,7 @@ function Harness({ initial, errors = {} }: { initial: PaymentRow[]; errors?: Rec
 
 describe('PaymentDetailsEditor', () => {
   it('edits, reorders, removes and adds rows', () => {
-    render(<Harness initial={[newRow('Bank', 'Meezan'), newRow('IBAN', 'PK00')]} />);
+    render(<Harness initial={[newRow('Bank', 'Example Bank'), newRow('IBAN', 'DE00')]} />);
     const value = (n: number) => (screen.getByLabelText(`Label, row ${n}`) as HTMLInputElement).value;
 
     fireEvent.change(screen.getByLabelText('Value, row 1'), { target: { value: 'HBL' } });

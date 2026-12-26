@@ -9,7 +9,7 @@ import {
 } from '@invoice-studio/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useBlocker } from '@tanstack/react-router';
-import { LoaderCircle, Save, Trash2 } from 'lucide-react';
+import { LoaderCircle, Save } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/controls';
 import { FormError, FormField, TextInput } from '@/components/ui/form';
@@ -41,18 +41,24 @@ type Props = {
   changed: boolean;
   /** Called with the template now open, after saving a copy or deleting. */
   onOpen: (id: string) => void;
+  /** The dialog on screen: the header's menu opens them. */
+  dialog: SaveDialog;
+  onDialog: (dialog: SaveDialog) => void;
 };
+
+export type SaveDialog = 'copy' | 'delete' | null;
 
 /**
  * Save controls. Built-in templates can't change, so edits to one are saved as
  * a new design; your own designs save a new version in place.
  */
-export function SaveDesign({ spec, template, changed, onOpen }: Props) {
+export function SaveDesign({ spec, template, changed, onOpen, dialog, onDialog }: Props) {
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
-  const [naming, setNaming] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const naming = dialog === 'copy';
+  const confirmDelete = dialog === 'delete';
+  const closeDialog = () => onDialog(null);
 
   async function refresh(id: string) {
     await Promise.all([
@@ -77,14 +83,14 @@ export function SaveDesign({ spec, template, changed, onOpen }: Props) {
   async function saveCopy(name: string) {
     const saved = unwrap(await createTemplate({ name, spec }));
     await refresh(saved.id);
-    setNaming(false);
+    closeDialog();
     onOpen(saved.id);
   }
 
   async function remove() {
     await deleteTemplate(template.id);
     await qc.invalidateQueries({ queryKey: getListTemplatesQueryKey() });
-    setConfirmDelete(false);
+    closeDialog();
     onOpen(template.basedOn || 'grid');
   }
 
@@ -96,35 +102,27 @@ export function SaveDesign({ spec, template, changed, onOpen }: Props) {
         </span>
       )}
       {template.builtin ? (
-        <Button variant={changed ? 'primary' : 'secondary'} onClick={() => setNaming(true)}>
+        <Button variant={changed ? 'primary' : 'secondary'} onClick={() => onDialog('copy')}>
           <Save className="size-3.5" /> Save as new design
         </Button>
       ) : (
-        <>
-          <Button variant="ghost" size="icon" aria-label="Delete this design" onClick={() => setConfirmDelete(true)}>
-            <Trash2 className="size-3.5" />
-          </Button>
-          <Button variant="secondary" onClick={() => setNaming(true)}>
-            Save a copy
-          </Button>
-          <Button variant="primary" onClick={saveInPlace} disabled={!changed || saving}>
-            {saving ? <LoaderCircle className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
-            {changed ? 'Save' : 'Saved'}
-          </Button>
-        </>
+        <Button variant="primary" onClick={saveInPlace} disabled={!changed || saving}>
+          {saving ? <LoaderCircle className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+          {changed ? 'Save' : 'Saved'}
+        </Button>
       )}
       <NameDialog
         open={naming}
         initial={template.builtin ? `My ${template.name}` : `${template.name} copy`}
         builtinName={template.builtin ? template.name : undefined}
-        onClose={() => setNaming(false)}
+        onClose={closeDialog}
         onSave={saveCopy}
       />
       <ConfirmDialog
         open={confirmDelete}
         title={`Delete ${template.name}?`}
         confirm="Delete design"
-        onClose={() => setConfirmDelete(false)}
+        onClose={closeDialog}
         onConfirm={remove}
       >
         It disappears from your design lists. Invoices already issued keep their design, and drafts using it keep it

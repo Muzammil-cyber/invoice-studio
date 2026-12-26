@@ -1,0 +1,290 @@
+{
+  "specVersion": 1,
+  "id": "levelb",
+  "name": "Level B edits",
+  "description": "Grid with Level B edits: rearranged rows, new spans, style overrides and background shapes.",
+  "page": {
+    "size": "a4",
+    "margins": {
+      "top": 16,
+      "right": 16,
+      "bottom": 18,
+      "left": 16
+    },
+    "footer": {
+      "pageNumbers": true
+    }
+  },
+  "theme": {
+    "fonts": {
+      "heading": "Bricolage Grotesque",
+      "body": "Instrument Sans",
+      "mono": "Geist Mono",
+      "numbers": "body"
+    },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#000000",
+      "muted": "#5A5F66",
+      "accent": "#2335C8",
+      "onAccent": "#FFFFFF",
+      "rule": "#C9CCD1",
+      "surface": "#F2F3F5"
+    },
+    "type": {
+      "base": 9,
+      "scale": 1.25,
+      "headingWeight": "bold",
+      "display": 66,
+      "leading": 0.58
+    },
+    "ruleWeight": 0.6
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 5,
+    "rows": [
+      {
+        "cells": [
+          {
+            "components": [
+              "brand"
+            ],
+            "span": 5
+          },
+          {
+            "components": [
+              "title"
+            ],
+            "span": 7
+          }
+        ]
+      },
+      {
+        "gap": 14,
+        "cells": [
+          {
+            "components": [
+              "amountDue"
+            ],
+            "span": 7
+          },
+          {
+            "components": [
+              "memo"
+            ],
+            "span": 5,
+            "align": "bottom"
+          }
+        ]
+      },
+      {
+        "gap": 12,
+        "cells": [
+          {
+            "components": [
+              "ruleFrom",
+              "business"
+            ],
+            "span": 3,
+            "gap": 3
+          },
+          {
+            "components": [
+              "ruleTo",
+              "client"
+            ],
+            "span": 5,
+            "gap": 3
+          },
+          {
+            "components": [
+              "ruleMeta",
+              "meta"
+            ],
+            "span": 4,
+            "gap": 3
+          }
+        ]
+      },
+      {
+        "gap": 12,
+        "cells": [
+          {
+            "components": [
+              "lineItems"
+            ],
+            "span": 12
+          }
+        ]
+      },
+      {
+        "gap": 8,
+        "cells": [
+          {
+            "components": [
+              "totals"
+            ],
+            "span": 7
+          },
+          {
+            "components": [
+              "notes"
+            ],
+            "span": 5
+          }
+        ]
+      },
+      {
+        "gap": 14,
+        "cells": [
+          {
+            "components": [
+              "rulePay",
+              "payment"
+            ],
+            "span": 6,
+            "gap": 3
+          }
+        ]
+      }
+    ]
+  },
+  "components": {
+    "title": {
+      "type": "title",
+      "variant": "display",
+      "style": {
+        "align": "right",
+        "textScale": 0.8
+      }
+    },
+    "brand": {
+      "type": "brand",
+      "props": {
+        "logoHeight": 10
+      }
+    },
+    "ruleFrom": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "ruleTo": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "ruleMeta": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "rulePay": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "business": {
+      "type": "business"
+    },
+    "client": {
+      "type": "client",
+      "style": {
+        "color": "accent"
+      }
+    },
+    "meta": {
+      "type": "meta",
+      "variant": "inline"
+    },
+    "amountDue": {
+      "type": "amountDue",
+      "variant": "display"
+    },
+    "lineItems": {
+      "type": "lineItems",
+      "variant": "ruled",
+      "style": {
+        "padding": 2
+      }
+    },
+    "notes": {
+      "type": "notes",
+      "style": {
+        "color": "muted",
+        "align": "right"
+      }
+    },
+    "totals": {
+      "type": "totals",
+      "variant": "stack",
+      "props": {
+        "width": 100
+      },
+      "style": {
+        "fill": "surface",
+        "padding": 4
+      }
+    },
+    "payment": {
+      "type": "payment"
+    },
+    "memo": {
+      "type": "notes",
+      "style": {
+        "fill": "surface",
+        "padding": 3,
+        "textScale": 0.9
+      }
+    }
+  },
+  "decorations": [
+    {
+      "type": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 400,
+      "h": 9,
+      "fill": "accent"
+    },
+    {
+      "type": "circle",
+      "x": 150,
+      "y": -40,
+      "w": 110,
+      "h": 110,
+      "fill": "accent",
+      "opacity": 0.06,
+      "pages": "first"
+    },
+    {
+      "type": "circle",
+      "x": 160,
+      "y": -30,
+      "w": 90,
+      "h": 90,
+      "stroke": "accent",
+      "thickness": 0.75,
+      "opacity": 0.4,
+      "pages": "first"
+    },
+    {
+      "type": "line",
+      "x": 8,
+      "y": 40,
+      "w": 60,
+      "angle": 90,
+      "stroke": "accent",
+      "thickness": 2
+    }
+  ]
+}

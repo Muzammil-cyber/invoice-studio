@@ -45,7 +45,7 @@ func TestSavedTemplates(t *testing.T) {
 	// A profile and an invoice can use it; issuing freezes the design.
 	profile := invSeedProfile(t, ts, invProfileSeed{isDefault: true})
 	client := invSeedClient(t, ts, "Northwind", nil, nil)
-	if rec := ts.do(http.MethodPut, "/api/v1/business-profiles/"+profile, mergeProfile(profileBody("Loya Studio"), saved.ID)); rec.Code != 200 {
+	if rec := ts.do(http.MethodPut, "/api/v1/business-profiles/"+profile, mergeProfile(profileBody("Northwind Studio"), saved.ID)); rec.Code != 200 {
 		t.Fatalf("profile with saved template: %d %s", rec.Code, rec.Body)
 	}
 	inv := invCreate(t, ts, map[string]any{"clientId": client, "lines": []any{invLine("Work", "1", "100")}})

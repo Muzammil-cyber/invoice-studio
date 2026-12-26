@@ -41,7 +41,19 @@ export default defineConfig({
   webServer: {
     command: './apps/api/bin/invoice-studio serve',
     cwd: '../..',
-    env: { HTTP_ADDR: `127.0.0.1:${port}`, DATA_DIR: './.out/e2e-data', LOG_LEVEL: 'warn', DATABASE_URL: databaseURL },
+    // FX_PROVIDER=none: browser tests never call a real exchange-rate service; rates are entered by hand.
+    env: {
+      HTTP_ADDR: `127.0.0.1:${port}`,
+      DATA_DIR: './.out/e2e-data',
+      LOG_LEVEL: 'warn',
+      DATABASE_URL: databaseURL,
+      FX_PROVIDER: 'none',
+      // Test-only AI provider: canned answers, no model, no network (see e2e/ai.spec.ts).
+      // Never use AI_PROVIDER=mock outside automated tests; the server refuses to
+      // start it unless AI_ALLOW_MOCK=1 is set as well.
+      AI_PROVIDER: 'mock',
+      AI_ALLOW_MOCK: '1',
+    },
     url: `http://127.0.0.1:${port}/api/v1/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,

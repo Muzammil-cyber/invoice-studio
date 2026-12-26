@@ -12,6 +12,28 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+type AiFeatureSetting struct {
+	Feature   string
+	Enabled   bool
+	Context   json.RawMessage
+	UpdatedAt time.Time
+}
+
+type AiGeneration struct {
+	ID           uuid.UUID
+	Feature      string
+	Provider     string
+	Model        string
+	Request      json.RawMessage
+	Response     json.RawMessage
+	Outcome      string
+	Error        string
+	InputTokens  *int64
+	OutputTokens *int64
+	DurationMs   int32
+	CreatedAt    time.Time
+}
+
 type AppSetting struct {
 	Key       string
 	Value     json.RawMessage
@@ -27,31 +49,67 @@ type AuditLog struct {
 	Data       json.RawMessage
 }
 
+type Backup struct {
+	ID               uuid.UUID
+	Status           string
+	Trigger          string
+	Filename         *string
+	SizeBytes        *int64
+	AppVersion       *string
+	MigrationVersion *int64
+	FileCount        *int32
+	Error            *string
+	CreatedAt        time.Time
+	StartedAt        *time.Time
+	FinishedAt       *time.Time
+}
+
+type BankImport struct {
+	ID         uuid.UUID
+	AccountID  uuid.UUID
+	Filename   string
+	Mapping    json.RawMessage
+	TotalRows  int32
+	Imported   int32
+	Duplicates int32
+	Invalid    int32
+	CreatedAt  time.Time
+}
+
+type BankImportMapping struct {
+	AccountID uuid.UUID
+	Mapping   json.RawMessage
+	UpdatedAt time.Time
+}
+
 type BusinessProfile struct {
-	ID                  uuid.UUID
-	Name                string
-	LegalName           string
-	Tagline             string
-	Email               string
-	Phone               string
-	Website             string
-	Address             string
-	Country             *string
-	TaxIDLabel          string
-	TaxID               string
-	LogoFileID          *uuid.UUID
-	DefaultCurrency     string
-	DefaultPaymentTerms int32
-	DefaultTemplateID   string
-	DefaultNotes        string
-	DefaultFooter       string
-	PaymentDetails      json.RawMessage
-	InvoicePrefix       string
-	InvoiceNumberFormat string
-	IsDefault           bool
-	ArchivedAt          *time.Time
-	CreatedAt           time.Time
-	UpdatedAt           time.Time
+	ID                   uuid.UUID
+	Name                 string
+	LegalName            string
+	Tagline              string
+	Email                string
+	Phone                string
+	Website              string
+	Address              string
+	Country              *string
+	TaxIDLabel           string
+	TaxID                string
+	LogoFileID           *uuid.UUID
+	DefaultCurrency      string
+	DefaultPaymentTerms  int32
+	DefaultTemplateID    string
+	DefaultNotes         string
+	DefaultFooter        string
+	PaymentDetails       json.RawMessage
+	InvoicePrefix        string
+	InvoiceNumberFormat  string
+	IsDefault            bool
+	ArchivedAt           *time.Time
+	CreatedAt            time.Time
+	UpdatedAt            time.Time
+	EstimatePrefix       string
+	EstimateNumberFormat string
+	Locale               string
 }
 
 type Client struct {
@@ -78,6 +136,164 @@ type ClientCredit struct {
 	Credit   decimal.Decimal
 }
 
+type Contract struct {
+	ID               uuid.UUID
+	ClientID         uuid.UUID
+	ProjectID        *uuid.UUID
+	Title            string
+	StartDate        *time.Time
+	EndDate          *time.Time
+	Notes            string
+	ArchivedAt       *time.Time
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	Rate             *decimal.Decimal
+	RateUnit         string
+	Currency         *string
+	PaymentTerms     *int32
+	BillingFrequency string
+}
+
+type ContractFile struct {
+	ContractID uuid.UUID
+	FileID     uuid.UUID
+	CreatedAt  time.Time
+}
+
+type CurrencyConversion struct {
+	ID                  uuid.UUID
+	FromAccountID       uuid.UUID
+	ToAccountID         uuid.UUID
+	SourceCurrency      string
+	SourceAmount        decimal.Decimal
+	DestinationCurrency string
+	DestinationAmount   decimal.Decimal
+	Rate                decimal.Decimal
+	Fee                 decimal.Decimal
+	OccurredOn          time.Time
+	Description         string
+	VoidedAt            *time.Time
+	VoidReason          string
+	CreatedAt           time.Time
+}
+
+type DataExport struct {
+	ID         uuid.UUID
+	Status     string
+	Filename   *string
+	SizeBytes  *int64
+	TableCount *int32
+	RowCount   *int64
+	FileCount  *int32
+	Error      *string
+	CreatedAt  time.Time
+	StartedAt  *time.Time
+	FinishedAt *time.Time
+}
+
+type Estimate struct {
+	ID                 uuid.UUID
+	BusinessProfileID  uuid.UUID
+	ClientID           uuid.UUID
+	ProjectID          *uuid.UUID
+	Status             string
+	Number             string
+	Title              string
+	Currency           string
+	IssueDate          time.Time
+	ValidUntil         time.Time
+	Reference          string
+	Notes              string
+	Footer             string
+	TaxBase            string
+	RoundingMode       string
+	DiscountKind       *string
+	DiscountValue      *decimal.Decimal
+	TemplateID         string
+	Subtotal           decimal.Decimal
+	DiscountTotal      decimal.Decimal
+	TaxTotal           decimal.Decimal
+	ChargeTotal        decimal.Decimal
+	Total              decimal.Decimal
+	SentAt             *time.Time
+	DecidedAt          *time.Time
+	ConvertedInvoiceID *uuid.UUID
+	ConvertedAt        *time.Time
+	ArchivedAt         *time.Time
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
+}
+
+type EstimateCharge struct {
+	ID         uuid.UUID
+	EstimateID uuid.UUID
+	Position   int32
+	Name       string
+	Amount     decimal.Decimal
+}
+
+type EstimateLineItem struct {
+	ID          uuid.UUID
+	EstimateID  uuid.UUID
+	Position    int32
+	Description string
+	Details     string
+	Quantity    decimal.Decimal
+	Unit        string
+	UnitPrice   decimal.Decimal
+	Amount      decimal.Decimal
+}
+
+type EstimateNumberSequence struct {
+	BusinessProfileID uuid.UUID
+	Period            string
+	NextValue         int64
+}
+
+type EstimateTax struct {
+	ID         uuid.UUID
+	EstimateID uuid.UUID
+	Position   int32
+	Name       string
+	Rate       decimal.Decimal
+	Amount     decimal.Decimal
+}
+
+type ExchangeRate struct {
+	ID        uuid.UUID
+	Base      string
+	Quote     string
+	Rate      decimal.Decimal
+	RateDate  time.Time
+	Source    string
+	FetchedAt time.Time
+}
+
+type Expense struct {
+	ID            uuid.UUID
+	ExpenseDate   time.Time
+	Amount        decimal.Decimal
+	Currency      string
+	Category      string
+	Vendor        string
+	Description   string
+	ClientID      *uuid.UUID
+	ProjectID     *uuid.UUID
+	Billable      bool
+	InvoiceID     *uuid.UUID
+	BilledAs      *string
+	ArchivedAt    *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	TransactionID *uuid.UUID
+}
+
+type ExpenseFile struct {
+	ExpenseID uuid.UUID
+	FileID    uuid.UUID
+	CreatedAt time.Time
+}
+
 type File struct {
 	ID          uuid.UUID
 	Kind        string
@@ -87,6 +303,31 @@ type File struct {
 	Sha256      string
 	StorageKey  string
 	CreatedAt   time.Time
+}
+
+type FinancialAccount struct {
+	ID             uuid.UUID
+	Name           string
+	Kind           string
+	Currency       string
+	Institution    string
+	OpeningBalance decimal.Decimal
+	OpeningDate    time.Time
+	Notes          string
+	ArchivedAt     *time.Time
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+}
+
+type FxDifference struct {
+	ID           uuid.UUID
+	Kind         string
+	SettlementID uuid.UUID
+	Currency     string
+	Amount       decimal.Decimal
+	OccurredOn   time.Time
+	VoidedAt     *time.Time
+	CreatedAt    time.Time
 }
 
 type GeneratedDocument struct {
@@ -148,6 +389,7 @@ type InvoiceCharge struct {
 	Position  int32
 	Name      string
 	Amount    decimal.Decimal
+	Source    string
 }
 
 type InvoiceLineItem struct {
@@ -160,6 +402,7 @@ type InvoiceLineItem struct {
 	Unit        string
 	UnitPrice   decimal.Decimal
 	Amount      decimal.Decimal
+	Source      string
 }
 
 type InvoiceNumberSequence struct {
@@ -209,6 +452,110 @@ type PaymentAllocation struct {
 	CreatedAt time.Time
 }
 
+type PaymentSettlement struct {
+	ID                   uuid.UUID
+	PaymentID            uuid.UUID
+	AccountID            uuid.UUID
+	DepositTransactionID uuid.UUID
+	FeeTransactionID     *uuid.UUID
+	PaymentCurrency      string
+	PaymentAmount        decimal.Decimal
+	SettledCurrency      string
+	AmountCredited       decimal.Decimal
+	Fee                  decimal.Decimal
+	GrossAmount          decimal.Decimal
+	ActualRate           decimal.Decimal
+	MarketRate           decimal.Decimal
+	MarketRateDate       time.Time
+	MarketRateSource     string
+	ExpectedAmount       decimal.Decimal
+	SettledOn            time.Time
+	VoidedAt             *time.Time
+	VoidReason           string
+	CreatedAt            time.Time
+}
+
+type Project struct {
+	ID               uuid.UUID
+	ClientID         uuid.UUID
+	Name             string
+	Status           string
+	Currency         string
+	HourlyRate       *decimal.Decimal
+	Budget           *decimal.Decimal
+	Notes            string
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	PaymentTerms     *int32
+	BillingFrequency string
+	StartDate        *time.Time
+	EndDate          *time.Time
+}
+
+type RecurringRun struct {
+	ID          uuid.UUID
+	ScheduleID  uuid.UUID
+	RunDate     time.Time
+	PeriodStart time.Time
+	PeriodEnd   time.Time
+	InvoiceID   *uuid.UUID
+	CreatedAt   time.Time
+}
+
+type RecurringSchedule struct {
+	ID                uuid.UUID
+	BusinessProfileID uuid.UUID
+	ClientID          uuid.UUID
+	Name              string
+	Status            string
+	Frequency         string
+	DayOfMonth        *int32
+	LastDayOfMonth    bool
+	StartDate         time.Time
+	NextRunDate       *time.Time
+	EndDate           *time.Time
+	MaxRuns           *int32
+	RunsCreated       int32
+	Currency          string
+	Title             string
+	Reference         string
+	Notes             string
+	Footer            string
+	TemplateID        string
+	TaxBase           string
+	DiscountKind      *string
+	DiscountValue     *decimal.Decimal
+	PaymentTermsDays  int32
+	SourceInvoiceID   *uuid.UUID
+	LastError         string
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+}
+
+type RecurringScheduleCharge struct {
+	ScheduleID uuid.UUID
+	Position   int32
+	Name       string
+	Amount     decimal.Decimal
+}
+
+type RecurringScheduleLine struct {
+	ScheduleID  uuid.UUID
+	Position    int32
+	Description string
+	Details     string
+	Quantity    decimal.Decimal
+	Unit        string
+	UnitPrice   decimal.Decimal
+}
+
+type RecurringScheduleTax struct {
+	ScheduleID uuid.UUID
+	Position   int32
+	Name       string
+	Rate       decimal.Decimal
+}
+
 type Session struct {
 	TokenHash  string
 	OwnerID    uuid.UUID
@@ -230,8 +577,67 @@ type Template struct {
 }
 
 type TemplateVersion struct {
-	TemplateID uuid.UUID
-	Version    int32
-	Spec       json.RawMessage
-	CreatedAt  time.Time
+	TemplateID   uuid.UUID
+	Version      int32
+	Spec         json.RawMessage
+	CreatedAt    time.Time
+	RestoredFrom *int32
+	Source       string
+}
+
+type Transaction struct {
+	ID                   uuid.UUID
+	AccountID            uuid.UUID
+	Kind                 string
+	OccurredOn           time.Time
+	Amount               decimal.Decimal
+	Description          string
+	Counterparty         string
+	Category             string
+	PaymentID            *uuid.UUID
+	TransferID           *uuid.UUID
+	ConversionID         *uuid.UUID
+	RelatedTransactionID *uuid.UUID
+	VoidedAt             *time.Time
+	VoidReason           string
+	CreatedAt            time.Time
+	UpdatedAt            time.Time
+	Source               string
+	BankImportID         *uuid.UUID
+	RawRow               json.RawMessage
+	Reference            string
+	StatementBalance     *decimal.Decimal
+	ReconciledAt         *time.Time
+	MatchedTransactionID *uuid.UUID
+}
+
+type Transfer struct {
+	ID            uuid.UUID
+	FromAccountID uuid.UUID
+	ToAccountID   uuid.UUID
+	AmountOut     decimal.Decimal
+	AmountIn      decimal.Decimal
+	Fee           decimal.Decimal
+	OccurredOn    time.Time
+	Description   string
+	VoidedAt      *time.Time
+	VoidReason    string
+	CreatedAt     time.Time
+}
+
+type WorkLog struct {
+	ID          uuid.UUID
+	ProjectID   uuid.UUID
+	WorkDate    time.Time
+	Quantity    decimal.Decimal
+	Unit        string
+	Description string
+	Billable    bool
+	Rate        decimal.Decimal
+	Currency    string
+	Amount      decimal.Decimal
+	InvoiceID   *uuid.UUID
+	ArchivedAt  *time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }

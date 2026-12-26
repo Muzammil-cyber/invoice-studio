@@ -28,7 +28,9 @@ type testServer struct {
 	cookie *http.Cookie
 }
 
-func newTestServer(t *testing.T) *testServer {
+// newTestServer builds a test server; opts may adjust its Deps (e.g. set an
+// AI provider) before the router is built.
+func newTestServer(t *testing.T, opts ...func(*Deps)) *testServer {
 	t.Helper()
 	pool := dbtest.New(t)
 	q := dbq.New(pool)
@@ -38,6 +40,9 @@ func newTestServer(t *testing.T) *testServer {
 		t.Fatal(err)
 	}
 	d := Deps{Renderer: testRenderer(t), DB: pool, Queries: q, Auth: svc, Storage: store}
+	for _, o := range opts {
+		o(&d)
+	}
 	h, _ := New(d)
 	owner, cookie := authtest.SignIn(t, q, svc)
 	return &testServer{t: t, h: h, d: d, owner: owner, cookie: cookie}

@@ -11,6 +11,8 @@ export interface InvoiceLine {
   description: string;
   details: string;
   quantity: string;
+  /** Where the line came from; see InvoiceLineInput.source */
+  source?: string;
   unit: string;
   unitPrice: string;
 }

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -28,6 +29,17 @@ var (
 	ErrNotFound = errors.New("template not found")
 	// ErrBuiltin means a built-in template was asked to change; save a copy instead.
 	ErrBuiltin = errors.New("built-in templates can't be changed; save a copy instead")
+	// ErrVersionNotFound means the saved template has no such version.
+	ErrVersionNotFound = errors.New("template version not found")
+	// ErrCurrentVersion means a restore asked for the version already current.
+	ErrCurrentVersion = errors.New("that version is already the current one")
+)
+
+// How a version was made.
+const (
+	SourceSave    = "save"
+	SourceImport  = "import"
+	SourceRestore = "restore"
 )
 
 // InvalidError lists what is wrong with a design or its name.
@@ -100,6 +112,17 @@ func List(ctx context.Context, q *dbq.Queries) ([]Template, error) {
 
 // Create saves spec as a new template named name.
 func Create(ctx context.Context, pool *pgxpool.Pool, name string, spec design.Spec) (Template, error) {
+	return create(ctx, pool, name, spec, SourceSave)
+}
+
+// Import saves a design read from an exported file as a new template. The
+// caller has already checked the file against the spec's JSON schema; the
+// design is validated again here like any other save.
+func Import(ctx context.Context, pool *pgxpool.Pool, name string, spec design.Spec) (Template, error) {
+	return create(ctx, pool, name, spec, SourceImport)
+}
+
+func create(ctx context.Context, pool *pgxpool.Pool, name string, spec design.Spec, source string) (Template, error) {
 	name, err := checkName(name)
 	if err != nil {
 		return Template{}, err
@@ -117,7 +140,7 @@ func Create(ctx context.Context, pool *pgxpool.Pool, name string, spec design.Sp
 		if err != nil {
 			return err
 		}
-		out, err = saveVersion(ctx, q, t, name, 1, spec)
+		out, err = saveVersion(ctx, q, t, name, 1, spec, source, nil)
 		return err
 	})
 	return out, err
@@ -148,7 +171,7 @@ func Save(ctx context.Context, pool *pgxpool.Pool, id string, name string, spec 
 		if err != nil {
 			return err
 		}
-		out, err = saveVersion(ctx, q, t, name, t.CurrentVersion, spec)
+		out, err = saveVersion(ctx, q, t, name, t.CurrentVersion, spec, SourceSave, nil)
 		return err
 	})
 	return out, err
@@ -171,7 +194,115 @@ func Archive(ctx context.Context, q *dbq.Queries, id string) error {
 	return err
 }
 
-func saveVersion(ctx context.Context, q *dbq.Queries, t dbq.Template, name string, version int32, spec design.Spec) (Template, error) {
+// Version is one entry in a saved template's history.
+type Version struct {
+	Version      int
+	Source       string // SourceSave, SourceImport or SourceRestore
+	RestoredFrom int    // for SourceRestore: the version it was restored from
+	Current      bool
+	CreatedAt    time.Time
+}
+
+// MaxVersionPage is the most versions Versions returns at once.
+const MaxVersionPage = 100
+
+// Versions lists a saved template's versions, newest first. before = 0 starts
+// at the newest; otherwise only versions older than before are listed.
+func Versions(ctx context.Context, q *dbq.Queries, id string, before, limit int) ([]Version, error) {
+	t, err := Lookup(ctx, q, id)
+	if err != nil {
+		return nil, err
+	}
+	if t.Builtin {
+		return nil, ErrBuiltin
+	}
+	limit = min(max(limit, 1), MaxVersionPage)
+	rows, err := q.ListTemplateVersions(ctx, dbq.ListTemplateVersionsParams{
+		TemplateID: uuid.MustParse(t.ID), Before: int32(max(before, 0)), PageSize: int32(limit),
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Version, 0, len(rows))
+	for _, r := range rows {
+		v := Version{Version: int(r.Version), Source: r.Source, Current: int(r.Version) == t.Version, CreatedAt: r.CreatedAt}
+		if r.RestoredFrom != nil {
+			v.RestoredFrom = int(*r.RestoredFrom)
+		}
+		out = append(out, v)
+	}
+	return out, nil
+}
+
+// VersionSpec returns the design saved as one version of a template.
+func VersionSpec(ctx context.Context, q *dbq.Queries, id string, version int) (design.Spec, error) {
+	t, err := Lookup(ctx, q, id)
+	if err != nil {
+		return design.Spec{}, err
+	}
+	if t.Builtin {
+		return design.Spec{}, ErrBuiltin
+	}
+	row, err := q.GetTemplateVersion(ctx, dbq.GetTemplateVersionParams{TemplateID: uuid.MustParse(t.ID), Version: int32(version)})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return design.Spec{}, ErrVersionNotFound
+	}
+	if err != nil {
+		return design.Spec{}, err
+	}
+	var s design.Spec
+	if err := json.Unmarshal(row.Spec, &s); err != nil {
+		return design.Spec{}, fmt.Errorf("template %s version %d: %w", t.ID, version, err)
+	}
+	return s, nil
+}
+
+// Restore makes an old version current again by saving its design as a new
+// version. History is never rewritten: the versions in between stay.
+func Restore(ctx context.Context, pool *pgxpool.Pool, id string, version int) (Template, error) {
+	if _, ok := design.Builtin(id); ok {
+		return Template{}, ErrBuiltin
+	}
+	uid, err := uuid.Parse(id)
+	if err != nil {
+		return Template{}, ErrNotFound
+	}
+	var out Template
+	err = database.InTx(ctx, pool, func(tx pgx.Tx) error {
+		q := dbq.New(pool).WithTx(tx)
+		cur, err := q.GetTemplateForUpdate(ctx, uid)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		old, err := q.GetTemplateVersion(ctx, dbq.GetTemplateVersionParams{TemplateID: uid, Version: int32(version)})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrVersionNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if old.Version == cur.CurrentVersion {
+			return ErrCurrentVersion
+		}
+		var spec design.Spec
+		if err := json.Unmarshal(old.Spec, &spec); err != nil {
+			return fmt.Errorf("template %s version %d: %w", id, version, err)
+		}
+		t, err := q.BumpTemplateVersion(ctx, dbq.BumpTemplateVersionParams{ID: uid, Name: cur.Name})
+		if err != nil {
+			return err
+		}
+		from := old.Version
+		out, err = saveVersion(ctx, q, t, cur.Name, t.CurrentVersion, spec, SourceRestore, &from)
+		return err
+	})
+	return out, err
+}
+
+func saveVersion(ctx context.Context, q *dbq.Queries, t dbq.Template, name string, version int32, spec design.Spec, source string, restoredFrom *int32) (Template, error) {
 	spec.ID = t.ID.String()
 	spec.Name = name
 	spec.SpecVersion = design.CurrentSpecVersion
@@ -182,7 +313,9 @@ func saveVersion(ctx context.Context, q *dbq.Queries, t dbq.Template, name strin
 	if err != nil {
 		return Template{}, err
 	}
-	if err := q.InsertTemplateVersion(ctx, dbq.InsertTemplateVersionParams{TemplateID: t.ID, Version: version, Spec: raw}); err != nil {
+	if err := q.InsertTemplateVersion(ctx, dbq.InsertTemplateVersionParams{
+		TemplateID: t.ID, Version: version, Spec: raw, Source: source, RestoredFrom: restoredFrom,
+	}); err != nil {
 		return Template{}, err
 	}
 	return Template{ID: spec.ID, Name: name, BasedOn: t.BasedOn, Version: int(version), Spec: spec}, nil

@@ -10,22 +10,41 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AskRouteImport } from './routes/ask'
+import { Route as ContractsRouteImport } from './routes/contracts'
 import { Route as DesignRouteImport } from './routes/design'
+import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as TimeRouteImport } from './routes/time'
+import { Route as AccountsIndexRouteImport } from './routes/accounts/index'
+import { Route as AccountsAccountIdRouteImport } from './routes/accounts/$accountId'
 import { Route as ClientsIndexRouteImport } from './routes/clients/index'
 import { Route as ClientsClientIdRouteImport } from './routes/clients/$clientId'
 import { Route as ClientsImportRouteImport } from './routes/clients/import'
 import { Route as ClientsNewRouteImport } from './routes/clients/new'
+import { Route as EstimatesIndexRouteImport } from './routes/estimates/index'
+import { Route as EstimatesEstimateIdRouteImport } from './routes/estimates/$estimateId'
+import { Route as EstimatesNewRouteImport } from './routes/estimates/new'
 import { Route as InvoicesIndexRouteImport } from './routes/invoices/index'
 import { Route as InvoicesInvoiceIdRouteImport } from './routes/invoices/$invoiceId'
 import { Route as InvoicesNewRouteImport } from './routes/invoices/new'
+import { Route as InvoicesRecurringRouteImport } from './routes/invoices/recurring'
 import { Route as PaymentsIndexRouteImport } from './routes/payments/index'
 import { Route as PaymentsPaymentIdRouteImport } from './routes/payments/$paymentId'
+import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
+import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAccountRouteImport } from './routes/settings/account'
+import { Route as SettingsAiRouteImport } from './routes/settings/ai'
+import { Route as SettingsBackupsRouteImport } from './routes/settings/backups'
 import { Route as SettingsBusinessRouteImport } from './routes/settings/business'
+import { Route as SettingsExportRouteImport } from './routes/settings/export'
+import { Route as SettingsFinanceRouteImport } from './routes/settings/finance'
+import { Route as AccountsAccountIdImportRouteImport } from './routes/accounts/$accountId_.import'
+import { Route as AccountsAccountIdReconcileRouteImport } from './routes/accounts/$accountId_.reconcile'
 import { Route as SettingsBusinessIdRouteImport } from './routes/settings/business_.$id'
 import { Route as SettingsBusinessNewRouteImport } from './routes/settings/business_.new'
 
@@ -34,14 +53,34 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AskRoute = AskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContractsRoute = ContractsRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesignRoute = DesignRouteImport.update({
   id: '/design',
   path: '/design',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExpensesRoute = ExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRouteRoute = SettingsRouteRouteImport.update({
@@ -52,6 +91,21 @@ const SettingsRouteRoute = SettingsRouteRouteImport.update({
 const SetupRoute = SetupRouteImport.update({
   id: '/setup',
   path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimeRoute = TimeRouteImport.update({
+  id: '/time',
+  path: '/time',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountsIndexRoute = AccountsIndexRouteImport.update({
+  id: '/accounts/',
+  path: '/accounts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountsAccountIdRoute = AccountsAccountIdRouteImport.update({
+  id: '/accounts/$accountId',
+  path: '/accounts/$accountId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClientsIndexRoute = ClientsIndexRouteImport.update({
@@ -74,6 +128,21 @@ const ClientsNewRoute = ClientsNewRouteImport.update({
   path: '/clients/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstimatesIndexRoute = EstimatesIndexRouteImport.update({
+  id: '/estimates/',
+  path: '/estimates/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstimatesEstimateIdRoute = EstimatesEstimateIdRouteImport.update({
+  id: '/estimates/$estimateId',
+  path: '/estimates/$estimateId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstimatesNewRoute = EstimatesNewRouteImport.update({
+  id: '/estimates/new',
+  path: '/estimates/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InvoicesIndexRoute = InvoicesIndexRouteImport.update({
   id: '/invoices/',
   path: '/invoices/',
@@ -89,6 +158,11 @@ const InvoicesNewRoute = InvoicesNewRouteImport.update({
   path: '/invoices/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InvoicesRecurringRoute = InvoicesRecurringRouteImport.update({
+  id: '/invoices/recurring',
+  path: '/invoices/recurring',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaymentsIndexRoute = PaymentsIndexRouteImport.update({
   id: '/payments/',
   path: '/payments/',
@@ -97,6 +171,16 @@ const PaymentsIndexRoute = PaymentsIndexRouteImport.update({
 const PaymentsPaymentIdRoute = PaymentsPaymentIdRouteImport.update({
   id: '/payments/$paymentId',
   path: '/payments/$paymentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
@@ -109,11 +193,42 @@ const SettingsAccountRoute = SettingsAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const SettingsAiRoute = SettingsAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsBackupsRoute = SettingsBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const SettingsBusinessRoute = SettingsBusinessRouteImport.update({
   id: '/business',
   path: '/business',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const SettingsExportRoute = SettingsExportRouteImport.update({
+  id: '/export',
+  path: '/export',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsFinanceRoute = SettingsFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const AccountsAccountIdImportRoute = AccountsAccountIdImportRouteImport.update({
+  id: '/accounts/$accountId_/import',
+  path: '/accounts/$accountId/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountsAccountIdReconcileRoute =
+  AccountsAccountIdReconcileRouteImport.update({
+    id: '/accounts/$accountId_/reconcile',
+    path: '/accounts/$accountId/reconcile',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SettingsBusinessIdRoute = SettingsBusinessIdRouteImport.update({
   id: '/business_/$id',
   path: '/business/$id',
@@ -128,41 +243,79 @@ const SettingsBusinessNewRoute = SettingsBusinessNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/ask': typeof AskRoute
+  '/contracts': typeof ContractsRoute
   '/design': typeof DesignRoute
+  '/expenses': typeof ExpensesRoute
   '/login': typeof LoginRoute
+  '/reports': typeof ReportsRoute
   '/setup': typeof SetupRoute
+  '/time': typeof TimeRoute
+  '/accounts/$accountId': typeof AccountsAccountIdRoute
   '/clients/$clientId': typeof ClientsClientIdRoute
   '/clients/import': typeof ClientsImportRoute
   '/clients/new': typeof ClientsNewRoute
+  '/estimates/$estimateId': typeof EstimatesEstimateIdRoute
+  '/estimates/new': typeof EstimatesNewRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/invoices/new': typeof InvoicesNewRoute
+  '/invoices/recurring': typeof InvoicesRecurringRoute
   '/payments/$paymentId': typeof PaymentsPaymentIdRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/ai': typeof SettingsAiRoute
+  '/settings/backups': typeof SettingsBackupsRoute
   '/settings/business': typeof SettingsBusinessRoute
+  '/settings/export': typeof SettingsExportRoute
+  '/settings/finance': typeof SettingsFinanceRoute
+  '/accounts/': typeof AccountsIndexRoute
   '/clients/': typeof ClientsIndexRoute
+  '/estimates/': typeof EstimatesIndexRoute
   '/invoices/': typeof InvoicesIndexRoute
   '/payments/': typeof PaymentsIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/accounts/$accountId/import': typeof AccountsAccountIdImportRoute
+  '/accounts/$accountId/reconcile': typeof AccountsAccountIdReconcileRoute
   '/settings/business/$id': typeof SettingsBusinessIdRoute
   '/settings/business/new': typeof SettingsBusinessNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/contracts': typeof ContractsRoute
   '/design': typeof DesignRoute
+  '/expenses': typeof ExpensesRoute
   '/login': typeof LoginRoute
+  '/reports': typeof ReportsRoute
   '/setup': typeof SetupRoute
+  '/time': typeof TimeRoute
+  '/accounts/$accountId': typeof AccountsAccountIdRoute
   '/clients/$clientId': typeof ClientsClientIdRoute
   '/clients/import': typeof ClientsImportRoute
   '/clients/new': typeof ClientsNewRoute
+  '/estimates/$estimateId': typeof EstimatesEstimateIdRoute
+  '/estimates/new': typeof EstimatesNewRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/invoices/new': typeof InvoicesNewRoute
+  '/invoices/recurring': typeof InvoicesRecurringRoute
   '/payments/$paymentId': typeof PaymentsPaymentIdRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/ai': typeof SettingsAiRoute
+  '/settings/backups': typeof SettingsBackupsRoute
   '/settings/business': typeof SettingsBusinessRoute
+  '/settings/export': typeof SettingsExportRoute
+  '/settings/finance': typeof SettingsFinanceRoute
+  '/accounts': typeof AccountsIndexRoute
   '/clients': typeof ClientsIndexRoute
+  '/estimates': typeof EstimatesIndexRoute
   '/invoices': typeof InvoicesIndexRoute
   '/payments': typeof PaymentsIndexRoute
+  '/projects': typeof ProjectsIndexRoute
   '/settings': typeof SettingsIndexRoute
+  '/accounts/$accountId/import': typeof AccountsAccountIdImportRoute
+  '/accounts/$accountId/reconcile': typeof AccountsAccountIdReconcileRoute
   '/settings/business/$id': typeof SettingsBusinessIdRoute
   '/settings/business/new': typeof SettingsBusinessNewRoute
 }
@@ -170,21 +323,40 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/settings': typeof SettingsRouteRouteWithChildren
+  '/ask': typeof AskRoute
+  '/contracts': typeof ContractsRoute
   '/design': typeof DesignRoute
+  '/expenses': typeof ExpensesRoute
   '/login': typeof LoginRoute
+  '/reports': typeof ReportsRoute
   '/setup': typeof SetupRoute
+  '/time': typeof TimeRoute
+  '/accounts/$accountId': typeof AccountsAccountIdRoute
   '/clients/$clientId': typeof ClientsClientIdRoute
   '/clients/import': typeof ClientsImportRoute
   '/clients/new': typeof ClientsNewRoute
+  '/estimates/$estimateId': typeof EstimatesEstimateIdRoute
+  '/estimates/new': typeof EstimatesNewRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
   '/invoices/new': typeof InvoicesNewRoute
+  '/invoices/recurring': typeof InvoicesRecurringRoute
   '/payments/$paymentId': typeof PaymentsPaymentIdRoute
+  '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/ai': typeof SettingsAiRoute
+  '/settings/backups': typeof SettingsBackupsRoute
   '/settings/business': typeof SettingsBusinessRoute
+  '/settings/export': typeof SettingsExportRoute
+  '/settings/finance': typeof SettingsFinanceRoute
+  '/accounts/': typeof AccountsIndexRoute
   '/clients/': typeof ClientsIndexRoute
+  '/estimates/': typeof EstimatesIndexRoute
   '/invoices/': typeof InvoicesIndexRoute
   '/payments/': typeof PaymentsIndexRoute
+  '/projects/': typeof ProjectsIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/accounts/$accountId_/import': typeof AccountsAccountIdImportRoute
+  '/accounts/$accountId_/reconcile': typeof AccountsAccountIdReconcileRoute
   '/settings/business_/$id': typeof SettingsBusinessIdRoute
   '/settings/business_/new': typeof SettingsBusinessNewRoute
 }
@@ -193,62 +365,119 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/settings'
+    | '/ask'
+    | '/contracts'
     | '/design'
+    | '/expenses'
     | '/login'
+    | '/reports'
     | '/setup'
+    | '/time'
+    | '/accounts/$accountId'
     | '/clients/$clientId'
     | '/clients/import'
     | '/clients/new'
+    | '/estimates/$estimateId'
+    | '/estimates/new'
     | '/invoices/$invoiceId'
     | '/invoices/new'
+    | '/invoices/recurring'
     | '/payments/$paymentId'
+    | '/projects/$projectId'
     | '/settings/account'
+    | '/settings/ai'
+    | '/settings/backups'
     | '/settings/business'
+    | '/settings/export'
+    | '/settings/finance'
+    | '/accounts/'
     | '/clients/'
+    | '/estimates/'
     | '/invoices/'
     | '/payments/'
+    | '/projects/'
     | '/settings/'
+    | '/accounts/$accountId/import'
+    | '/accounts/$accountId/reconcile'
     | '/settings/business/$id'
     | '/settings/business/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ask'
+    | '/contracts'
     | '/design'
+    | '/expenses'
     | '/login'
+    | '/reports'
     | '/setup'
+    | '/time'
+    | '/accounts/$accountId'
     | '/clients/$clientId'
     | '/clients/import'
     | '/clients/new'
+    | '/estimates/$estimateId'
+    | '/estimates/new'
     | '/invoices/$invoiceId'
     | '/invoices/new'
+    | '/invoices/recurring'
     | '/payments/$paymentId'
+    | '/projects/$projectId'
     | '/settings/account'
+    | '/settings/ai'
+    | '/settings/backups'
     | '/settings/business'
+    | '/settings/export'
+    | '/settings/finance'
+    | '/accounts'
     | '/clients'
+    | '/estimates'
     | '/invoices'
     | '/payments'
+    | '/projects'
     | '/settings'
+    | '/accounts/$accountId/import'
+    | '/accounts/$accountId/reconcile'
     | '/settings/business/$id'
     | '/settings/business/new'
   id:
     | '__root__'
     | '/'
     | '/settings'
+    | '/ask'
+    | '/contracts'
     | '/design'
+    | '/expenses'
     | '/login'
+    | '/reports'
     | '/setup'
+    | '/time'
+    | '/accounts/$accountId'
     | '/clients/$clientId'
     | '/clients/import'
     | '/clients/new'
+    | '/estimates/$estimateId'
+    | '/estimates/new'
     | '/invoices/$invoiceId'
     | '/invoices/new'
+    | '/invoices/recurring'
     | '/payments/$paymentId'
+    | '/projects/$projectId'
     | '/settings/account'
+    | '/settings/ai'
+    | '/settings/backups'
     | '/settings/business'
+    | '/settings/export'
+    | '/settings/finance'
+    | '/accounts/'
     | '/clients/'
+    | '/estimates/'
     | '/invoices/'
     | '/payments/'
+    | '/projects/'
     | '/settings/'
+    | '/accounts/$accountId_/import'
+    | '/accounts/$accountId_/reconcile'
     | '/settings/business_/$id'
     | '/settings/business_/new'
   fileRoutesById: FileRoutesById
@@ -256,18 +485,33 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
+  AskRoute: typeof AskRoute
+  ContractsRoute: typeof ContractsRoute
   DesignRoute: typeof DesignRoute
+  ExpensesRoute: typeof ExpensesRoute
   LoginRoute: typeof LoginRoute
+  ReportsRoute: typeof ReportsRoute
   SetupRoute: typeof SetupRoute
+  TimeRoute: typeof TimeRoute
+  AccountsAccountIdRoute: typeof AccountsAccountIdRoute
   ClientsClientIdRoute: typeof ClientsClientIdRoute
   ClientsImportRoute: typeof ClientsImportRoute
   ClientsNewRoute: typeof ClientsNewRoute
+  EstimatesEstimateIdRoute: typeof EstimatesEstimateIdRoute
+  EstimatesNewRoute: typeof EstimatesNewRoute
   InvoicesInvoiceIdRoute: typeof InvoicesInvoiceIdRoute
   InvoicesNewRoute: typeof InvoicesNewRoute
+  InvoicesRecurringRoute: typeof InvoicesRecurringRoute
   PaymentsPaymentIdRoute: typeof PaymentsPaymentIdRoute
+  ProjectsProjectIdRoute: typeof ProjectsProjectIdRoute
+  AccountsIndexRoute: typeof AccountsIndexRoute
   ClientsIndexRoute: typeof ClientsIndexRoute
+  EstimatesIndexRoute: typeof EstimatesIndexRoute
   InvoicesIndexRoute: typeof InvoicesIndexRoute
   PaymentsIndexRoute: typeof PaymentsIndexRoute
+  ProjectsIndexRoute: typeof ProjectsIndexRoute
+  AccountsAccountIdImportRoute: typeof AccountsAccountIdImportRoute
+  AccountsAccountIdReconcileRoute: typeof AccountsAccountIdReconcileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -279,6 +523,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ask': {
+      id: '/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contracts': {
+      id: '/contracts'
+      path: '/contracts'
+      fullPath: '/contracts'
+      preLoaderRoute: typeof ContractsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/design': {
       id: '/design'
       path: '/design'
@@ -286,11 +544,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/expenses': {
+      id: '/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -305,6 +577,27 @@ declare module '@tanstack/react-router' {
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/time': {
+      id: '/time'
+      path: '/time'
+      fullPath: '/time'
+      preLoaderRoute: typeof TimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/': {
+      id: '/accounts/'
+      path: '/accounts'
+      fullPath: '/accounts/'
+      preLoaderRoute: typeof AccountsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/$accountId': {
+      id: '/accounts/$accountId'
+      path: '/accounts/$accountId'
+      fullPath: '/accounts/$accountId'
+      preLoaderRoute: typeof AccountsAccountIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clients/': {
@@ -335,6 +628,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClientsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estimates/': {
+      id: '/estimates/'
+      path: '/estimates'
+      fullPath: '/estimates/'
+      preLoaderRoute: typeof EstimatesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estimates/$estimateId': {
+      id: '/estimates/$estimateId'
+      path: '/estimates/$estimateId'
+      fullPath: '/estimates/$estimateId'
+      preLoaderRoute: typeof EstimatesEstimateIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estimates/new': {
+      id: '/estimates/new'
+      path: '/estimates/new'
+      fullPath: '/estimates/new'
+      preLoaderRoute: typeof EstimatesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invoices/': {
       id: '/invoices/'
       path: '/invoices'
@@ -356,6 +670,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvoicesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invoices/recurring': {
+      id: '/invoices/recurring'
+      path: '/invoices/recurring'
+      fullPath: '/invoices/recurring'
+      preLoaderRoute: typeof InvoicesRecurringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/payments/': {
       id: '/payments/'
       path: '/payments'
@@ -368,6 +689,20 @@ declare module '@tanstack/react-router' {
       path: '/payments/$paymentId'
       fullPath: '/payments/$paymentId'
       preLoaderRoute: typeof PaymentsPaymentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/': {
+      id: '/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof ProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$projectId': {
+      id: '/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof ProjectsProjectIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/': {
@@ -384,12 +719,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsAccountRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/settings/ai': {
+      id: '/settings/ai'
+      path: '/ai'
+      fullPath: '/settings/ai'
+      preLoaderRoute: typeof SettingsAiRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/backups': {
+      id: '/settings/backups'
+      path: '/backups'
+      fullPath: '/settings/backups'
+      preLoaderRoute: typeof SettingsBackupsRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/settings/business': {
       id: '/settings/business'
       path: '/business'
       fullPath: '/settings/business'
       preLoaderRoute: typeof SettingsBusinessRouteImport
       parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/export': {
+      id: '/settings/export'
+      path: '/export'
+      fullPath: '/settings/export'
+      preLoaderRoute: typeof SettingsExportRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/finance': {
+      id: '/settings/finance'
+      path: '/finance'
+      fullPath: '/settings/finance'
+      preLoaderRoute: typeof SettingsFinanceRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/accounts/$accountId_/import': {
+      id: '/accounts/$accountId_/import'
+      path: '/accounts/$accountId/import'
+      fullPath: '/accounts/$accountId/import'
+      preLoaderRoute: typeof AccountsAccountIdImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounts/$accountId_/reconcile': {
+      id: '/accounts/$accountId_/reconcile'
+      path: '/accounts/$accountId/reconcile'
+      fullPath: '/accounts/$accountId/reconcile'
+      preLoaderRoute: typeof AccountsAccountIdReconcileRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/settings/business_/$id': {
       id: '/settings/business_/$id'
@@ -410,7 +787,11 @@ declare module '@tanstack/react-router' {
 
 interface SettingsRouteRouteChildren {
   SettingsAccountRoute: typeof SettingsAccountRoute
+  SettingsAiRoute: typeof SettingsAiRoute
+  SettingsBackupsRoute: typeof SettingsBackupsRoute
   SettingsBusinessRoute: typeof SettingsBusinessRoute
+  SettingsExportRoute: typeof SettingsExportRoute
+  SettingsFinanceRoute: typeof SettingsFinanceRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   SettingsBusinessIdRoute: typeof SettingsBusinessIdRoute
   SettingsBusinessNewRoute: typeof SettingsBusinessNewRoute
@@ -418,7 +799,11 @@ interface SettingsRouteRouteChildren {
 
 const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsAccountRoute: SettingsAccountRoute,
+  SettingsAiRoute: SettingsAiRoute,
+  SettingsBackupsRoute: SettingsBackupsRoute,
   SettingsBusinessRoute: SettingsBusinessRoute,
+  SettingsExportRoute: SettingsExportRoute,
+  SettingsFinanceRoute: SettingsFinanceRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SettingsBusinessIdRoute: SettingsBusinessIdRoute,
   SettingsBusinessNewRoute: SettingsBusinessNewRoute,
@@ -431,18 +816,33 @@ const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
+  AskRoute: AskRoute,
+  ContractsRoute: ContractsRoute,
   DesignRoute: DesignRoute,
+  ExpensesRoute: ExpensesRoute,
   LoginRoute: LoginRoute,
+  ReportsRoute: ReportsRoute,
   SetupRoute: SetupRoute,
+  TimeRoute: TimeRoute,
+  AccountsAccountIdRoute: AccountsAccountIdRoute,
   ClientsClientIdRoute: ClientsClientIdRoute,
   ClientsImportRoute: ClientsImportRoute,
   ClientsNewRoute: ClientsNewRoute,
+  EstimatesEstimateIdRoute: EstimatesEstimateIdRoute,
+  EstimatesNewRoute: EstimatesNewRoute,
   InvoicesInvoiceIdRoute: InvoicesInvoiceIdRoute,
   InvoicesNewRoute: InvoicesNewRoute,
+  InvoicesRecurringRoute: InvoicesRecurringRoute,
   PaymentsPaymentIdRoute: PaymentsPaymentIdRoute,
+  ProjectsProjectIdRoute: ProjectsProjectIdRoute,
+  AccountsIndexRoute: AccountsIndexRoute,
   ClientsIndexRoute: ClientsIndexRoute,
+  EstimatesIndexRoute: EstimatesIndexRoute,
   InvoicesIndexRoute: InvoicesIndexRoute,
   PaymentsIndexRoute: PaymentsIndexRoute,
+  ProjectsIndexRoute: ProjectsIndexRoute,
+  AccountsAccountIdImportRoute: AccountsAccountIdImportRoute,
+  AccountsAccountIdReconcileRoute: AccountsAccountIdReconcileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

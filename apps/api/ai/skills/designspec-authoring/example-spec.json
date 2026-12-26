@@ -1,0 +1,229 @@
+{
+  "rationale": "Example: the built-in Spec template.",
+  "name": "Spec",
+  "description": "Technical and precise. A coloured masthead, a details grid, a striped table and monospaced figures.",
+  "page": {
+    "size": "a4",
+    "margins": {
+      "top": 16,
+      "right": 16,
+      "bottom": 18,
+      "left": 16
+    },
+    "pageNumbers": true
+  },
+  "theme": {
+    "fonts": {
+      "heading": "Instrument Sans",
+      "body": "Instrument Sans",
+      "mono": "Geist Mono",
+      "numbers": "mono"
+    },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#24292F",
+      "muted": "#5E6670",
+      "accent": "#00796B",
+      "onAccent": "#FFFFFF",
+      "rule": "#D3D9DE",
+      "surface": "#EEF2F4"
+    },
+    "type": {
+      "base": 8.8,
+      "scale": 1.25,
+      "headingWeight": "bold",
+      "display": 0,
+      "leading": 0.6
+    },
+    "ruleWeight": 0.6
+  },
+  "dark": {
+    "enabled": true,
+    "colors": {
+      "background": "#15191E",
+      "text": "#E6EAEE",
+      "muted": "#9AA4AE",
+      "accent": "#26A69A",
+      "onAccent": "#0B1F1C",
+      "rule": "#2C333B",
+      "surface": "#1E242B"
+    }
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 6,
+    "rows": [
+      {
+        "gap": -1,
+        "cells": [
+          {
+            "components": [
+              "masthead"
+            ],
+            "span": 12,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          }
+        ]
+      },
+      {
+        "gap": 11,
+        "cells": [
+          {
+            "components": [
+              "business"
+            ],
+            "span": 6,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          },
+          {
+            "components": [
+              "client"
+            ],
+            "span": 6,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          }
+        ]
+      },
+      {
+        "gap": 9,
+        "cells": [
+          {
+            "components": [
+              "meta"
+            ],
+            "span": 12,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          }
+        ]
+      },
+      {
+        "gap": 9,
+        "cells": [
+          {
+            "components": [
+              "lineItems"
+            ],
+            "span": 12,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          }
+        ]
+      },
+      {
+        "gap": 7,
+        "cells": [
+          {
+            "components": [
+              "payment"
+            ],
+            "span": 6,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          },
+          {
+            "components": [
+              "totals"
+            ],
+            "span": 6,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          }
+        ]
+      },
+      {
+        "gap": 10,
+        "cells": [
+          {
+            "components": [
+              "notes"
+            ],
+            "span": 8,
+            "offset": 0,
+            "gap": -1,
+            "align": "top"
+          }
+        ]
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "masthead",
+      "type": "masthead",
+      "variant": "band",
+      "visible": true,
+      "props": []
+    },
+    {
+      "id": "business",
+      "type": "business",
+      "variant": "",
+      "visible": true,
+      "props": []
+    },
+    {
+      "id": "client",
+      "type": "client",
+      "variant": "",
+      "visible": true,
+      "props": []
+    },
+    {
+      "id": "meta",
+      "type": "meta",
+      "variant": "cells",
+      "visible": true,
+      "props": [
+        {
+          "key": "columns",
+          "value": "4"
+        }
+      ]
+    },
+    {
+      "id": "lineItems",
+      "type": "lineItems",
+      "variant": "striped",
+      "visible": true,
+      "props": []
+    },
+    {
+      "id": "payment",
+      "type": "payment",
+      "variant": "",
+      "visible": true,
+      "props": []
+    },
+    {
+      "id": "totals",
+      "type": "totals",
+      "variant": "boxed",
+      "visible": true,
+      "props": [
+        {
+          "key": "width",
+          "value": "100"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "type": "notes",
+      "variant": "",
+      "visible": true,
+      "props": []
+    }
+  ],
+  "decorations": []
+}

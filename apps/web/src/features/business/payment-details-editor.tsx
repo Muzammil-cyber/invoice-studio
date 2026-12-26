@@ -65,7 +65,7 @@ export function PaymentDetailsEditor({
                 />
                 <TextInput
                   aria-label={`Value, row ${n}`}
-                  placeholder={i === 0 ? 'Meezan Bank, account 0123 4567' : 'Value'}
+                  placeholder={i === 0 ? 'Example Bank, account 0123 4567' : 'Value'}
                   value={row.value}
                   maxLength={300}
                   aria-invalid={!!valueError}

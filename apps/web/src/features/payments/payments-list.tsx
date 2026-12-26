@@ -1,4 +1,4 @@
-import { type Payment, useListCurrencies } from '@invoice-studio/api-client';
+import { getExportPaymentsCsvUrl, type Payment, useListCurrencies } from '@invoice-studio/api-client';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { LoaderCircle, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -6,6 +6,7 @@ import { Button, Field, Select, Switch } from '@/components/ui/controls';
 import { FormError, TextInput } from '@/components/ui/form';
 import { Badge, EmptyState, PageBody, PageHeader } from '@/components/ui/page';
 import { RowLink, Table, Td, Th } from '@/components/ui/table';
+import { CsvLink } from '@/features/export/csv-link';
 import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import { isZero, statusLabels } from './model';
@@ -31,13 +32,14 @@ export function PaymentsList({
   const [recording, setRecording] = useState(false);
   const clients = useClientOptions();
   const currencies = useListCurrencies();
-  const pages = usePaymentPages({
+  const query = {
     clientId: filters.client,
     currency: filters.currency,
     from: filters.from,
     to: filters.to,
     includeVoided: filters.voided || undefined,
-  });
+  };
+  const pages = usePaymentPages(query);
   const rows = pages.data?.pages.flatMap((p) => p.items) ?? [];
   const filtered = Object.values(filters).some(Boolean);
   const set = (patch: PaymentFilters) => onFilters({ ...filters, ...patch });
@@ -48,10 +50,13 @@ export function PaymentsList({
         title="Payments"
         description="Money received from clients. Anything not applied to an invoice stays as the client's credit."
         actions={
-          <Button variant="primary" onClick={() => setRecording(true)}>
-            <Plus className="size-3.5" aria-hidden />
-            Record payment
-          </Button>
+          <>
+            <CsvLink path={getExportPaymentsCsvUrl()} filters={query} />
+            <Button variant="primary" onClick={() => setRecording(true)}>
+              <Plus className="size-3.5" aria-hidden />
+              Record payment
+            </Button>
+          </>
         }
       />
       <PageBody className="grid gap-5">

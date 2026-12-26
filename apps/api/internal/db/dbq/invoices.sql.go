@@ -129,8 +129,8 @@ func (q *Queries) CreateInvoice(ctx context.Context, arg CreateInvoiceParams) (I
 }
 
 const createInvoiceCharge = `-- name: CreateInvoiceCharge :exec
-INSERT INTO invoice_charges (invoice_id, position, name, amount)
-VALUES ($1, $2, $3, $4)
+INSERT INTO invoice_charges (invoice_id, position, name, amount, source)
+VALUES ($1, $2, $3, $4, $5)
 `
 
 type CreateInvoiceChargeParams struct {
@@ -138,6 +138,7 @@ type CreateInvoiceChargeParams struct {
 	Position  int32
 	Name      string
 	Amount    decimal.Decimal
+	Source    string
 }
 
 func (q *Queries) CreateInvoiceCharge(ctx context.Context, arg CreateInvoiceChargeParams) error {
@@ -146,6 +147,7 @@ func (q *Queries) CreateInvoiceCharge(ctx context.Context, arg CreateInvoiceChar
 		arg.Position,
 		arg.Name,
 		arg.Amount,
+		arg.Source,
 	)
 	return err
 }
@@ -165,8 +167,8 @@ func (q *Queries) CreateInvoiceDocument(ctx context.Context, arg CreateInvoiceDo
 }
 
 const createInvoiceLineItem = `-- name: CreateInvoiceLineItem :exec
-INSERT INTO invoice_line_items (invoice_id, position, description, details, quantity, unit, unit_price, amount)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO invoice_line_items (invoice_id, position, description, details, quantity, unit, unit_price, amount, source)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 `
 
 type CreateInvoiceLineItemParams struct {
@@ -178,6 +180,7 @@ type CreateInvoiceLineItemParams struct {
 	Unit        string
 	UnitPrice   decimal.Decimal
 	Amount      decimal.Decimal
+	Source      string
 }
 
 func (q *Queries) CreateInvoiceLineItem(ctx context.Context, arg CreateInvoiceLineItemParams) error {
@@ -190,6 +193,7 @@ func (q *Queries) CreateInvoiceLineItem(ctx context.Context, arg CreateInvoiceLi
 		arg.Unit,
 		arg.UnitPrice,
 		arg.Amount,
+		arg.Source,
 	)
 	return err
 }
@@ -472,7 +476,7 @@ func (q *Queries) InvoiceCollectedByCurrency(ctx context.Context, arg InvoiceCol
 }
 
 const invoiceGetDefaultBusinessProfile = `-- name: InvoiceGetDefaultBusinessProfile :one
-SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at FROM business_profiles
+SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale FROM business_profiles
 WHERE archived_at IS NULL
 ORDER BY is_default DESC, created_at
 LIMIT 1
@@ -507,6 +511,9 @@ func (q *Queries) InvoiceGetDefaultBusinessProfile(ctx context.Context) (Busines
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
@@ -717,7 +724,7 @@ func (q *Queries) IssueInvoice(ctx context.Context, arg IssueInvoiceParams) (Inv
 }
 
 const listInvoiceCharges = `-- name: ListInvoiceCharges :many
-SELECT id, invoice_id, position, name, amount FROM invoice_charges WHERE invoice_id = $1 ORDER BY position
+SELECT id, invoice_id, position, name, amount, source FROM invoice_charges WHERE invoice_id = $1 ORDER BY position
 `
 
 func (q *Queries) ListInvoiceCharges(ctx context.Context, invoiceID uuid.UUID) ([]InvoiceCharge, error) {
@@ -735,6 +742,7 @@ func (q *Queries) ListInvoiceCharges(ctx context.Context, invoiceID uuid.UUID) (
 			&i.Position,
 			&i.Name,
 			&i.Amount,
+			&i.Source,
 		); err != nil {
 			return nil, err
 		}
@@ -747,7 +755,7 @@ func (q *Queries) ListInvoiceCharges(ctx context.Context, invoiceID uuid.UUID) (
 }
 
 const listInvoiceLineItems = `-- name: ListInvoiceLineItems :many
-SELECT id, invoice_id, position, description, details, quantity, unit, unit_price, amount FROM invoice_line_items WHERE invoice_id = $1 ORDER BY position
+SELECT id, invoice_id, position, description, details, quantity, unit, unit_price, amount, source FROM invoice_line_items WHERE invoice_id = $1 ORDER BY position
 `
 
 func (q *Queries) ListInvoiceLineItems(ctx context.Context, invoiceID uuid.UUID) ([]InvoiceLineItem, error) {
@@ -769,6 +777,7 @@ func (q *Queries) ListInvoiceLineItems(ctx context.Context, invoiceID uuid.UUID)
 			&i.Unit,
 			&i.UnitPrice,
 			&i.Amount,
+			&i.Source,
 		); err != nil {
 			return nil, err
 		}

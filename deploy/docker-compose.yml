@@ -16,6 +16,9 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - app-data:/data
+      # Backups go to their own volume. For real protection, point this at a
+      # different disk or a synced folder: see docs/backup-restore.md.
+      - app-backups:/backups
     environment:
       DATABASE_URL: postgres://invoice:${POSTGRES_PASSWORD:-invoice}@db:5432/invoice_studio?sslmode=disable
       LOG_LEVEL: info
@@ -40,4 +43,5 @@ services:
 
 volumes:
   app-data:
+  app-backups:
   db-data:

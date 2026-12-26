@@ -8,6 +8,7 @@ import {
   useExampleInvoiceNumber,
   useListCountries,
   useListCurrencies,
+  useListLocales,
   useListTemplates,
 } from '@invoice-studio/api-client';
 import { useQueryClient } from '@tanstack/react-query';
@@ -51,6 +52,9 @@ const shownFields = [
   'paymentDetails',
   'invoicePrefix',
   'invoiceNumberFormat',
+  'estimatePrefix',
+  'estimateNumberFormat',
+  'locale',
 ] as const;
 
 /** Create (no profile) or edit a business profile. */
@@ -68,6 +72,7 @@ export function ProfileEditor({ profile: initial }: { profile?: BusinessProfile 
   const currencies = useListCurrencies();
   const countries = useListCountries();
   const templates = useListTemplates();
+  const locales = useListLocales();
 
   const set =
     <K extends keyof ProfileForm>(key: K) =>
@@ -90,6 +95,17 @@ export function ProfileEditor({ profile: initial }: { profile?: BusinessProfile 
   );
   const example = useExampleInvoiceNumber(numberParams);
   const exampleBody = example.data ? unwrap(example.data) : undefined;
+  const estimateParams = useDebounced(
+    {
+      format: form.estimateNumberFormat,
+      prefix: form.estimatePrefix,
+      profileId: profile?.id,
+      kind: 'estimate' as const,
+    },
+    250,
+  );
+  const estimateExample = useExampleInvoiceNumber(estimateParams);
+  const estimateBody = estimateExample.data ? unwrap(estimateExample.data) : undefined;
 
   function adopt(p: BusinessProfile) {
     setProfile(p);
@@ -144,6 +160,7 @@ export function ProfileEditor({ profile: initial }: { profile?: BusinessProfile 
   const currencyOptions = useMemo(() => (currencies.data ? unwrap(currencies.data) : []), [currencies.data]);
   const countryOptions = countries.data ? unwrap(countries.data) : [];
   const templateOptions = templates.data ? unwrap(templates.data) : [];
+  const localeOptions = locales.data ? unwrap(locales.data) : [];
 
   return (
     <div className="grid gap-2">
@@ -286,6 +303,20 @@ export function ProfileEditor({ profile: initial }: { profile?: BusinessProfile 
               <TextInput {...text('defaultPaymentTerms')} inputMode="numeric" className="tabular-nums" />
             </FormField>
           </Row>
+          <FormField
+            label="Language for dates"
+            error={errors.locale}
+            help="Month names in recurring invoices, e.g. {month} {year} in a line description."
+          >
+            <Select {...text('locale')}>
+              {localeOptions.length === 0 && <option value={form.locale}>{form.locale}</option>}
+              {localeOptions.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </Select>
+          </FormField>
           <FormField label="Template" error={errors.defaultTemplateId}>
             <Select {...text('defaultTemplateId')}>
               {templateOptions.length === 0 && <option value={form.defaultTemplateId}>{form.defaultTemplateId}</option>}
@@ -313,7 +344,7 @@ export function ProfileEditor({ profile: initial }: { profile?: BusinessProfile 
 
         <FormSection
           title="Numbering"
-          description="Invoices get the next number when you issue them. Numbers restart each year when the format includes {year}."
+          description="Invoices get the next number when you issue them, estimates when you create them. Numbers restart each year when the format includes {year}."
         >
           <Row narrow>
             <FormField label="Prefix" error={errors.invoicePrefix}>
@@ -341,6 +372,32 @@ export function ProfileEditor({ profile: initial }: { profile?: BusinessProfile 
               <span className="text-[15px] font-semibold tabular-nums">{exampleBody.example}</span>
             ) : exampleBody ? (
               <span className="text-[13px] text-danger">{exampleBody.message}</span>
+            ) : (
+              <span className="text-[13px] text-ink-muted">…</span>
+            )}
+          </output>
+          <Row narrow>
+            <FormField label="Estimate prefix" error={errors.estimatePrefix}>
+              <TextInput {...text('estimatePrefix')} maxLength={20} />
+            </FormField>
+            <FormField
+              label="Estimate format"
+              error={errors.estimateNumberFormat}
+              help="Estimates are numbered when you create them, separately from invoices."
+            >
+              <TextInput {...text('estimateNumberFormat')} maxLength={60} className="font-mono" spellCheck={false} />
+            </FormField>
+          </Row>
+          <output
+            aria-live="polite"
+            data-testid="estimate-number-example"
+            className="flex items-baseline gap-3 rounded-md border border-line bg-panel px-3 py-2.5"
+          >
+            <span className="text-[12px] text-ink-muted">Next estimate</span>
+            {estimateBody?.valid ? (
+              <span className="text-[15px] font-semibold tabular-nums">{estimateBody.example}</span>
+            ) : estimateBody ? (
+              <span className="text-[13px] text-danger">{estimateBody.message}</span>
             ) : (
               <span className="text-[13px] text-ink-muted">…</span>
             )}

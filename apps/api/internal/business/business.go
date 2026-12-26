@@ -18,6 +18,7 @@ import (
 	"invoice-studio/api/internal/db/dbq"
 	"invoice-studio/api/internal/document"
 	"invoice-studio/api/internal/files"
+	"invoice-studio/api/internal/locale"
 	"invoice-studio/api/internal/money"
 	"invoice-studio/api/internal/platform/storage"
 )
@@ -51,6 +52,10 @@ type BusinessProfileInput struct {
 	PaymentDetails      []PaymentLine `json:"paymentDetails" maxItems:"12"`
 	InvoicePrefix       string        `json:"invoicePrefix" maxLength:"20"`
 	InvoiceNumberFormat string        `json:"invoiceNumberFormat" minLength:"1" maxLength:"60" doc:"Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)"`
+	// Estimates are numbered per profile too, from their own gap-free sequence.
+	EstimatePrefix       string `json:"estimatePrefix,omitempty" maxLength:"20" doc:"Defaults to EST when the estimate format is left empty"`
+	EstimateNumberFormat string `json:"estimateNumberFormat,omitempty" maxLength:"60" doc:"Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}"`
+	Locale               string `json:"locale,omitempty" maxLength:"10" doc:"Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en"`
 }
 
 // BusinessProfile is a profile as returned by the API.
@@ -64,6 +69,8 @@ type BusinessProfile struct {
 	CreatedAt     time.Time  `json:"createdAt"`
 	UpdatedAt     time.Time  `json:"updatedAt"`
 	NumberExample string     `json:"numberExample" doc:"The number the next invoice issued this year would get"`
+	// EstimateNumberExample is the number the next estimate created this year would get.
+	EstimateNumberExample string `json:"estimateNumberExample" doc:"The number the next estimate created this year would get"`
 }
 
 // FieldError is a validation problem with one input field. Field is a JSON
@@ -76,8 +83,20 @@ type FieldError struct {
 // Normalize trims text fields and upper-cases codes. Call it before Validate.
 func Normalize(in *BusinessProfileInput) {
 	for _, s := range []*string{&in.Name, &in.LegalName, &in.Tagline, &in.Email, &in.Phone, &in.Website,
-		&in.TaxIDLabel, &in.TaxID, &in.DefaultTemplateID, &in.InvoicePrefix, &in.InvoiceNumberFormat} {
+		&in.TaxIDLabel, &in.TaxID, &in.DefaultTemplateID, &in.InvoicePrefix, &in.InvoiceNumberFormat,
+		&in.EstimatePrefix, &in.EstimateNumberFormat, &in.Locale} {
 		*s = strings.TrimSpace(*s)
+	}
+	// Clients that don't know about estimate numbering keep the numbering used
+	// before it was configurable.
+	if in.EstimateNumberFormat == "" {
+		in.EstimateNumberFormat = DefaultNumberFormat
+		if in.EstimatePrefix == "" {
+			in.EstimatePrefix = DefaultEstimatePrefix
+		}
+	}
+	if in.Locale == "" {
+		in.Locale = locale.Default
 	}
 	in.Address = strings.TrimRight(trimLines(in.Address), "\n")
 	in.DefaultNotes = strings.TrimSpace(in.DefaultNotes)
@@ -144,6 +163,15 @@ func Validate(in BusinessProfileInput) []FieldError {
 	if err := ValidateNumberFormat(in.InvoiceNumberFormat); err != nil {
 		add("invoiceNumberFormat", capitalize(err.Error())+".")
 	}
+	if strings.ContainsAny(in.EstimatePrefix, "{}") {
+		add("estimatePrefix", "The prefix can't contain { or }.")
+	}
+	if err := ValidateNumberFormat(in.EstimateNumberFormat); err != nil {
+		add("estimateNumberFormat", capitalize(strings.ReplaceAll(err.Error(), "every invoice", "every estimate"))+".")
+	}
+	if in.Locale != "" && !locale.Valid(in.Locale) {
+		add("locale", "Choose a language from the list.")
+	}
 	return errs
 }
 
@@ -163,6 +191,7 @@ func CreateParams(in BusinessProfileInput) dbq.CreateBusinessProfileParams {
 		DefaultCurrency: u.DefaultCurrency, DefaultPaymentTerms: u.DefaultPaymentTerms,
 		DefaultTemplateID: u.DefaultTemplateID, DefaultNotes: u.DefaultNotes, DefaultFooter: u.DefaultFooter,
 		PaymentDetails: u.PaymentDetails, InvoicePrefix: u.InvoicePrefix, InvoiceNumberFormat: u.InvoiceNumberFormat,
+		EstimatePrefix: u.EstimatePrefix, EstimateNumberFormat: u.EstimateNumberFormat, Locale: u.Locale,
 	}
 }
 
@@ -184,7 +213,16 @@ func UpdateParams(id uuid.UUID, in BusinessProfileInput) dbq.UpdateBusinessProfi
 		DefaultCurrency: in.DefaultCurrency, DefaultPaymentTerms: int32(in.DefaultPaymentTerms),
 		DefaultTemplateID: in.DefaultTemplateID, DefaultNotes: in.DefaultNotes, DefaultFooter: in.DefaultFooter,
 		PaymentDetails: raw, InvoicePrefix: in.InvoicePrefix, InvoiceNumberFormat: in.InvoiceNumberFormat,
+		EstimatePrefix: in.EstimatePrefix, EstimateNumberFormat: estimateFormat(in.EstimateNumberFormat),
+		Locale: locale.Normalize(in.Locale),
 	}
+}
+
+func estimateFormat(f string) string {
+	if f == "" {
+		return DefaultNumberFormat
+	}
+	return f
 }
 
 // PaymentDetails decodes a profile's payment details.
@@ -199,9 +237,9 @@ func PaymentDetails(p dbq.BusinessProfile) []PaymentLine {
 // LogoURL is where the API serves a stored file.
 func LogoURL(id uuid.UUID) string { return "/api/v1/files/" + id.String() }
 
-// ToAPI maps a row to the API type. nextSeq is the next sequence value for the
-// current period (see NumberExample).
-func ToAPI(p dbq.BusinessProfile, nextSeq int64, year int) BusinessProfile {
+// ToAPI maps a row to the API type. nextSeq and nextEstimateSeq are the next
+// invoice and estimate sequence values for the current period (see NumberExample).
+func ToAPI(p dbq.BusinessProfile, nextSeq, nextEstimateSeq int64, year int) BusinessProfile {
 	out := BusinessProfile{
 		ID: p.ID,
 		BusinessProfileInput: BusinessProfileInput{
@@ -210,13 +248,15 @@ func ToAPI(p dbq.BusinessProfile, nextSeq int64, year int) BusinessProfile {
 			DefaultCurrency: p.DefaultCurrency, DefaultPaymentTerms: int(p.DefaultPaymentTerms),
 			DefaultTemplateID: p.DefaultTemplateID, DefaultNotes: p.DefaultNotes, DefaultFooter: p.DefaultFooter,
 			PaymentDetails: PaymentDetails(p), InvoicePrefix: p.InvoicePrefix, InvoiceNumberFormat: p.InvoiceNumberFormat,
+			EstimatePrefix: p.EstimatePrefix, EstimateNumberFormat: p.EstimateNumberFormat, Locale: p.Locale,
 		},
-		LogoFileID:    p.LogoFileID,
-		IsDefault:     p.IsDefault,
-		ArchivedAt:    p.ArchivedAt,
-		CreatedAt:     p.CreatedAt,
-		UpdatedAt:     p.UpdatedAt,
-		NumberExample: FormatNumber(p.InvoiceNumberFormat, p.InvoicePrefix, year, nextSeq),
+		LogoFileID:            p.LogoFileID,
+		IsDefault:             p.IsDefault,
+		ArchivedAt:            p.ArchivedAt,
+		CreatedAt:             p.CreatedAt,
+		UpdatedAt:             p.UpdatedAt,
+		NumberExample:         FormatNumber(p.InvoiceNumberFormat, p.InvoicePrefix, year, nextSeq),
+		EstimateNumberExample: FormatNumber(p.EstimateNumberFormat, p.EstimatePrefix, year, nextEstimateSeq),
 	}
 	if p.Country != nil {
 		out.Country = *p.Country
@@ -236,14 +276,27 @@ func NextSequence(ctx context.Context, q *dbq.Queries, p dbq.BusinessProfile, ye
 	})
 }
 
-// Load maps a row to the API type, looking up the next number for the
-// current year.
+// NextEstimateSequence returns the sequence value the next estimate created
+// in year would get, without allocating it.
+func NextEstimateSequence(ctx context.Context, q *dbq.Queries, p dbq.BusinessProfile, year int) (int64, error) {
+	return q.EstimatePeekSequence(ctx, dbq.EstimatePeekSequenceParams{
+		BusinessProfileID: p.ID,
+		Period:            Period(p.EstimateNumberFormat, year),
+	})
+}
+
+// Load maps a row to the API type, looking up the next invoice and estimate
+// numbers for the current year.
 func Load(ctx context.Context, q *dbq.Queries, p dbq.BusinessProfile, now time.Time) (BusinessProfile, error) {
 	seq, err := NextSequence(ctx, q, p, now.Year())
 	if err != nil {
 		return BusinessProfile{}, err
 	}
-	return ToAPI(p, seq, now.Year()), nil
+	est, err := NextEstimateSequence(ctx, q, p, now.Year())
+	if err != nil {
+		return BusinessProfile{}, err
+	}
+	return ToAPI(p, seq, est, now.Year()), nil
 }
 
 // Snapshot freezes a profile for an issued invoice.

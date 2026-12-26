@@ -63,12 +63,12 @@ func TestBuildDocument(t *testing.T) {
 		IssueDate: &issue, DueDate: &due, Reference: "PO-9", TaxBase: "before_discount",
 		DiscountKind: &kind, DiscountValue: invPtr(d("10")),
 		Subtotal: d("1000"), DiscountTotal: d("100"), TaxTotal: d("170"), ChargeTotal: d("25"), Total: d("1095"),
-		AmountPaid: d("95"), Notes: "Thanks", Footer: "Loya Studio",
+		AmountPaid: d("95"), Notes: "Thanks", Footer: "Northwind Studio",
 	}
 	lines := []dbq.InvoiceLineItem{{Description: "Dev", Quantity: d("20.0000"), Unit: "hrs", UnitPrice: d("50.0000"), Amount: d("1000")}}
 	taxes := []dbq.InvoiceTax{{Name: "GST", Rate: d("17.0000"), Amount: d("170")}}
 	charges := []dbq.InvoiceCharge{{Name: "Courier", Amount: d("25")}}
-	biz := document.BusinessSnapshot{Name: "Loya Studio", PaymentDetails: []document.KeyValue{{Label: "Bank", Value: "Wise"}}}
+	biz := document.BusinessSnapshot{Name: "Northwind Studio", PaymentDetails: []document.KeyValue{{Label: "Bank", Value: "Wise"}}}
 	cli := document.ClientSnapshot{Name: "Northwind"}
 
 	doc, err := buildDocument(inv, lines, taxes, charges, biz, cli)

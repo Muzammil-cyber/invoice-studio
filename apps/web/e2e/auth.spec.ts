@@ -99,6 +99,65 @@ test.describe('first-run setup', () => {
       route.fulfill({ json: { currencies: [], draftCount: 0, month: '2027-01' } }),
     );
     await page.route('**/api/v1/invoices?*', (route) => route.fulfill({ json: { items: [], totals: [] } }));
+    await page.route('**/api/v1/finance/settings', (route) =>
+      route.fulfill({
+        json: {
+          reportingCurrency: 'GBP',
+          reportingCurrencyIsDefault: true,
+          defaultBasis: 'none',
+          provider: { id: 'none', name: 'None', configured: false },
+        },
+      }),
+    );
+    await page.route('**/api/v1/recurring-invoices**', (route) => route.fulfill({ json: [] }));
+    await page.route('**/api/v1/finance/overview*', (route) => {
+      const empty = { byCurrency: [] };
+      return route.fulfill({
+        json: {
+          reportingCurrency: 'GBP',
+          basis: 'none',
+          from: '2027-01-01',
+          to: '2027-01-31',
+          asOf: '2027-01-15',
+          accounts: [],
+          balances: empty,
+          invoiced: empty,
+          invoicedCount: 0,
+          collected: empty,
+          expenses: empty,
+          expenseCount: 0,
+          operatingSurplus: empty,
+          revenueByProject: [],
+          outstanding: empty,
+          outstandingCount: 0,
+          overdue: empty,
+          overdueCount: 0,
+          moneyIn: empty,
+          moneyOut: empty,
+          fees: empty,
+          feesBySource: [],
+          fxGainLoss: empty,
+          revenueByClient: [],
+          monthlyIncome: [],
+          ratesUsed: [],
+        },
+      });
+    });
+    // The sidebar asks whether AI is set up (it hides the Ask AI link when not).
+    await page.route('**/api/v1/ai/status', (route) =>
+      route.fulfill({
+        json: {
+          configured: false,
+          provider: '',
+          model: '',
+          baseUrlHost: '',
+          timeoutSeconds: 0,
+          maxTokens: 0,
+          features: [],
+          rules: [],
+        },
+      }),
+    );
 
     await page.goto('/invoices');
     await expect(page).toHaveURL(/\/setup$/);

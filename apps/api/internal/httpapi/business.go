@@ -18,6 +18,7 @@ import (
 	"invoice-studio/api/internal/business"
 	"invoice-studio/api/internal/db/dbq"
 	"invoice-studio/api/internal/files"
+	"invoice-studio/api/internal/locale"
 	"invoice-studio/api/internal/platform/database"
 )
 
@@ -61,6 +62,10 @@ type NumberExampleOutput struct {
 
 type CountryListOutput struct {
 	Body []business.Country
+}
+
+type LocaleListOutput struct {
+	Body []locale.Locale
 }
 
 type FileOutput struct {
@@ -107,13 +112,14 @@ func registerBusiness(api huma.API, d Deps) {
 		OperationID: "exampleInvoiceNumber",
 		Method:      http.MethodGet,
 		Path:        base + "/number-example",
-		Summary:     "Preview an invoice number format",
-		Description: "Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.",
+		Summary:     "Preview an invoice or estimate number format",
+		Description: "Shows the number the next invoice issued (or estimate created) this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.",
 		Tags:        tags,
 	}, func(ctx context.Context, in *struct {
 		Format    string    `query:"format" maxLength:"60"`
 		Prefix    string    `query:"prefix" maxLength:"20"`
 		ProfileID uuid.UUID `query:"profileId" format:"uuid" doc:"Continue this profile's numbering"`
+		Kind      string    `query:"kind" enum:"invoice,estimate" default:"invoice" doc:"Which sequence to continue"`
 	}) (*NumberExampleOutput, error) {
 		out := &NumberExampleOutput{}
 		format, prefix := strings.TrimSpace(in.Format), strings.TrimSpace(in.Prefix)
@@ -128,8 +134,12 @@ func registerBusiness(api huma.API, d Deps) {
 		year := time.Now().Year()
 		seq := int64(1)
 		if in.ProfileID != uuid.Nil {
-			p := dbq.BusinessProfile{ID: in.ProfileID, InvoiceNumberFormat: format}
-			n, err := business.NextSequence(ctx, d.Queries, p, year)
+			p := dbq.BusinessProfile{ID: in.ProfileID, InvoiceNumberFormat: format, EstimateNumberFormat: format}
+			next := business.NextSequence
+			if in.Kind == "estimate" {
+				next = business.NextEstimateSequence
+			}
+			n, err := next(ctx, d.Queries, p, year)
 			if err != nil {
 				return nil, err
 			}
@@ -310,6 +320,17 @@ func registerBusiness(api huma.API, d Deps) {
 	}, func(ctx context.Context, in *BusinessProfileIDInput) (*BusinessProfileOutput, error) {
 		p, err := d.Queries.SetBusinessProfileLogo(ctx, dbq.SetBusinessProfileLogoParams{ID: in.ID})
 		return profileResult(ctx, d.Queries, p, err)
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "listLocales",
+		Method:      http.MethodGet,
+		Path:        "/api/v1/locales",
+		Summary:     "Languages for recurring-invoice placeholders",
+		Description: "The languages a business profile can use for month names in placeholders such as {month}.",
+		Tags:        tags,
+	}, func(ctx context.Context, _ *struct{}) (*LocaleListOutput, error) {
+		return &LocaleListOutput{Body: locale.List()}, nil
 	})
 
 	huma.Register(api, huma.Operation{

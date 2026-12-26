@@ -44,6 +44,7 @@ func TestPreviewValidation(t *testing.T) {
 
 func TestPreviewAndPDF(t *testing.T) {
 	ts := newTestServer(t)
+	ts.createProfile("Example Studio") // setup always creates one
 	ts.requireRenderer()
 	spec, _ := design.Builtin("margin")
 
@@ -69,8 +70,16 @@ func TestPreviewAndPDF(t *testing.T) {
 
 func TestWebFallback(t *testing.T) {
 	ts := newTestServer(t)
-	if rec := ts.do(http.MethodGet, "/invoices/123", nil); rec.Code != 200 {
+	rec := ts.do(http.MethodGet, "/invoices/123", nil)
+	if rec.Code != 200 {
 		t.Fatalf("SPA fallback: %d", rec.Code)
+	}
+	// Only the app's own scripts may run; the page can't be framed.
+	csp := rec.Header().Get("Content-Security-Policy")
+	for _, want := range []string{"script-src 'self'", "object-src 'none'", "frame-ancestors 'none'"} {
+		if !strings.Contains(csp, want) {
+			t.Errorf("CSP %q lacks %q", csp, want)
+		}
 	}
 	if rec := ts.do(http.MethodGet, "/api/unknown", nil); rec.Code != 404 {
 		t.Fatalf("unknown API path: %d", rec.Code)

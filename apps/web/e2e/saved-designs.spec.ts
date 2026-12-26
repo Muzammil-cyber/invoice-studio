@@ -48,8 +48,16 @@ test('edits to a built-in design are saved as your own and survive a reload', as
   await expect(page.getByRole('switch', { name: 'Show logo' })).toHaveAttribute('aria-checked', 'true');
 
   // Delete the saved design to keep the shared e2e database tidy.
-  await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
-  await page.getByRole('button', { name: 'Delete this design' }).click();
+  await page.getByRole('button', { name: /^Change design/ }).click();
+  const gallery = page.getByRole('dialog', { name: 'Choose a design' });
+  await gallery.getByRole('searchbox', { name: 'Search designs' }).fill(name);
+  await gallery
+    .getByRole('region', { name: 'Your designs' })
+    .getByRole('button', { name: new RegExp(`^${name}`) })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await page.getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'Delete design' }).click();
   await page
     .getByRole('dialog', { name: /^Delete / })
     .getByRole('button', { name: 'Delete design' })

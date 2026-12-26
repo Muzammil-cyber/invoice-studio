@@ -15,11 +15,13 @@ import { type ReactNode, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/controls';
 import { FormError } from '@/components/ui/form';
 import { Badge, Dialog, PageBody, PageHeader } from '@/components/ui/page';
+import { UsualInvoiceButton } from '@/features/ai/usual-invoice';
 import { Balances } from '@/features/clients/balances';
 import { ClientForm } from '@/features/clients/client-form';
 import { countryName } from '@/features/clients/countries';
 import { fromClient } from '@/features/clients/form-state';
 import { invalidateClients } from '@/features/clients/queries';
+import { ClientWork } from '@/features/work/links';
 import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 
@@ -102,6 +104,7 @@ function ClientView({ client }: { client: ClientDetail }) {
               <FileText className="size-3.5" aria-hidden />
               Invoices for this client
             </Link>
+            {!archived && <UsualInvoiceButton clientId={client.id} />}
           </>
         }
       />
@@ -171,6 +174,8 @@ function ClientView({ client }: { client: ClientDetail }) {
             </>
           }
         />
+
+        <ClientWork clientId={client.id} />
 
         <section className="grid gap-4 border-t border-line py-6 md:grid-cols-[220px_1fr] md:gap-8">
           <div>

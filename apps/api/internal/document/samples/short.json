@@ -17,25 +17,25 @@
   "pageOf": "Page {n} of {total}"
  },
  "business": {
-  "name": "Muzammil Loya",
+  "name": "Northwind Studio",
   "lines": [
-   "Software engineering",
-   "12 Canal View, Lahore 54000",
-   "Pakistan"
+   "Design and development",
+   "1 Sample Rd, Sampletown",
+   "Exampleland"
   ],
-  "email": "muzammil@example.com",
-  "taxId": "NTN 1234567-8",
+  "email": "hello@example.com",
+  "taxId": "Tax ID 000-000-000",
   "logo": "logo.png"
  },
  "client": {
-  "name": "Lena Fischer",
-  "company": "Northwind Labs GmbH",
+  "name": "Alex Morgan",
+  "company": "Fabrikam Labs Ltd",
   "lines": [
-   "Torstraße 101",
-   "10119 Berlin, Germany"
+   "200 Sample Avenue",
+   "Clientville 11111, Exampleland"
   ],
-  "email": "accounts@northwind-labs.example",
-  "taxId": "VAT DE123456789"
+  "email": "accounts@fabrikam-labs.example",
+  "taxId": "Tax ID 111-111-111"
  },
  "meta": [
   {
@@ -91,19 +91,19 @@
   "lines": [
    {
     "label": "Account name",
-    "value": "Muzammil Loya"
+    "value": "Northwind Studio"
    },
    {
     "label": "Bank",
-    "value": "Wise (USD account)"
+    "value": "Example Bank (USD account)"
    },
    {
     "label": "Account no.",
-    "value": "8310 0000 1234 5678"
+    "value": "0000 0000 0000 0000"
    },
    {
     "label": "Routing (ACH)",
-    "value": "026073150"
+    "value": "000000000"
    },
    {
     "label": "Reference",
@@ -112,5 +112,5 @@
   ]
  },
  "notes": "Thank you for the continued collaboration. Please include the invoice number as the payment reference.",
- "footer": "Muzammil Loya, muzammil@example.com"
+ "footer": "Northwind Studio, hello@example.com"
 }

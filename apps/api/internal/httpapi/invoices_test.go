@@ -26,7 +26,7 @@ type invProfileSeed struct {
 func invSeedProfile(t *testing.T, ts *testServer, p invProfileSeed) string {
 	t.Helper()
 	if p.name == "" {
-		p.name = "Loya Studio"
+		p.name = "Northwind Studio"
 	}
 	if p.currency == "" {
 		p.currency = "USD"
@@ -44,13 +44,13 @@ func invSeedProfile(t *testing.T, ts *testServer, p invProfileSeed) string {
 		p.terms = 14
 	}
 	if p.paymentDetails == "" {
-		p.paymentDetails = `[{"label":"Bank","value":"Wise (USD)"},{"label":"Account no.","value":"8310 0000 1234"}]`
+		p.paymentDetails = `[{"label":"Bank","value":"Example Bank (USD)"},{"label":"Account no.","value":"8310 0000 1234"}]`
 	}
 	var id string
 	err := ts.d.DB.QueryRow(context.Background(), `
 		INSERT INTO business_profiles (name, default_currency, default_payment_terms, default_notes, default_footer,
 			default_template_id, invoice_prefix, invoice_number_format, is_default, payment_details, address, country)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, E'12 Canal View\nLahore', 'PK') RETURNING id::text`,
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, E'100 Example Street\nSampletown', 'DE') RETURNING id::text`,
 		p.name, p.currency, p.terms, p.notes, p.footer, p.template, p.prefix, p.format, p.isDefault, p.paymentDetails).Scan(&id)
 	if err != nil {
 		t.Fatal(err)
@@ -182,19 +182,19 @@ func invMerge(a, b map[string]any) map[string]any {
 
 func TestInvoiceDefaults(t *testing.T) {
 	ts := newTestServer(t)
-	profile := invSeedProfile(t, ts, invProfileSeed{isDefault: true, currency: "EUR", terms: 30, notes: "Thanks!", footer: "Loya Studio", template: "margin"})
+	profile := invSeedProfile(t, ts, invProfileSeed{isDefault: true, currency: "EUR", terms: 30, notes: "Thanks!", footer: "Northwind Studio", template: "margin"})
 	plain := invSeedClient(t, ts, "Plain Client", nil, nil)
 	custom := invSeedClient(t, ts, "Custom Client", invPtr("GBP"), invPtr(7))
 
 	inv := invCreate(t, ts, map[string]any{"clientId": plain, "lines": []any{invLine("Work", "1", "100")}})
 	td := invToday()
-	if inv.BusinessProfileID != profile || inv.Currency != "EUR" || inv.Notes != "Thanks!" || inv.Footer != "Loya Studio" || inv.TemplateID != "margin" || inv.Title != "Invoice" {
+	if inv.BusinessProfileID != profile || inv.Currency != "EUR" || inv.Notes != "Thanks!" || inv.Footer != "Northwind Studio" || inv.TemplateID != "margin" || inv.Title != "Invoice" {
 		t.Errorf("profile defaults: %+v", inv)
 	}
 	if *inv.IssueDate != td.Format("2006-01-02") || *inv.DueDate != td.AddDate(0, 0, 30).Format("2006-01-02") {
 		t.Errorf("dates: %s %s", *inv.IssueDate, *inv.DueDate)
 	}
-	if inv.Status != "draft" || inv.DisplayStatus != "draft" || inv.Number != nil || inv.ClientName != "Plain Client" || inv.BusinessName != "Loya Studio" {
+	if inv.Status != "draft" || inv.DisplayStatus != "draft" || inv.Number != nil || inv.ClientName != "Plain Client" || inv.BusinessName != "Northwind Studio" {
 		t.Errorf("draft fields: %+v", inv)
 	}
 

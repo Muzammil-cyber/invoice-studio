@@ -13,6 +13,11 @@ export interface InvoiceLineInput {
   details?: string;
   /** Decimal string, greater than 0 */
   quantity: string;
+  /**
+     * Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines
+     * @maxLength 200
+     */
+  source?: string;
   /** @maxLength 30 */
   unit?: string;
   /** Decimal string in the invoice currency */

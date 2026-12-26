@@ -1,0 +1,88 @@
+# Invoice Studio on a server (VPS) behind a reverse proxy that handles HTTPS:
+# nginx (deploy/examples/nginx.conf) or Cloudflare Tunnel
+# (deploy/examples/cloudflared/config.yml). Full guide: docs/nginx.md.
+#
+# Setup:
+#   1. Copy deploy/.env.vps.example to deploy/.env and set POSTGRES_PASSWORD.
+#   2. docker compose -f deploy/docker-compose.vps.yml up -d
+#   3. Point the proxy at http://127.0.0.1:8080 and open your domain.
+#
+# What is exposed: only 127.0.0.1:8080 on the host, for the proxy on the same
+# machine. PostgreSQL is not published at all. Never change the app port to
+# "8080:8080" (all interfaces) unless a firewall blocks it: that would serve
+# the app over plain HTTP to the whole internet.
+name: invoice-studio
+
+services:
+  app:
+    image: ${INVOICE_STUDIO_IMAGE:-invoice-studio:latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Same machine as the proxy. To put the proxy on another machine, use that
+      # machine's private address here, never a public one.
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - app-data:/data
+      - app-backups:/backups
+    environment:
+      DATABASE_URL: postgres://invoice:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}@db:5432/invoice_studio?sslmode=disable
+      # The proxy reaches the app from the Docker network's gateway address. Trust
+      # its X-Forwarded-For so rate limits and the session list see real visitor
+      # addresses. The subnet is pinned below so this value stays correct.
+      TRUSTED_PROXIES: 172.29.7.0/24
+      # Cookies are marked Secure (APP_ENV=production in the image). Visit the
+      # site over HTTPS only.
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      BACKUP_SCHEDULE: ${BACKUP_SCHEDULE:-daily}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-14}
+      # AI is off until you set a provider: see docs/ai-providers.md.
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/v1/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    networks: [default]
+
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: invoice
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: invoice_studio
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoice -d invoice_studio"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.7.0/24
+
+volumes:
+  app-data:
+  app-backups:
+  db-data:

@@ -9,9 +9,14 @@ export type LineState = {
   quantity: string;
   unit: string;
   unitPrice: string;
+  /**
+   * Where the line came from (time entry, work group or expense), as the server
+   * reported it. Sent back unchanged so unbilling can find and remove the line.
+   */
+  source?: string;
 };
 export type TaxState = { key: string; name: string; rate: string };
-export type ChargeState = { key: string; name: string; amount: string };
+export type ChargeState = { key: string; name: string; amount: string; source?: string };
 export type DiscountKind = 'none' | 'percent' | 'fixed';
 export type TaxBase = 'after_discount' | 'before_discount';
 
@@ -94,10 +99,11 @@ export function fromInvoice(inv: Invoice): FormState {
           quantity: l.quantity,
           unit: l.unit,
           unitPrice: l.unitPrice,
+          source: l.source,
         }))
       : [emptyLine()],
     taxes: inv.taxes.map((t) => ({ key: newKey(), name: t.name, rate: t.rate })),
-    charges: inv.charges.map((c) => ({ key: newKey(), name: c.name, amount: c.amount })),
+    charges: inv.charges.map((c) => ({ key: newKey(), name: c.name, amount: c.amount, source: c.source })),
   };
 }
 
@@ -120,9 +126,14 @@ export function toDraftInput(f: FormState): { input: InvoiceDraftInput; lineKeys
       quantity: l.quantity.trim(),
       unit: l.unit.trim(),
       unitPrice: l.unitPrice.trim(),
+      ...(l.source ? { source: l.source } : {}),
     })),
     taxes: f.taxes.map((t) => ({ name: t.name.trim(), rate: t.rate.trim() })),
-    charges: f.charges.map((c) => ({ name: c.name.trim(), amount: c.amount.trim() })),
+    charges: f.charges.map((c) => ({
+      name: c.name.trim(),
+      amount: c.amount.trim(),
+      ...(c.source ? { source: c.source } : {}),
+    })),
   };
   if (f.notes !== null) input.notes = f.notes;
   if (f.footer !== null) input.footer = f.footer;

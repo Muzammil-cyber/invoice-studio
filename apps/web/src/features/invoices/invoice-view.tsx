@@ -7,12 +7,15 @@ import {
 } from '@invoice-studio/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Ban, ChevronLeft, Copy, Download } from 'lucide-react';
+import { Ban, ChevronLeft, Copy, Download, Repeat } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/controls';
 import { FormError, FormField, TextArea } from '@/components/ui/form';
 import { Dialog } from '@/components/ui/page';
+import { FollowUpButton } from '@/features/ai/invoice-assistant';
 import { InvoicePayments } from '@/features/payments/invoice-payments';
+import { MakeRecurringDialog } from '@/features/recurring/schedule-dialogs';
+import { InvoiceSourcesPanel } from '@/features/work/links';
 import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { invalidateInvoices } from './autosave';
@@ -26,6 +29,7 @@ export function InvoiceView({ invoice }: { invoice: Invoice }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [voiding, setVoiding] = useState(false);
+  const [recurring, setRecurring] = useState(false);
   const [busy, setBusy] = useState<'pdf' | 'duplicate' | null>(null);
   const [error, setError] = useState<string>();
   const number = invoice.number ?? 'Invoice';
@@ -67,6 +71,12 @@ export function InvoiceView({ invoice }: { invoice: Invoice }) {
         <Button onClick={() => void duplicate()} disabled={busy === 'duplicate'}>
           <Copy className="size-3.5" /> Duplicate
         </Button>
+        <Button onClick={() => setRecurring(true)}>
+          <Repeat className="size-3.5" /> Make recurring
+        </Button>
+        {invoice.status === 'issued' && (
+          <FollowUpButton invoiceId={invoice.id} paid={invoice.displayStatus === 'paid'} />
+        )}
         {invoice.status === 'issued' && (
           <Button variant="ghost" onClick={() => setVoiding(true)}>
             <Ban className="size-3.5" /> Void
@@ -78,8 +88,8 @@ export function InvoiceView({ invoice }: { invoice: Invoice }) {
         <InvoiceDesk id={invoice.id} version={invoice.updatedAt} />
       </div>
 
-      <aside className="min-h-0 overflow-y-auto border-l border-line bg-chrome">
-        <div className="grid gap-6 px-5 py-5">
+      <aside className="min-h-0 min-w-0 overflow-y-auto border-l border-line bg-chrome">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 px-5 py-5">
           <FormError>{error}</FormError>
           {invoice.status === 'void' && (
             <div className="rounded-md bg-ink/5 px-3 py-2 text-[13px]">
@@ -121,6 +131,8 @@ export function InvoiceView({ invoice }: { invoice: Invoice }) {
 
           <Totals invoice={invoice} />
 
+          <InvoiceSourcesPanel invoiceId={invoice.id} />
+
           <InvoicePayments
             invoiceId={invoice.id}
             status={invoice.status}
@@ -134,6 +146,13 @@ export function InvoiceView({ invoice }: { invoice: Invoice }) {
       </aside>
 
       <VoidDialog open={voiding} invoice={invoice} onClose={() => setVoiding(false)} />
+      {recurring && (
+        <MakeRecurringDialog
+          invoice={invoice}
+          onClose={() => setRecurring(false)}
+          onCreated={() => void navigate({ to: '/invoices/recurring' })}
+        />
+      )}
     </div>
   );
 }

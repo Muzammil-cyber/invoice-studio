@@ -28,6 +28,9 @@ jobs:
       - name: Install Typst
         working-directory: .
         run: scripts/fetch-typst.sh
+      - name: Install PostgreSQL client tools (backup tests)
+        working-directory: .
+        run: scripts/install-pg-client.sh
       - name: Cache fonts
         uses: actions/cache@v6
         with:
@@ -99,6 +102,8 @@ jobs:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
       - run: scripts/fetch-typst.sh
+      - name: Install PostgreSQL client tools (the Backups page runs pg_dump)
+        run: scripts/install-pg-client.sh
       - name: Cache fonts
         uses: actions/cache@v6
         with:
@@ -133,3 +138,23 @@ jobs:
           tags: invoice-studio:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy-smoke:
+    name: Deployment smoke test (compose, migrations, backup, restore)
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          load: true
+          push: false
+          tags: invoice-studio:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Boot compose, back up, restore into a fresh database, verify
+        run: IMAGE=invoice-studio:smoke scripts/smoke-backup-restore.sh

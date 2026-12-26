@@ -5,6 +5,7 @@
  * Self-hosted invoicing and finance workspace.
  * OpenAPI spec version: dev
  */
+import type { ExampleInvoiceNumberKind } from './exampleInvoiceNumberKind';
 
 export type ExampleInvoiceNumberParams = {
   /** @maxLength 60 */
@@ -13,4 +14,6 @@ export type ExampleInvoiceNumberParams = {
   prefix?: string;
   /** Continue this profile's numbering */
   profileId?: string;
+  /** Which sequence to continue */
+  kind?: ExampleInvoiceNumberKind;
 };

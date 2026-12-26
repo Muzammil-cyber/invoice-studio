@@ -369,7 +369,9 @@ func useBusiness(ctx context.Context, d Deps, doc *document.Data, id *uuid.UUID)
 	} else {
 		p, err = business.Default(ctx, d.Queries)
 		if errors.Is(err, business.ErrNoDefault) {
-			return nil, nil
+			// Setup always creates the first profile and the default can't be
+			// archived, so this only happens on a half-set-up install.
+			return nil, huma.Error409Conflict("There's no business profile yet. Finish setup or add one in Settings → Business profiles.")
 		}
 	}
 	if err != nil {

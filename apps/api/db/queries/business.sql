@@ -17,12 +17,12 @@ INSERT INTO business_profiles (
     name, legal_name, tagline, email, phone, website, address, country,
     tax_id_label, tax_id, default_currency, default_payment_terms,
     default_template_id, default_notes, default_footer, payment_details,
-    invoice_prefix, invoice_number_format, is_default
+    invoice_prefix, invoice_number_format, estimate_prefix, estimate_number_format, locale, is_default
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7, $8,
     $9, $10, $11, $12,
     $13, $14, $15, $16,
-    $17, $18, NOT EXISTS (SELECT 1 FROM business_profiles WHERE is_default)
+    $17, $18, $19, $20, $21, NOT EXISTS (SELECT 1 FROM business_profiles WHERE is_default)
 )
 RETURNING *;
 
@@ -32,7 +32,8 @@ UPDATE business_profiles SET
     website = $7, address = $8, country = $9, tax_id_label = $10, tax_id = $11,
     default_currency = $12, default_payment_terms = $13, default_template_id = $14,
     default_notes = $15, default_footer = $16, payment_details = $17,
-    invoice_prefix = $18, invoice_number_format = $19, updated_at = now()
+    invoice_prefix = $18, invoice_number_format = $19, estimate_prefix = $20,
+    estimate_number_format = $21, locale = $22, updated_at = now()
 WHERE id = $1
 RETURNING *;
 

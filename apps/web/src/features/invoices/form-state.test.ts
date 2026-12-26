@@ -23,7 +23,7 @@ const line = (description: string, quantity = '1', unitPrice = '10'): LineState 
 const invoice: Invoice = {
   id: 'inv-1',
   businessProfileId: 'bp-1',
-  businessName: 'Loya Studio',
+  businessName: 'Northwind Studio',
   clientId: 'cl-1',
   clientName: 'Northwind',
   status: 'draft',
@@ -78,6 +78,17 @@ describe('form ↔ API mapping', () => {
       taxes: [{ name: 'GST', rate: '17' }],
       charges: [{ name: 'Courier', amount: '25.00' }],
     });
+  });
+
+  it('sends line and charge sources back unchanged', () => {
+    const billed: Invoice = {
+      ...invoice,
+      lines: invoice.lines.map((l) => ({ ...l, source: 'work_log:wl-1' })),
+      charges: [{ name: 'Courier', amount: '25.00', source: 'expense:ex-1' }],
+    };
+    const { input } = toDraftInput(fromInvoice(billed));
+    expect(input.lines[0]?.source).toBe('work_log:wl-1');
+    expect(input.charges?.[0]?.source).toBe('expense:ex-1');
   });
 
   it('leaves defaults to the server for a new invoice', () => {

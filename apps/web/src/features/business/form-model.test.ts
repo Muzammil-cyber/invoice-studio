@@ -4,21 +4,25 @@ import { emptyForm, fieldErrors, newRow, toForm, toInput, unmappedErrors } from 
 
 const profile: BusinessProfile = {
   id: 'p1',
-  name: 'Loya Studio',
+  name: 'Northwind Studio',
   tagline: 'Software engineering',
-  address: '12 Canal View\nLahore',
-  country: 'PK',
+  address: '100 Example Street\nSampletown',
+  country: 'DE',
   defaultCurrency: 'PKR',
   defaultPaymentTerms: 30,
   defaultTemplateId: 'margin',
   paymentDetails: [
-    { label: 'Bank', value: 'Meezan' },
-    { label: 'IBAN', value: 'PK00' },
+    { label: 'Bank', value: 'Example Bank' },
+    { label: 'IBAN', value: 'DE00' },
   ],
   invoicePrefix: 'LS',
   invoiceNumberFormat: '{prefix}{seq:4}',
   isDefault: true,
   numberExample: 'LS0001',
+  estimatePrefix: 'Q',
+  estimateNumberFormat: '{prefix}-{seq:3}',
+  estimateNumberExample: 'Q-001',
+  locale: 'de',
   createdAt: '2027-01-01T00:00:00Z',
   updatedAt: '2027-01-01T00:00:00Z',
 };
@@ -27,16 +31,28 @@ describe('form mapping', () => {
   it('round-trips a saved profile', () => {
     const { input } = toInput(toForm(profile));
     expect(input).toMatchObject({
-      name: 'Loya Studio',
+      name: 'Northwind Studio',
       tagline: 'Software engineering',
       legalName: '',
-      country: 'PK',
+      country: 'DE',
       defaultCurrency: 'PKR',
       defaultPaymentTerms: 30,
       defaultTemplateId: 'margin',
       paymentDetails: profile.paymentDetails,
       invoicePrefix: 'LS',
       invoiceNumberFormat: '{prefix}{seq:4}',
+      estimatePrefix: 'Q',
+      estimateNumberFormat: '{prefix}-{seq:3}',
+      locale: 'de',
+    });
+  });
+
+  it('gives older profiles the estimate numbering they had', () => {
+    const { estimatePrefix: _p, estimateNumberFormat: _f, locale: _l, ...older } = profile;
+    expect(toInput(toForm(older)).input).toMatchObject({
+      estimatePrefix: 'EST',
+      estimateNumberFormat: '{prefix}-{year}-{seq:3}',
+      locale: 'en',
     });
   });
 
@@ -53,15 +69,15 @@ describe('form mapping', () => {
 
   it('trims text, drops empty payment rows and remembers which rows were sent', () => {
     const f = emptyForm();
-    const a = newRow('  Bank ', ' Meezan ');
+    const a = newRow('  Bank ', ' Example Bank ');
     const blank = newRow(' ', '');
     const b = newRow('', 'only a value');
-    f.name = '  Loya  ';
+    f.name = '  Northwind  ';
     f.paymentDetails = [a, blank, b];
     const { input, rowKeys } = toInput(f);
-    expect(input.name).toBe('Loya');
+    expect(input.name).toBe('Northwind');
     expect(input.paymentDetails).toEqual([
-      { label: 'Bank', value: 'Meezan' },
+      { label: 'Bank', value: 'Example Bank' },
       { label: '', value: 'only a value' },
     ]);
     expect(rowKeys).toEqual([a.key, b.key]);

@@ -38,9 +38,9 @@ func (p problem) locations() string {
 func profileBody(name string) map[string]any {
 	return map[string]any{
 		"name": name, "tagline": "Software engineering", "email": "hello@example.com",
-		"address": "12 Canal View\nLahore 54000", "country": "pk", "taxIdLabel": "NTN", "taxId": "1234567-8",
+		"address": "100 Example Street\nSampletown 00000", "country": "de", "taxIdLabel": "VAT", "taxId": "1234567-8",
 		"defaultCurrency": "usd", "defaultPaymentTerms": 14, "defaultTemplateId": "grid",
-		"paymentDetails": []map[string]string{{"label": "Bank", "value": "Meezan Bank"}, {"label": "IBAN", "value": "PK00 MEZN 0000"}},
+		"paymentDetails": []map[string]string{{"label": "Bank", "value": "Example Bank"}, {"label": "IBAN", "value": "DE00 EXMP 0000"}},
 		"invoicePrefix":  "INV", "invoiceNumberFormat": business.DefaultNumberFormat,
 	}
 }
@@ -91,9 +91,9 @@ func TestBusinessProfileCRUD(t *testing.T) {
 		t.Fatalf("empty list: %d %s", rec.Code, rec.Body)
 	}
 
-	first := ts.createProfile("Loya Studio")
+	first := ts.createProfile("Northwind Studio")
 	year := time.Now().Year()
-	if !first.IsDefault || first.Country != "PK" || first.DefaultCurrency != "USD" || len(first.PaymentDetails) != 2 ||
+	if !first.IsDefault || first.Country != "DE" || first.DefaultCurrency != "USD" || len(first.PaymentDetails) != 2 ||
 		first.NumberExample != fmt.Sprintf("INV-%d-001", year) || first.LogoURL != "" {
 		t.Fatalf("first profile: %+v", first)
 	}
@@ -157,7 +157,7 @@ func TestBusinessProfileCRUD(t *testing.T) {
 	if ex.Valid || !strings.Contains(ex.Message, "{seq}") {
 		t.Fatalf("bad number example: %+v", ex)
 	}
-	if rec := ts.do(http.MethodGet, "/api/v1/countries", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), `{"code":"PK","name":"Pakistan"}`) {
+	if rec := ts.do(http.MethodGet, "/api/v1/countries", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), `{"code":"DE","name":"Germany"}`) {
 		t.Fatalf("countries: %d", rec.Code)
 	}
 	if rec := ts.anon(http.MethodGet, "/api/v1/business-profiles", nil); rec.Code != 401 {
@@ -345,10 +345,10 @@ func TestDesignPreviewUsesBusiness(t *testing.T) {
 			Name string `json:"name"`
 		} `json:"business"`
 	}
-	// No profiles: the sample business is shown.
+	// No profile (a half-set-up install): there is no sample business to fall back to.
 	rec := ts.do(http.MethodPost, "/api/v1/design/preview", map[string]any{"spec": spec})
-	if rec.Code != 200 || decode[previewOut](t, rec).Business != nil {
-		t.Fatalf("sample preview: %d %s", rec.Code, rec.Body.String()[:min(300, rec.Body.Len())])
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "Finish setup") {
+		t.Fatalf("no profile: %d %s", rec.Code, rec.Body.String()[:min(300, rec.Body.Len())])
 	}
 
 	def := ts.createProfile("Zephyr Quill Works")

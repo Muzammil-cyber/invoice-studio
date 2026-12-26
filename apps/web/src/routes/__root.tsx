@@ -1,6 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Link, Outlet, redirect, useLocation, useRouter } from '@tanstack/react-router';
 import {
+  Briefcase,
+  ChartColumn,
+  Clock,
+  FileSignature,
+  FileSpreadsheet,
   FileText,
   Landmark,
   LayoutDashboard,
@@ -11,10 +16,14 @@ import {
   Palette,
   Receipt,
   Settings,
+  Sparkles,
   Sun,
   Users,
+  Wallet,
 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/controls';
+import { useAIStatus } from '@/features/ai/use-ai';
 import { authRedirect, isAuthPage } from '@/features/auth/guard';
 import { authStatusQuery, useAuthStatus, useSignOut } from '@/features/auth/session';
 import { cn } from '@/lib/cn';
@@ -35,7 +44,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   ),
 });
 
-type NavItem = { to?: string; label: string; icon: LucideIcon; phase?: string };
+// ai: shown only when the server has an AI provider configured (AI is optional).
+type NavItem = { to?: string; label: string; icon: LucideIcon; phase?: string; ai?: boolean };
 
 // Items without a route are listed so the shape of the app is visible; they
 // open as each phase ships.
@@ -49,7 +59,24 @@ const nav: { group: string; items: NavItem[] }[] = [
       { to: '/payments', label: 'Payments', icon: Receipt },
     ],
   },
-  { group: 'Finance', items: [{ label: 'Money & accounts', icon: Landmark, phase: 'Phase 5' }] },
+  {
+    group: 'Work',
+    items: [
+      { to: '/projects', label: 'Projects', icon: Briefcase },
+      { to: '/time', label: 'Time', icon: Clock },
+      { to: '/expenses', label: 'Expenses', icon: Wallet },
+      { to: '/estimates', label: 'Estimates', icon: FileSpreadsheet },
+      { to: '/contracts', label: 'Contracts', icon: FileSignature },
+    ],
+  },
+  {
+    group: 'Finance',
+    items: [
+      { to: '/accounts', label: 'Money & accounts', icon: Landmark },
+      { to: '/reports', label: 'Reports', icon: ChartColumn },
+      { to: '/ask', label: 'Ask AI', icon: Sparkles, ai: true },
+    ],
+  },
   { group: 'Create', items: [{ to: '/design', label: 'Design Studio', icon: Palette }] },
   { group: 'Configuration', items: [{ to: '/settings', label: 'Settings', icon: Settings }] },
 ];
@@ -77,6 +104,14 @@ function ServerUnavailable() {
 }
 
 function AppShell() {
+  const ai = useAIStatus().status?.configured ?? false;
+  const { pathname } = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+  // On short windows the nav scrolls; keep the current page's link in view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page (or the AI link) changes
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [pathname, ai]);
   return (
     <div className="flex h-dvh overflow-hidden">
       <aside className="flex w-56 shrink-0 flex-col border-r border-line bg-chrome">
@@ -84,33 +119,35 @@ function AppShell() {
           <img src="/favicon.svg" alt="" className="size-5" />
           <span className="text-[14px] font-semibold">Invoice Studio</span>
         </div>
-        <nav className="flex-1 overflow-y-auto px-2 pb-4">
+        <nav ref={navRef} className="flex-1 overflow-y-auto px-2 pb-4">
           {nav.map((g) => (
-            <div key={g.group} className="mt-4">
-              <div className="px-2 pb-1 text-[11px] font-medium text-ink-muted">{g.group}</div>
-              {g.items.map((item) =>
-                item.to ? (
-                  <Link
-                    key={item.label}
-                    to={item.to}
-                    activeOptions={{ exact: item.to === '/' }}
-                    className="flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] text-ink-muted hover:bg-ink/5 hover:text-ink data-[status=active]:bg-accent-soft data-[status=active]:font-medium data-[status=active]:text-ink"
-                  >
-                    <item.icon className="size-4" strokeWidth={1.75} />
-                    {item.label}
-                  </Link>
-                ) : (
-                  <div
-                    key={item.label}
-                    title={`Arrives in ${item.phase}`}
-                    className="flex h-8 cursor-default items-center gap-2.5 rounded-md px-2 text-[13px] text-ink-muted/55"
-                  >
-                    <item.icon className="size-4" strokeWidth={1.75} />
-                    <span className="flex-1">{item.label}</span>
-                    <span className="text-[11px]">{item.phase}</span>
-                  </div>
-                ),
-              )}
+            <div key={g.group} className="mt-3">
+              <div className="px-2 pb-0.5 text-[11px] font-medium text-ink-muted">{g.group}</div>
+              {g.items
+                .filter((item) => !item.ai || ai)
+                .map((item) =>
+                  item.to ? (
+                    <Link
+                      key={item.label}
+                      to={item.to}
+                      activeOptions={{ exact: item.to === '/' }}
+                      className="flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] text-ink-muted hover:bg-ink/5 hover:text-ink data-[status=active]:bg-accent-soft data-[status=active]:font-medium data-[status=active]:text-ink"
+                    >
+                      <item.icon className="size-4" strokeWidth={1.75} />
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <div
+                      key={item.label}
+                      title={`Arrives in ${item.phase}`}
+                      className="flex h-8 cursor-default items-center gap-2.5 rounded-md px-2 text-[13px] text-ink-muted/55"
+                    >
+                      <item.icon className="size-4" strokeWidth={1.75} />
+                      <span className="flex-1">{item.label}</span>
+                      <span className="text-[11px]">{item.phase}</span>
+                    </div>
+                  ),
+                )}
             </div>
           ))}
         </nav>

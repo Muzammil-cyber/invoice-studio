@@ -21,16 +21,57 @@
   let h = get(dec, "h", default: 10) * 1mm
   let op = get(dec, "opacity", default: 1)
   let fill = if get(dec, "fill") != none { _color(t, dec.fill, opacity: op) } else { none }
+  // Rectangles and circles may have an outline as well as, or instead of, a fill.
+  let outline = if kind != "line" and get(dec, "stroke") != none and get(dec, "thickness", default: 0) > 0 {
+    (paint: _color(t, dec.stroke, opacity: op), thickness: dec.thickness * 1pt)
+  } else { none }
   let shape = if kind == "rect" {
-    rect(width: w, height: h, fill: fill, stroke: none)
+    rect(width: w, height: h, fill: fill, stroke: outline)
   } else if kind == "circle" {
-    ellipse(width: w, height: h, fill: fill, stroke: none)
+    ellipse(width: w, height: h, fill: fill, stroke: outline)
   } else if kind == "line" {
     line(length: w, angle: get(dec, "angle", default: 0) * 1deg, stroke: (paint: _color(t, get(dec, "stroke", default: "rule"), opacity: op), thickness: get(dec, "thickness", default: 1) * 1pt))
   } else if kind == "image" {
     image((t.asset)(dec.src), width: w, height: h)
   }
   place(top + left, dx: get(dec, "x", default: 0) * 1mm, dy: get(dec, "y", default: 0) * 1mm, shape)
+}
+
+// Per-component style overrides (spec: components.<id>.style). Colours and
+// text sizes are applied by handing the component adjusted tokens, so every
+// component honours them without knowing about overrides.
+#let _style-tokens(t, cfg) = {
+  let st = get(cfg, "style", default: (:))
+  if st.len() == 0 { return t }
+  let colors = t.colors
+  let c = get(st, "color")
+  if c != none {
+    let key = if c == "onAccent" { "on-accent" } else { c }
+    colors.insert("text", t.colors.at(key))
+  }
+  let size = t.size
+  let k = get(st, "textScale", default: 1)
+  if k != 1 {
+    for (name, value) in t.size { size.insert(name, value * k) }
+  }
+  t + (colors: colors, size: size)
+}
+
+// Background, padding and alignment around a component's content.
+#let _style-wrap(t, cfg, body) = {
+  let st = get(cfg, "style", default: (:))
+  if st.len() == 0 or body == none { return body }
+  let a = get(st, "align")
+  if a != none {
+    body = align(if a == "center" { center } else if a == "right" { right } else { left }, body)
+  }
+  let f = get(st, "fill")
+  let pad = get(st, "padding", default: if f != none { 4 } else { 0 }) * 1mm
+  if f != none or pad > 0mm {
+    let key = if f == "onAccent" { "on-accent" } else { f }
+    body = block(width: 100%, breakable: true, fill: if f != none { t.colors.at(key) }, inset: pad, body)
+  }
+  body
 }
 
 #let _footer(t, data, design) = context {
@@ -81,7 +122,11 @@
         .filter(id => get(design.components.at(id), "visible", default: true))
         .map(id => {
           let cfg = design.components.at(id)
-          (id: id, type: cfg.type, body: (registry.at(cfg.type))(t, data, cfg))
+          let st = _style-tokens(t, cfg)
+          let c = get(cfg, "style", default: (:)).at("color", default: none)
+          let body = (registry.at(cfg.type))(st, data, cfg)
+          if body != none and c != none { body = text(fill: st.colors.text, body) }
+          (id: id, type: cfg.type, body: _style-wrap(t, cfg, body))
         })
       // A cell whose content is all empty (say, payment details on a document
       // without any) is dropped, so its dividers and spacers don't stand alone.

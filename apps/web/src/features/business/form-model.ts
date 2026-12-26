@@ -23,10 +23,15 @@ export type ProfileForm = {
   paymentDetails: PaymentRow[];
   invoicePrefix: string;
   invoiceNumberFormat: string;
+  estimatePrefix: string;
+  estimateNumberFormat: string;
+  locale: string;
 };
 
 export const MAX_PAYMENT_ROWS = 12;
 export const DEFAULT_NUMBER_FORMAT = '{prefix}-{year}-{seq:3}';
+export const DEFAULT_ESTIMATE_PREFIX = 'EST';
+export const DEFAULT_LOCALE = 'en';
 
 let nextKey = 0;
 export function newRow(label = '', value = ''): PaymentRow {
@@ -55,6 +60,9 @@ export function emptyForm(): ProfileForm {
     paymentDetails: [newRow()],
     invoicePrefix: 'INV',
     invoiceNumberFormat: DEFAULT_NUMBER_FORMAT,
+    estimatePrefix: DEFAULT_ESTIMATE_PREFIX,
+    estimateNumberFormat: DEFAULT_NUMBER_FORMAT,
+    locale: DEFAULT_LOCALE,
   };
 }
 
@@ -79,6 +87,9 @@ export function toForm(p: BusinessProfile): ProfileForm {
     paymentDetails: p.paymentDetails.map((d) => newRow(d.label, d.value)),
     invoicePrefix: p.invoicePrefix,
     invoiceNumberFormat: p.invoiceNumberFormat,
+    estimatePrefix: p.estimatePrefix ?? DEFAULT_ESTIMATE_PREFIX,
+    estimateNumberFormat: p.estimateNumberFormat ?? DEFAULT_NUMBER_FORMAT,
+    locale: p.locale ?? DEFAULT_LOCALE,
   };
 }
 
@@ -111,6 +122,9 @@ export function toInput(f: ProfileForm): { input: BusinessProfileInput; rowKeys:
       paymentDetails: rows.map((r) => ({ label: r.label.trim(), value: r.value.trim() })),
       invoicePrefix: f.invoicePrefix.trim(),
       invoiceNumberFormat: f.invoiceNumberFormat.trim(),
+      estimatePrefix: f.estimatePrefix.trim(),
+      estimateNumberFormat: f.estimateNumberFormat.trim(),
+      locale: f.locale,
     },
     rowKeys: rows.map((r) => r.key),
   };

@@ -18,6 +18,7 @@ type InvoiceLineInput struct {
 	Quantity    string `json:"quantity" doc:"Decimal string, greater than 0" example:"20"`
 	Unit        string `json:"unit,omitempty" maxLength:"30" example:"hrs"`
 	UnitPrice   string `json:"unitPrice" doc:"Decimal string in the invoice currency" example:"47.50"`
+	Source      string `json:"source,omitempty" maxLength:"200" doc:"Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines"`
 }
 
 // TaxInput is one tax on the whole invoice.
@@ -30,6 +31,7 @@ type InvoiceTaxInput struct {
 type InvoiceChargeInput struct {
 	Name   string `json:"name" maxLength:"100" example:"Courier"`
 	Amount string `json:"amount" doc:"Decimal string in the invoice currency" example:"25.00"`
+	Source string `json:"source,omitempty" maxLength:"200" doc:"Where the charge came from (expense:…). Send back what you received"`
 }
 
 // InvoiceDraftInput is the full state of a draft. PUT replaces a draft with it wholesale;
@@ -60,6 +62,7 @@ type InvoiceLine struct {
 	Unit        string `json:"unit"`
 	UnitPrice   string `json:"unitPrice" example:"47.50"`
 	Amount      string `json:"amount" example:"950.00"`
+	Source      string `json:"source,omitempty" doc:"Where the line came from; see InvoiceLineInput.source"`
 }
 
 // Tax is a stored tax with its calculated amount.
@@ -73,6 +76,7 @@ type InvoiceTax struct {
 type InvoiceCharge struct {
 	Name   string `json:"name"`
 	Amount string `json:"amount"`
+	Source string `json:"source,omitempty" doc:"Where the charge came from; see InvoiceChargeInput.source"`
 }
 
 // Invoice is the full invoice as returned by the API.
@@ -168,7 +172,7 @@ type InvoiceCurrencySummary struct {
 	OverdueCount         int64  `json:"overdueCount"`
 	IssuedThisMonth      string `json:"issuedThisMonth"`
 	IssuedThisMonthCount int64  `json:"issuedThisMonthCount"`
-	CollectedThisMonth   string `json:"collectedThisMonth" doc:"Payments received this month and applied to invoices"`
+	CollectedThisMonth   string `json:"collectedThisMonth" doc:"Applied to invoices: the part of payments received this month that was applied to invoices in this currency (client credit left over is not included). The finance dashboard's \"Payments received\" is the whole payment; see docs/financial-rules.md."`
 }
 
 // Summary is the dashboard data.

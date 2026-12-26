@@ -6,9 +6,12 @@
  * OpenAPI spec version: dev
  */
 import type { ComponentProps } from './componentProps';
+import type { ComponentStyle } from './componentStyle';
 
 export interface Component {
   props?: ComponentProps;
+  /** Optional overrides of the theme for this component */
+  style?: ComponentStyle;
   /** Component type from the registry */
   type: string;
   variant?: string;

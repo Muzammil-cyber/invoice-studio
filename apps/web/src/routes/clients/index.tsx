@@ -1,4 +1,4 @@
-import { type ListClientsParams, listClients } from '@invoice-studio/api-client';
+import { getExportClientsCsvUrl, type ListClientsParams, listClients } from '@invoice-studio/api-client';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { LoaderCircle, Plus, Search, Upload } from 'lucide-react';
@@ -11,6 +11,7 @@ import { Table, Td, Th } from '@/components/ui/table';
 import { Balances } from '@/features/clients/balances';
 import { countryName } from '@/features/clients/countries';
 import { clientListKey } from '@/features/clients/queries';
+import { CsvLink } from '@/features/export/csv-link';
 import { errorMessage, unwrap } from '@/lib/api';
 import { useDebounced } from '@/lib/use-debounced';
 
@@ -52,6 +53,7 @@ function ClientsPage() {
         description="Everyone you bill, with what they still owe you and any credit they hold."
         actions={
           <>
+            <CsvLink path={getExportClientsCsvUrl()} filters={{ q: params.q, archived: params.archived }} />
             <Link to="/clients/import" className={buttonVariants()}>
               <Upload className="size-3.5" aria-hidden />
               Import CSV

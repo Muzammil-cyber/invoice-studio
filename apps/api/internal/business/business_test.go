@@ -87,9 +87,9 @@ func TestPeriod(t *testing.T) {
 
 func validInput() BusinessProfileInput {
 	return BusinessProfileInput{
-		Name: "Loya Studio", DefaultCurrency: "usd", DefaultPaymentTerms: 14, DefaultTemplateID: "grid",
-		InvoicePrefix: "INV", InvoiceNumberFormat: DefaultNumberFormat, Country: "pk", Email: "a@b.co",
-		PaymentDetails: []PaymentLine{{Label: " Bank ", Value: " Meezan "}},
+		Name: "Northwind Studio", DefaultCurrency: "usd", DefaultPaymentTerms: 14, DefaultTemplateID: "grid",
+		InvoicePrefix: "INV", InvoiceNumberFormat: DefaultNumberFormat, Country: "de", Email: "a@b.co",
+		PaymentDetails: []PaymentLine{{Label: " Bank ", Value: " Example Bank "}},
 	}
 }
 
@@ -107,7 +107,7 @@ func TestValidate(t *testing.T) {
 	if errs := Validate(in); len(errs) != 0 {
 		t.Fatalf("valid input: %v", errs)
 	}
-	if in.Country != "PK" || in.DefaultCurrency != "USD" || in.PaymentDetails[0].Label != "Bank" {
+	if in.Country != "DE" || in.DefaultCurrency != "USD" || in.PaymentDetails[0].Label != "Bank" {
 		t.Fatalf("not normalized: %+v", in)
 	}
 
@@ -141,9 +141,9 @@ func TestValidate(t *testing.T) {
 
 func TestNormalizeAddress(t *testing.T) {
 	in := validInput()
-	in.Address = "\n  12 Canal View \r\n Lahore  \n\n"
+	in.Address = "\n  100 Example Street \r\n Sampletown  \n\n"
 	Normalize(&in)
-	if in.Address != "12 Canal View\nLahore" {
+	if in.Address != "100 Example Street\nSampletown" {
 		t.Fatalf("address %q", in.Address)
 	}
 }
@@ -157,28 +157,28 @@ func TestMappingRoundTrip(t *testing.T) {
 		ID: p.ID, Name: p.Name, Country: p.Country, DefaultCurrency: p.DefaultCurrency,
 		DefaultPaymentTerms: p.DefaultPaymentTerms, DefaultTemplateID: p.DefaultTemplateID,
 		PaymentDetails: p.PaymentDetails, InvoicePrefix: p.InvoicePrefix, InvoiceNumberFormat: p.InvoiceNumberFormat,
-		LogoFileID: &logo, Address: "1 Road\nTown", Tagline: "Design", TaxIDLabel: "NTN", TaxID: "123",
+		LogoFileID: &logo, Address: "1 Road\nTown", Tagline: "Design", TaxIDLabel: "VAT", TaxID: "123",
 	}
-	out := ToAPI(row, 5, 2027)
-	if out.Country != "PK" || out.NumberExample != "INV-2027-005" || out.LogoURL != "/api/v1/files/"+logo.String() ||
-		len(out.PaymentDetails) != 1 || out.PaymentDetails[0].Value != "Meezan" {
+	out := ToAPI(row, 5, 1, 2027)
+	if out.Country != "DE" || out.NumberExample != "INV-2027-005" || out.LogoURL != "/api/v1/files/"+logo.String() ||
+		len(out.PaymentDetails) != 1 || out.PaymentDetails[0].Value != "Example Bank" {
 		t.Fatalf("ToAPI: %+v", out)
 	}
 
 	s := Snapshot(t.Context(), row)
-	if s.ProfileID != row.ID || s.Country != "PK" || len(s.PaymentDetails) != 1 || *s.LogoFileID != logo {
+	if s.ProfileID != row.ID || s.Country != "DE" || len(s.PaymentDetails) != 1 || *s.LogoFileID != logo {
 		t.Fatalf("snapshot: %+v", s)
 	}
 	party := s.Party("logo.png")
-	if party.Name != "Loya Studio" || party.TaxID != "NTN 123" || *party.Logo != "logo.png" ||
-		strings.Join(party.Lines, "|") != "Design|1 Road|Town|Pakistan" {
+	if party.Name != "Northwind Studio" || party.TaxID != "VAT 123" || *party.Logo != "logo.png" ||
+		strings.Join(party.Lines, "|") != "Design|1 Road|Town|Germany" {
 		t.Fatalf("party: %+v", party)
 	}
 
 	// No country, no details.
 	row.Country = nil
 	row.PaymentDetails = []byte("[]")
-	if out := ToAPI(row, 1, 2027); out.Country != "" || out.PaymentDetails == nil || len(out.PaymentDetails) != 0 {
+	if out := ToAPI(row, 1, 1, 2027); out.Country != "" || out.PaymentDetails == nil || len(out.PaymentDetails) != 0 {
 		t.Fatalf("empty: %+v", out)
 	}
 }
@@ -243,9 +243,9 @@ func TestCountries(t *testing.T) {
 		if i > 0 && cs[i-1].Name > c.Name {
 			t.Fatalf("not sorted at %s", c.Name)
 		}
-		found = found || (c.Code == "PK" && c.Name == "Pakistan")
+		found = found || (c.Code == "DE" && c.Name == "Germany")
 	}
 	if !found {
-		t.Fatal("PK missing")
+		t.Fatal("DE missing")
 	}
 }

@@ -13,9 +13,15 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"invoice-studio/api/internal/ai"
+	"invoice-studio/api/internal/assistant"
+	"invoice-studio/api/internal/backup"
 	"invoice-studio/api/internal/db/dbq"
+	"invoice-studio/api/internal/export"
+	"invoice-studio/api/internal/fx"
 	"invoice-studio/api/internal/platform/auth"
 	"invoice-studio/api/internal/platform/storage"
+	"invoice-studio/api/internal/recurring"
 	"invoice-studio/api/internal/render"
 )
 
@@ -32,9 +38,28 @@ type Deps struct {
 	Auth     *auth.Service
 	Storage  storage.Storage
 	WebDir   string
+	// Backups runs and lists backups; nil disables the Backups API.
+	Backups *backup.Service
+	// BackupSchedule is BACKUP_SCHEDULE, shown on the Backups page.
+	BackupSchedule string
+	// FX resolves and refreshes exchange rates. nil means manual rates only
+	// (tests never reach the network).
+	FX *fx.Service
 	// TrustedProxies are reverse proxies whose X-Forwarded-For header is believed
 	// when working out a visitor's address (TRUSTED_PROXIES).
 	TrustedProxies []netip.Prefix
+	// AI is the configured AI provider, or nil when AI is off (AI_PROVIDER
+	// unset). Core invoicing never depends on it.
+	AI ai.Provider
+	// AIConfigure, when set, is called with the AI service after it is built
+	// (tests use it to fix the clock).
+	AIConfigure func(*assistant.Service)
+	// Exports runs full data exports; nil disables Settings → Export (list
+	// CSV downloads still work).
+	Exports *export.Service
+	// Recurring runs recurring invoice schedules. nil builds one from DB
+	// (the background job then isn't running, but the API works).
+	Recurring *recurring.Service
 }
 
 // New builds the router and the API. Routes live under /api/v1.
@@ -62,14 +87,23 @@ func New(d Deps) (*gin.Engine, huma.API) {
 
 	registerSystem(api, d)
 	registerDesign(api, d)
+	registerDesignHistory(api, d) // design_history.go: design file import, template versions
 	registerMoney(api)
 
 	// One file per feature area, so work on each stays separate.
-	registerAuth(api, d)     // auth.go: setup wizard, sign-in, sign-out, password
-	registerBusiness(api, d) // business.go: business profiles, logos, files
-	registerClients(api, d)  // clients.go: clients
-	registerInvoices(api, d) // invoices.go: invoices, numbering, issuing, PDFs
-	registerPayments(api, d) // payments.go: payments, allocations, client credit
+	registerAuth(api, d)       // auth.go: setup wizard, sign-in, sign-out, password
+	registerBusiness(api, d)   // business.go: business profiles, logos, files
+	registerClients(api, d)    // clients.go: clients
+	registerInvoices(api, d)   // invoices.go: invoices, numbering, issuing, PDFs
+	registerPayments(api, d)   // payments.go: payments, allocations, client credit
+	registerBackups(api, d)    // backups.go: backup history, back up now, download
+	registerWork(api, d)       // work.go: projects, contracts, estimates, work logs, expenses
+	registerFinance(api, d)    // finance.go: accounts, transactions, transfers, conversions, FX
+	registerReports(api, d)    // reports.go: finance reports and CSV downloads
+	registerBankImport(api, d) // bankimport.go: statement import, reconciliation, expense links
+	registerAI(api, d)         // ai.go: optional AI features (off unless configured)
+	registerExports(api, d)    // exports.go: full data export, list CSV downloads
+	registerRecurring(api, d)  // recurring.go: recurring invoice schedules (drafts only)
 
 	mountWeb(r, d.WebDir)
 	return r, api
@@ -91,12 +125,20 @@ func requestLog(log *slog.Logger) gin.HandlerFunc {
 	}
 }
 
+// contentSecurityPolicy only allows the app's own scripts, so injected markup
+// can't run code. Previews are data: images and downloads are blob: URLs;
+// inline styles are needed for React style attributes.
+const contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+	"img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; " +
+	"frame-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
 func securityHeaders() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		h := c.Writer.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("X-Frame-Options", "DENY")
+		h.Set("Content-Security-Policy", contentSecurityPolicy)
 		c.Next()
 	}
 }

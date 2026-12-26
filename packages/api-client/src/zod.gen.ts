@@ -8,6 +8,2088 @@
 import * as zod from 'zod';
 
 /**
+ * @summary List accounts with balances
+ */
+export const listFinanceAccountsQueryLimitDefault = 50;
+export const listFinanceAccountsQueryLimitMin = 1;
+export const listFinanceAccountsQueryLimitMax = 200;
+
+
+
+export const ListFinanceAccountsQueryParams = zod.object({
+  "includeArchived": zod.boolean().optional(),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listFinanceAccountsQueryLimitMin).max(listFinanceAccountsQueryLimitMax).default(listFinanceAccountsQueryLimitDefault)
+})
+
+export const ListFinanceAccountsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "archived": zod.boolean(),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "balance": zod.string().describe('Opening balance plus every transaction that is not voided'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "institution": zod.string().describe('Bank or provider name, free text'),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "openingBalance": zod.string(),
+  "openingDate": zod.iso.date(),
+  "transactionCount": zod.int(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "nextCursor": zod.string().describe('Pass as cursor to get the next page; empty on the last page')
+})
+
+
+/**
+ * @summary Add an account
+ */
+export const createFinanceAccountBodyInstitutionMax = 120;
+
+export const createFinanceAccountBodyNameMin = 1;
+export const createFinanceAccountBodyNameMax = 120;
+
+export const createFinanceAccountBodyNotesMax = 2000;
+
+
+
+export const CreateFinanceAccountBody = zod.object({
+  "currency": zod.string(),
+  "institution": zod.string().max(createFinanceAccountBodyInstitutionMax).optional(),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string().min(createFinanceAccountBodyNameMin).max(createFinanceAccountBodyNameMax),
+  "notes": zod.string().max(createFinanceAccountBodyNotesMax).optional(),
+  "openingBalance": zod.string().optional().describe('Decimal string; may be negative (cards). Default 0.'),
+  "openingDate": zod.iso.date().describe('Transactions can\'t be dated before this')
+})
+
+export const CreateFinanceAccountResponse = zod.object({
+  "archived": zod.boolean(),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "balance": zod.string().describe('Opening balance plus every transaction that is not voided'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "institution": zod.string().describe('Bank or provider name, free text'),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "openingBalance": zod.string(),
+  "openingDate": zod.iso.date(),
+  "transactionCount": zod.int(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get an account with its balance
+ */
+export const GetFinanceAccountParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetFinanceAccountResponse = zod.object({
+  "archived": zod.boolean(),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "balance": zod.string().describe('Opening balance plus every transaction that is not voided'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "institution": zod.string().describe('Bank or provider name, free text'),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "openingBalance": zod.string(),
+  "openingDate": zod.iso.date(),
+  "transactionCount": zod.int(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * The currency can change only while the account has no transactions; the opening date can't move past the first transaction. Changes are written to the audit log.
+ * @summary Edit an account
+ */
+export const UpdateFinanceAccountParams = zod.object({
+  "id": zod.string()
+})
+
+export const updateFinanceAccountBodyInstitutionMax = 120;
+
+export const updateFinanceAccountBodyNameMin = 1;
+export const updateFinanceAccountBodyNameMax = 120;
+
+export const updateFinanceAccountBodyNotesMax = 2000;
+
+
+
+export const UpdateFinanceAccountBody = zod.object({
+  "currency": zod.string(),
+  "institution": zod.string().max(updateFinanceAccountBodyInstitutionMax).optional(),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string().min(updateFinanceAccountBodyNameMin).max(updateFinanceAccountBodyNameMax),
+  "notes": zod.string().max(updateFinanceAccountBodyNotesMax).optional(),
+  "openingBalance": zod.string().optional().describe('Decimal string; may be negative (cards). Default 0.'),
+  "openingDate": zod.iso.date().describe('Transactions can\'t be dated before this')
+})
+
+export const UpdateFinanceAccountResponse = zod.object({
+  "archived": zod.boolean(),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "balance": zod.string().describe('Opening balance plus every transaction that is not voided'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "institution": zod.string().describe('Bank or provider name, free text'),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "openingBalance": zod.string(),
+  "openingDate": zod.iso.date(),
+  "transactionCount": zod.int(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Archive an account
+ */
+export const ArchiveFinanceAccountParams = zod.object({
+  "id": zod.string()
+})
+
+export const ArchiveFinanceAccountResponse = zod.object({
+  "archived": zod.boolean(),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "balance": zod.string().describe('Opening balance plus every transaction that is not voided'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "institution": zod.string().describe('Bank or provider name, free text'),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "openingBalance": zod.string(),
+  "openingDate": zod.iso.date(),
+  "transactionCount": zod.int(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Oldest first. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download an account's transactions as CSV
+ */
+export const ExportBankImportTransactionsParams = zod.object({
+  "id": zod.string()
+})
+
+export const ExportBankImportTransactionsQueryParams = zod.object({
+  "from": zod.string().optional().describe('YYYY-MM-DD'),
+  "to": zod.string().optional().describe('YYYY-MM-DD'),
+  "includeVoided": zod.boolean().optional()
+})
+
+export const ExportBankImportTransactionsResponse = zod.unknown()
+
+
+/**
+ * Transactions not reconciled yet, with suggested matches for imported statement rows (same amount within the tolerance, or the amount after fees; within 5 days; reference), and the statement balance vs the book balance on a date. Suggestions are never applied without confirmation.
+ * @summary Reconcile an account with its bank statement
+ */
+export const GetReconOverviewParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetReconOverviewQueryParams = zod.object({
+  "asOf": zod.string().optional().describe('YYYY-MM-DD; default today'),
+  "statementBalance": zod.string().optional().describe('The bank\'s balance on asOf; default the last imported row\'s balance'),
+  "tolerance": zod.string().optional().describe('Largest difference allowed in suggestions, in the account\'s currency; default 0 (exact)')
+})
+
+export const GetReconOverviewResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "asOf": zod.iso.date(),
+  "balanced": zod.boolean().describe('A statement balance is known and equals the book balance'),
+  "bookBalance": zod.string().describe('Opening balance + every transaction not voided, up to asOf'),
+  "currency": zod.string(),
+  "difference": zod.string().optional().describe('Statement balance − book balance; 0 means they agree'),
+  "importedToReview": zod.int().describe('Imported rows not reconciled yet'),
+  "openingBalance": zod.string(),
+  "reconciledBalance": zod.string().describe('Opening balance + reconciled transactions not voided, up to asOf'),
+  "statementBalance": zod.string().optional().describe('The bank\'s balance on asOf: entered, or the last imported row\'s balance'),
+  "statementBalanceDate": zod.iso.date().optional().describe('For a balance taken from the statement: the date of that row'),
+  "statementBalanceSource": zod.enum(['entered', 'statement', 'none']),
+  "tolerance": zod.string().describe('Largest difference suggestions allow (fees taken on the way); 0 is exact'),
+  "truncated": zod.boolean().describe('More than 500 transactions are unreconciled; the oldest are left out'),
+  "unreconciled": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "expenseId": zod.string().optional().describe('The expense this transaction paid'),
+  "feesTotal": zod.string().describe('Fees charged on this transaction (negative), not voided'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "netAmount": zod.string().describe('amount + feesTotal: what a statement often shows as one row'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "settlementId": zod.string().optional(),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "suggestions": zod.array(zod.object({
+  "amount": zod.string().describe('The amount compared, signed, in the account\'s currency'),
+  "date": zod.iso.date(),
+  "daysApart": zod.int(),
+  "difference": zod.string().describe('Imported amount − compared amount; 0 for an exact match'),
+  "includesFees": zod.boolean().describe('The amount compared is the transaction plus the fees charged on it, as statements often show them as one row'),
+  "kind": zod.enum(['settlement', 'transfer', 'conversion', 'fee', 'deposit', 'withdrawal', 'adjustment', 'expense']),
+  "label": zod.string(),
+  "referenceMatch": zod.boolean().describe('The statement\'s reference or description mentions the record\'s reference'),
+  "score": zod.int().describe('0–100; higher is a closer match'),
+  "targetId": zod.string(),
+  "targetType": zod.enum(['transaction', 'expense'])
+})).describe('Imported rows only: records that may be the same money, best first'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})).describe('Transactions up to asOf not reconciled yet, newest first'),
+  "unreconciledCount": zod.int()
+})
+
+
+/**
+ * Checks the file again with the chosen mapping and adds every row that is not a duplicate or invalid as a transaction (source import, with the raw row kept), in one transaction. The mapping is remembered for the account.
+ * @summary Import a CSV bank statement
+ */
+export const CommitBankImportParams = zod.object({
+  "id": zod.string()
+})
+
+export const CommitBankImportBody = zod.object({
+  "file": zod.string().describe('CSV statement, at most 5 MB and 20,000 rows'),
+  "mapping": zod.instanceof(Blob).or(zod.string()).optional(),
+  "saveMapping": zod.instanceof(Blob).or(zod.string()).optional()
+})
+
+export const CommitBankImportResponse = zod.object({
+  "duplicates": zod.int(),
+  "importId": zod.string().optional().describe('Absent when nothing was imported'),
+  "imported": zod.int(),
+  "invalid": zod.int(),
+  "skipped": zod.array(zod.object({
+  "amount": zod.string().optional().describe('Signed, in the account\'s currency'),
+  "balance": zod.string().optional(),
+  "date": zod.iso.date().optional(),
+  "description": zod.string(),
+  "duplicateOf": zod.string().optional().describe('The transaction already on the account that this row repeats'),
+  "kind": zod.enum(['deposit', 'withdrawal']).optional(),
+  "problems": zod.array(zod.string()).describe('Why the row won\'t be imported'),
+  "reference": zod.string(),
+  "row": zod.int().describe('Data row number: 1 is the first row below the header'),
+  "status": zod.enum(['ok', 'duplicate', 'invalid'])
+})).describe('Rows that were not imported, and why'),
+  "truncated": zod.boolean()
+})
+
+
+/**
+ * Reads the file, suggests which column holds each field (or uses the given or saved mapping), and checks every row, including duplicates of transactions already on the account. Nothing is saved.
+ * @summary Check a CSV bank statement before importing
+ */
+export const PreviewBankImportParams = zod.object({
+  "id": zod.string()
+})
+
+export const PreviewBankImportBody = zod.object({
+  "file": zod.string().describe('CSV statement, at most 5 MB and 20,000 rows'),
+  "mapping": zod.instanceof(Blob).or(zod.string()).optional(),
+  "saveMapping": zod.instanceof(Blob).or(zod.string()).optional()
+})
+
+export const PreviewBankImportResponse = zod.object({
+  "accountId": zod.string(),
+  "currency": zod.string().describe('The account\'s currency: every amount is read in it'),
+  "dateFormats": zod.array(zod.object({
+  "example": zod.string(),
+  "fits": zod.boolean().describe('Every date in the mapped column reads with this format (cells that are not dates in any format are ignored)'),
+  "value": zod.string()
+})),
+  "delimiter": zod.string().describe('",", ";" or "tab"'),
+  "headers": zod.array(zod.string()),
+  "mapping": zod.object({
+  "amount": zod.int().optional().describe('Column of a signed amount: money in positive, money out negative'),
+  "balance": zod.int().optional().describe('Column of the running balance (optional)'),
+  "credit": zod.int().optional().describe('Column of money in'),
+  "date": zod.int().optional().describe('Column of the transaction date (required)'),
+  "dateFormat": zod.enum(['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD.MM.YYYY', 'DD-MM-YYYY', 'MM-DD-YYYY', 'YYYY/MM/DD', 'D MMM YYYY', 'D-MMM-YYYY', 'MMM D YYYY']).optional().describe('How dates are written; suggested from the file when left out'),
+  "debit": zod.int().optional().describe('Column of money out (taken as negative whatever its sign)'),
+  "decimalSeparator": zod.enum(['dot', 'comma']).optional().describe('dot: 1,234.50; comma: 1.234,50. Suggested from the file when left out'),
+  "description": zod.int().optional().describe('Column of the description (required)'),
+  "flipSign": zod.boolean().optional().describe('The amount column shows money out as positive (common on card statements)'),
+  "reference": zod.int().optional().describe('Column of the bank\'s reference (optional)')
+}).describe('The mapping this dry run used, with the date format and decimal separator filled in'),
+  "mappingErrors": zod.array(zod.object({
+  "field": zod.string(),
+  "message": zod.string()
+})),
+  "rows": zod.array(zod.object({
+  "amount": zod.string().optional().describe('Signed, in the account\'s currency'),
+  "balance": zod.string().optional(),
+  "date": zod.iso.date().optional(),
+  "description": zod.string(),
+  "duplicateOf": zod.string().optional().describe('The transaction already on the account that this row repeats'),
+  "kind": zod.enum(['deposit', 'withdrawal']).optional(),
+  "problems": zod.array(zod.string()).describe('Why the row won\'t be imported'),
+  "reference": zod.string(),
+  "row": zod.int().describe('Data row number: 1 is the first row below the header'),
+  "status": zod.enum(['ok', 'duplicate', 'invalid'])
+})).describe('The first rows, and every row that won\'t be imported'),
+  "sampleRows": zod.array(zod.array(zod.string())).describe('The first rows as they are in the file'),
+  "savedMapping": zod.object({
+  "amount": zod.int().optional().describe('Column of a signed amount: money in positive, money out negative'),
+  "balance": zod.int().optional().describe('Column of the running balance (optional)'),
+  "credit": zod.int().optional().describe('Column of money in'),
+  "date": zod.int().optional().describe('Column of the transaction date (required)'),
+  "dateFormat": zod.enum(['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD.MM.YYYY', 'DD-MM-YYYY', 'MM-DD-YYYY', 'YYYY/MM/DD', 'D MMM YYYY', 'D-MMM-YYYY', 'MMM D YYYY']).optional().describe('How dates are written; suggested from the file when left out'),
+  "debit": zod.int().optional().describe('Column of money out (taken as negative whatever its sign)'),
+  "decimalSeparator": zod.enum(['dot', 'comma']).optional().describe('dot: 1,234.50; comma: 1.234,50. Suggested from the file when left out'),
+  "description": zod.int().optional().describe('Column of the description (required)'),
+  "flipSign": zod.boolean().optional().describe('The amount column shows money out as positive (common on card statements)'),
+  "reference": zod.int().optional().describe('Column of the bank\'s reference (optional)')
+}).optional().describe('The mapping used last time for this account, when it fits this file'),
+  "suggestedMapping": zod.object({
+  "amount": zod.int().optional().describe('Column of a signed amount: money in positive, money out negative'),
+  "balance": zod.int().optional().describe('Column of the running balance (optional)'),
+  "credit": zod.int().optional().describe('Column of money in'),
+  "date": zod.int().optional().describe('Column of the transaction date (required)'),
+  "dateFormat": zod.enum(['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD.MM.YYYY', 'DD-MM-YYYY', 'MM-DD-YYYY', 'YYYY/MM/DD', 'D MMM YYYY', 'D-MMM-YYYY', 'MMM D YYYY']).optional().describe('How dates are written; suggested from the file when left out'),
+  "debit": zod.int().optional().describe('Column of money out (taken as negative whatever its sign)'),
+  "decimalSeparator": zod.enum(['dot', 'comma']).optional().describe('dot: 1,234.50; comma: 1.234,50. Suggested from the file when left out'),
+  "description": zod.int().optional().describe('Column of the description (required)'),
+  "flipSign": zod.boolean().optional().describe('The amount column shows money out as positive (common on card statements)'),
+  "reference": zod.int().optional().describe('Column of the bank\'s reference (optional)')
+}).describe('Guessed from the column names'),
+  "summary": zod.object({
+  "duplicates": zod.int().describe('Already on the account; skipped'),
+  "invalid": zod.int().describe('Have a problem; skipped'),
+  "ok": zod.int().describe('Will be imported'),
+  "total": zod.int()
+}).describe('Only total is set while the mapping has problems'),
+  "truncated": zod.boolean().describe('Some rows that won\'t be imported are left out of rows')
+})
+
+
+/**
+ * @summary Saved column mapping and recent statement imports
+ */
+export const ListBankImportsParams = zod.object({
+  "id": zod.string()
+})
+
+export const ListBankImportsResponse = zod.object({
+  "imports": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "duplicates": zod.int(),
+  "filename": zod.string(),
+  "id": zod.string(),
+  "imported": zod.int(),
+  "invalid": zod.int(),
+  "totalRows": zod.int()
+})).describe('Newest first, at most 20'),
+  "mapping": zod.object({
+  "amount": zod.int().optional().describe('Column of a signed amount: money in positive, money out negative'),
+  "balance": zod.int().optional().describe('Column of the running balance (optional)'),
+  "credit": zod.int().optional().describe('Column of money in'),
+  "date": zod.int().optional().describe('Column of the transaction date (required)'),
+  "dateFormat": zod.enum(['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD.MM.YYYY', 'DD-MM-YYYY', 'MM-DD-YYYY', 'YYYY/MM/DD', 'D MMM YYYY', 'D-MMM-YYYY', 'MMM D YYYY']).optional().describe('How dates are written; suggested from the file when left out'),
+  "debit": zod.int().optional().describe('Column of money out (taken as negative whatever its sign)'),
+  "decimalSeparator": zod.enum(['dot', 'comma']).optional().describe('dot: 1,234.50; comma: 1.234,50. Suggested from the file when left out'),
+  "description": zod.int().optional().describe('Column of the description (required)'),
+  "flipSign": zod.boolean().optional().describe('The amount column shows money out as positive (common on card statements)'),
+  "reference": zod.int().optional().describe('Column of the bank\'s reference (optional)')
+}).optional().describe('The mapping saved for this account')
+})
+
+
+/**
+ * Newest first, each with the balance after it.
+ * @summary An account's transactions
+ */
+export const ListFinanceAccountTransactionsParams = zod.object({
+  "id": zod.string()
+})
+
+export const listFinanceAccountTransactionsQueryLimitDefault = 50;
+export const listFinanceAccountTransactionsQueryLimitMin = 1;
+export const listFinanceAccountTransactionsQueryLimitMax = 200;
+
+
+
+export const ListFinanceAccountTransactionsQueryParams = zod.object({
+  "from": zod.string().optional(),
+  "to": zod.string().optional(),
+  "includeVoided": zod.boolean().optional(),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listFinanceAccountTransactionsQueryLimitMin).max(listFinanceAccountTransactionsQueryLimitMax).default(listFinanceAccountTransactionsQueryLimitDefault)
+})
+
+export const ListFinanceAccountTransactionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "nextCursor": zod.string().describe('Pass as cursor to get the next page; empty on the last page')
+})
+
+
+/**
+ * @summary Unarchive an account
+ */
+export const UnarchiveFinanceAccountParams = zod.object({
+  "id": zod.string()
+})
+
+export const UnarchiveFinanceAccountResponse = zod.object({
+  "archived": zod.boolean(),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "balance": zod.string().describe('Opening balance plus every transaction that is not voided'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "institution": zod.string().describe('Bank or provider name, free text'),
+  "kind": zod.enum(['bank', 'wallet', 'cash', 'card']),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "openingBalance": zod.string(),
+  "openingDate": zod.iso.date(),
+  "transactionCount": zod.int(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Proposes a new draft from the client's most recent issued invoice: same lines, rates, currency, taxes and terms, with periods in descriptions moved forward. Nothing is saved: create the draft with createInvoice after review.
+ * @summary Prepare the client's usual invoice
+ */
+export const PrepareAIUsualInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const prepareAIUsualInvoiceResponseLinesItemDescriptionMax = 500;
+
+export const prepareAIUsualInvoiceResponseLinesItemDetailsMax = 4000;
+
+export const prepareAIUsualInvoiceResponseLinesItemUnitMax = 30;
+
+export const prepareAIUsualInvoiceResponseTaxesItemNameMax = 100;
+
+
+
+export const PrepareAIUsualInvoiceResponse = zod.object({
+  "basedOn": zod.array(zod.object({
+  "currency": zod.string(),
+  "invoiceId": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "number": zod.string(),
+  "total": zod.string()
+})).describe('The invoices this was prepared from, newest first'),
+  "businessProfileId": zod.uuid(),
+  "changes": zod.array(zod.string()).describe('What was changed from the previous invoice, in words'),
+  "clientId": zod.uuid(),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "dueDate": zod.iso.date(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(prepareAIUsualInvoiceResponseLinesItemDescriptionMax),
+  "details": zod.string().max(prepareAIUsualInvoiceResponseLinesItemDetailsMax),
+  "quantity": zod.string().describe('Decimal string; locked'),
+  "unit": zod.string().max(prepareAIUsualInvoiceResponseLinesItemUnitMax).describe('Locked'),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency; locked')
+})).describe('Copied lines; only descriptions and details were updated'),
+  "paymentTermsDays": zod.int().describe('Days between issue and due date, copied from the previous invoice'),
+  "reference": zod.string(),
+  "taxes": zod.array(zod.object({
+  "name": zod.string().max(prepareAIUsualInvoiceResponseTaxesItemNameMax),
+  "rate": zod.string().describe('Percent, 0–100')
+})),
+  "templateId": zod.string()
+})
+
+
+/**
+ * Saves only the terms you chose, onto the contract and optionally a new or existing project of the same client, in one transaction. Each applied field is written to the audit log with the excerpt it came from. Notes are added to existing notes, never replace them.
+ * @summary Apply confirmed terms to a contract and project
+ */
+export const ApplyAIContractTermsParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const applyAIContractTermsBodyContractItemExcerptMax = 2000;
+
+export const applyAIContractTermsBodyContractItemValueMax = 4000;
+
+export const applyAIContractTermsBodyContractMax = 20;
+
+export const applyAIContractTermsBodyProjectNameMax = 200;
+
+export const applyAIContractTermsBodyProjectTermsItemExcerptMax = 2000;
+
+export const applyAIContractTermsBodyProjectTermsItemValueMax = 4000;
+
+export const applyAIContractTermsBodyProjectTermsMax = 20;
+
+
+
+export const ApplyAIContractTermsBody = zod.object({
+  "contract": zod.array(zod.object({
+  "excerpt": zod.string().max(applyAIContractTermsBodyContractItemExcerptMax).optional().describe('The words in the contract this value came from'),
+  "field": zod.string().describe('Contract: rate, rateUnit, currency, paymentTerms, billingFrequency, startDate, endDate, notes. Project: hourlyRate, currency, paymentTerms, billingFrequency, startDate, endDate, notes.'),
+  "value": zod.string().max(applyAIContractTermsBodyContractItemValueMax).describe('The confirmed value. Notes are added to the existing notes, never replace them.')
+})).max(applyAIContractTermsBodyContractMax).optional().describe('Terms to save on the contract'),
+  "project": zod.object({
+  "name": zod.string().max(applyAIContractTermsBodyProjectNameMax).optional().describe('Name of the new project, when projectId is left out'),
+  "projectId": zod.uuid().optional().describe('Update this project (it must belong to the contract\'s client). Leave out to create a project.'),
+  "terms": zod.array(zod.object({
+  "excerpt": zod.string().max(applyAIContractTermsBodyProjectTermsItemExcerptMax).optional().describe('The words in the contract this value came from'),
+  "field": zod.string().describe('Contract: rate, rateUnit, currency, paymentTerms, billingFrequency, startDate, endDate, notes. Project: hourlyRate, currency, paymentTerms, billingFrequency, startDate, endDate, notes.'),
+  "value": zod.string().max(applyAIContractTermsBodyProjectTermsItemValueMax).describe('The confirmed value. Notes are added to the existing notes, never replace them.')
+})).max(applyAIContractTermsBodyProjectTermsMax).optional()
+}).optional().describe('Terms to save on a project; leave out to change no project'),
+  "source": zod.enum(['ai', 'manual']).optional().describe('Where the values came from, for the audit log; defaults to ai')
+})
+
+export const ApplyAIContractTermsResponse = zod.object({
+  "applied": zod.int().describe('How many fields were saved (each is in the audit log with its excerpt)'),
+  "contract": zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}),
+  "project": zod.object({
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "budget": zod.string().nullable(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "endDate": zod.iso.date().nullable(),
+  "hourlyRate": zod.string().nullable(),
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable(),
+  "startDate": zod.iso.date().nullable(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived']),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}).optional()
+})
+
+
+/**
+ * Proposes rate, currency, payment terms, dates, billing frequency and notes from pasted text or the contract's attached PDF (text PDFs only; scanned documents aren't supported), each with its excerpt. Nothing is saved.
+ * @summary Read a contract's terms with AI
+ */
+export const ReadAIContractTermsParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const readAIContractTermsBodyTextMax = 200000;
+
+
+
+export const ReadAIContractTermsBody = zod.object({
+  "fileId": zod.uuid().optional().describe('Which attached PDF to read; defaults to the first PDF attached to the contract'),
+  "text": zod.string().max(readAIContractTermsBodyTextMax).optional().describe('The contract\'s text. Leave out to read the contract\'s attached PDF instead.')
+})
+
+export const ReadAIContractTermsResponse = zod.object({
+  "fileName": zod.string().describe('The attached PDF that was read, or empty for pasted text'),
+  "terms": zod.object({
+  "billingFrequency": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "currency": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('ISO 4217 code, e.g. USD'),
+  "endDate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('YYYY-MM-DD'),
+  "notes": zod.array(zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+})).describe('Other billing-relevant terms: deposits, expenses, late fees, caps'),
+  "pages": zod.int().describe('Pages read, for PDFs'),
+  "parties": zod.array(zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+})).describe('Who the agreement is between'),
+  "paymentTermsDays": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('Days to pay after the invoice date, as a whole number'),
+  "rate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('The agreed rate as written, e.g. 95.00 per hour'),
+  "rateAmount": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('Just the number of the rate, e.g. 95.00'),
+  "rateUnit": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('hour, day, week, month, project, item, or empty'),
+  "source": zod.enum(['text', 'pdf']),
+  "startDate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('YYYY-MM-DD'),
+  "truncated": zod.boolean().describe('True when only the first part of a long document was read'),
+  "warnings": zod.array(zod.string())
+})
+})
+
+
+/**
+ * @summary Critique the current design
+ */
+export const critiqueAIDesignBodySpecComponentsStylePaddingMin = 0;
+export const critiqueAIDesignBodySpecComponentsStylePaddingMax = 20;
+
+export const critiqueAIDesignBodySpecComponentsStyleTextScaleMin = 0.7;
+export const critiqueAIDesignBodySpecComponentsStyleTextScaleMax = 1.6;
+
+export const critiqueAIDesignBodySpecDecorationsItemAngleMin = -360;
+export const critiqueAIDesignBodySpecDecorationsItemAngleMax = 360;
+
+export const critiqueAIDesignBodySpecDecorationsItemHMin = 0;
+export const critiqueAIDesignBodySpecDecorationsItemHMax = 400;
+
+export const critiqueAIDesignBodySpecDecorationsItemOpacityMin = 0;
+export const critiqueAIDesignBodySpecDecorationsItemOpacityMax = 1;
+
+export const critiqueAIDesignBodySpecDecorationsItemThicknessMin = 0;
+export const critiqueAIDesignBodySpecDecorationsItemThicknessMax = 20;
+
+export const critiqueAIDesignBodySpecDecorationsItemWMin = 0;
+export const critiqueAIDesignBodySpecDecorationsItemWMax = 400;
+
+export const critiqueAIDesignBodySpecDecorationsItemXMin = -50;
+export const critiqueAIDesignBodySpecDecorationsItemXMax = 300;
+
+export const critiqueAIDesignBodySpecDecorationsItemYMin = -50;
+export const critiqueAIDesignBodySpecDecorationsItemYMax = 350;
+
+export const critiqueAIDesignBodySpecDecorationsMax = 40;
+
+export const critiqueAIDesignBodySpecDescriptionMax = 300;
+
+export const critiqueAIDesignBodySpecIdMax = 64;
+
+
+export const critiqueAIDesignBodySpecIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const critiqueAIDesignBodySpecLayoutColumnsMin = 1;
+export const critiqueAIDesignBodySpecLayoutColumnsMax = 12;
+
+export const critiqueAIDesignBodySpecLayoutGutterMin = 0;
+export const critiqueAIDesignBodySpecLayoutGutterMax = 20;
+
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemComponentsMin = 1;
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemComponentsMax = 12;
+
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemGapMin = 0;
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemGapMax = 40;
+
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemOffsetMin = 0;
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemOffsetMax = 11;
+
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemSpanMin = 1;
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsItemSpanMax = 12;
+
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsMin = 1;
+export const critiqueAIDesignBodySpecLayoutRowsItemCellsMax = 12;
+
+export const critiqueAIDesignBodySpecLayoutRowsItemGapMin = 0;
+export const critiqueAIDesignBodySpecLayoutRowsItemGapMax = 60;
+
+export const critiqueAIDesignBodySpecLayoutRowsMin = 1;
+export const critiqueAIDesignBodySpecLayoutRowsMax = 30;
+
+export const critiqueAIDesignBodySpecNameMin = 1;
+export const critiqueAIDesignBodySpecNameMax = 80;
+
+export const critiqueAIDesignBodySpecPageMarginsBottomMin = 5;
+export const critiqueAIDesignBodySpecPageMarginsBottomMax = 60;
+
+export const critiqueAIDesignBodySpecPageMarginsLeftMin = 5;
+export const critiqueAIDesignBodySpecPageMarginsLeftMax = 60;
+
+export const critiqueAIDesignBodySpecPageMarginsRightMin = 5;
+export const critiqueAIDesignBodySpecPageMarginsRightMax = 60;
+
+export const critiqueAIDesignBodySpecPageMarginsTopMin = 5;
+export const critiqueAIDesignBodySpecPageMarginsTopMax = 60;
+
+export const critiqueAIDesignBodySpecThemeColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecThemeColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecThemeColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecThemeColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecThemeColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecThemeColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecThemeColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecThemeRuleWeightMin = 0.25;
+export const critiqueAIDesignBodySpecThemeRuleWeightMax = 3;
+
+export const critiqueAIDesignBodySpecThemeTypeBaseMin = 7;
+export const critiqueAIDesignBodySpecThemeTypeBaseMax = 14;
+
+export const critiqueAIDesignBodySpecThemeTypeDisplayMin = 20;
+export const critiqueAIDesignBodySpecThemeTypeDisplayMax = 120;
+
+export const critiqueAIDesignBodySpecThemeTypeLeadingMin = 0.3;
+export const critiqueAIDesignBodySpecThemeTypeLeadingMax = 1.2;
+
+export const critiqueAIDesignBodySpecThemeTypeScaleMin = 1.05;
+export const critiqueAIDesignBodySpecThemeTypeScaleMax = 1.6;
+
+export const critiqueAIDesignBodySpecVariantsDarkColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecVariantsDarkColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecVariantsDarkColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecVariantsDarkColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecVariantsDarkColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecVariantsDarkColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const critiqueAIDesignBodySpecVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const CritiqueAIDesignBody = zod.object({
+  "spec": zod.object({
+  "components": zod.record(zod.string(), zod.object({
+  "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(critiqueAIDesignBodySpecComponentsStylePaddingMin).max(critiqueAIDesignBodySpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(critiqueAIDesignBodySpecComponentsStyleTextScaleMin).max(critiqueAIDesignBodySpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
+  "type": zod.string().describe('Component type from the registry'),
+  "variant": zod.string().optional(),
+  "visible": zod.boolean().optional()
+})).describe('Components by id; ids are referenced from layout cells'),
+  "decorations": zod.array(zod.object({
+  "angle": zod.number().min(critiqueAIDesignBodySpecDecorationsItemAngleMin).max(critiqueAIDesignBodySpecDecorationsItemAngleMax).optional(),
+  "fill": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "h": zod.number().min(critiqueAIDesignBodySpecDecorationsItemHMin).max(critiqueAIDesignBodySpecDecorationsItemHMax).optional(),
+  "opacity": zod.number().min(critiqueAIDesignBodySpecDecorationsItemOpacityMin).max(critiqueAIDesignBodySpecDecorationsItemOpacityMax).optional(),
+  "pages": zod.enum(['all', 'first']).optional(),
+  "stroke": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "thickness": zod.number().min(critiqueAIDesignBodySpecDecorationsItemThicknessMin).max(critiqueAIDesignBodySpecDecorationsItemThicknessMax).optional(),
+  "type": zod.enum(['rect', 'circle', 'line']),
+  "w": zod.number().min(critiqueAIDesignBodySpecDecorationsItemWMin).max(critiqueAIDesignBodySpecDecorationsItemWMax).optional(),
+  "x": zod.number().min(critiqueAIDesignBodySpecDecorationsItemXMin).max(critiqueAIDesignBodySpecDecorationsItemXMax).describe('Millimetres from the page\'s left edge'),
+  "y": zod.number().min(critiqueAIDesignBodySpecDecorationsItemYMin).max(critiqueAIDesignBodySpecDecorationsItemYMax).describe('Millimetres from the page\'s top edge')
+})).max(critiqueAIDesignBodySpecDecorationsMax).optional().describe('Background shapes drawn behind content'),
+  "description": zod.string().max(critiqueAIDesignBodySpecDescriptionMax).optional(),
+  "id": zod.string().max(critiqueAIDesignBodySpecIdMax).regex(critiqueAIDesignBodySpecIdRegExp).optional(),
+  "layout": zod.object({
+  "columns": zod.int().min(critiqueAIDesignBodySpecLayoutColumnsMin).max(critiqueAIDesignBodySpecLayoutColumnsMax),
+  "gutter": zod.number().min(critiqueAIDesignBodySpecLayoutGutterMin).max(critiqueAIDesignBodySpecLayoutGutterMax).describe('Millimetres between columns'),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.object({
+  "align": zod.enum(['top', 'bottom']).optional(),
+  "components": zod.array(zod.string()).min(critiqueAIDesignBodySpecLayoutRowsItemCellsItemComponentsMin).max(critiqueAIDesignBodySpecLayoutRowsItemCellsItemComponentsMax).describe('Component ids stacked top to bottom'),
+  "gap": zod.number().min(critiqueAIDesignBodySpecLayoutRowsItemCellsItemGapMin).max(critiqueAIDesignBodySpecLayoutRowsItemCellsItemGapMax).optional().describe('Millimetres between stacked components'),
+  "offset": zod.int().min(critiqueAIDesignBodySpecLayoutRowsItemCellsItemOffsetMin).max(critiqueAIDesignBodySpecLayoutRowsItemCellsItemOffsetMax).optional().describe('Empty columns before this cell'),
+  "span": zod.int().min(critiqueAIDesignBodySpecLayoutRowsItemCellsItemSpanMin).max(critiqueAIDesignBodySpecLayoutRowsItemCellsItemSpanMax)
+})).min(critiqueAIDesignBodySpecLayoutRowsItemCellsMin).max(critiqueAIDesignBodySpecLayoutRowsItemCellsMax),
+  "gap": zod.number().min(critiqueAIDesignBodySpecLayoutRowsItemGapMin).max(critiqueAIDesignBodySpecLayoutRowsItemGapMax).optional().describe('Millimetres above this row')
+})).min(critiqueAIDesignBodySpecLayoutRowsMin).max(critiqueAIDesignBodySpecLayoutRowsMax)
+}),
+  "name": zod.string().min(critiqueAIDesignBodySpecNameMin).max(critiqueAIDesignBodySpecNameMax),
+  "page": zod.object({
+  "footer": zod.object({
+  "pageNumbers": zod.boolean().describe('Show \'Page n of total\' when there is more than one page')
+}).optional(),
+  "margins": zod.object({
+  "bottom": zod.number().min(critiqueAIDesignBodySpecPageMarginsBottomMin).max(critiqueAIDesignBodySpecPageMarginsBottomMax),
+  "left": zod.number().min(critiqueAIDesignBodySpecPageMarginsLeftMin).max(critiqueAIDesignBodySpecPageMarginsLeftMax),
+  "right": zod.number().min(critiqueAIDesignBodySpecPageMarginsRightMin).max(critiqueAIDesignBodySpecPageMarginsRightMax),
+  "top": zod.number().min(critiqueAIDesignBodySpecPageMarginsTopMin).max(critiqueAIDesignBodySpecPageMarginsTopMax)
+}).describe('Millimetres'),
+  "size": zod.enum(['a4', 'letter'])
+}),
+  "specVersion": zod.literal(1).describe('Spec format version'),
+  "theme": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(critiqueAIDesignBodySpecThemeColorsAccentRegExp),
+  "background": zod.string().regex(critiqueAIDesignBodySpecThemeColorsBackgroundRegExp),
+  "muted": zod.string().regex(critiqueAIDesignBodySpecThemeColorsMutedRegExp),
+  "onAccent": zod.string().regex(critiqueAIDesignBodySpecThemeColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(critiqueAIDesignBodySpecThemeColorsRuleRegExp),
+  "surface": zod.string().regex(critiqueAIDesignBodySpecThemeColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(critiqueAIDesignBodySpecThemeColorsTextRegExp)
+}),
+  "fonts": zod.object({
+  "body": zod.string().describe('A bundled font family'),
+  "heading": zod.string().describe('A bundled font family'),
+  "mono": zod.string().describe('A bundled font family'),
+  "numbers": zod.enum(['body', 'mono']).optional().describe('Font used for amounts and figures')
+}),
+  "ruleWeight": zod.number().min(critiqueAIDesignBodySpecThemeRuleWeightMin).max(critiqueAIDesignBodySpecThemeRuleWeightMax).describe('Base rule thickness in points'),
+  "type": zod.object({
+  "base": zod.number().min(critiqueAIDesignBodySpecThemeTypeBaseMin).max(critiqueAIDesignBodySpecThemeTypeBaseMax).describe('Body size in points'),
+  "display": zod.number().min(critiqueAIDesignBodySpecThemeTypeDisplayMin).max(critiqueAIDesignBodySpecThemeTypeDisplayMax).optional().describe('Display heading size in points'),
+  "headingWeight": zod.enum(['regular', 'bold']).optional(),
+  "leading": zod.number().min(critiqueAIDesignBodySpecThemeTypeLeadingMin).max(critiqueAIDesignBodySpecThemeTypeLeadingMax).optional().describe('Line spacing in em'),
+  "scale": zod.number().min(critiqueAIDesignBodySpecThemeTypeScaleMin).max(critiqueAIDesignBodySpecThemeTypeScaleMax).describe('Ratio between heading sizes')
+})
+}),
+  "variants": zod.object({
+  "dark": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(critiqueAIDesignBodySpecVariantsDarkColorsAccentRegExp),
+  "background": zod.string().regex(critiqueAIDesignBodySpecVariantsDarkColorsBackgroundRegExp),
+  "muted": zod.string().regex(critiqueAIDesignBodySpecVariantsDarkColorsMutedRegExp),
+  "onAccent": zod.string().regex(critiqueAIDesignBodySpecVariantsDarkColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(critiqueAIDesignBodySpecVariantsDarkColorsRuleRegExp),
+  "surface": zod.string().regex(critiqueAIDesignBodySpecVariantsDarkColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(critiqueAIDesignBodySpecVariantsDarkColorsTextRegExp)
+})
+}).optional()
+}).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+})
+})
+
+export const CritiqueAIDesignResponse = zod.object({
+  "checks": zod.array(zod.object({
+  "message": zod.string(),
+  "path": zod.string().describe('Where in the spec, e.g. layout.rows[2].cells[0]'),
+  "severity": zod.enum(['error', 'warning'])
+})).describe('The app\'s own rule checks (contrast, layout), run before the AI'),
+  "critique": zod.object({
+  "points": zod.array(zod.object({
+  "area": zod.enum(['hierarchy', 'typography', 'color', 'layout', 'spacing', 'print']),
+  "kind": zod.enum(['strength', 'issue', 'suggestion']),
+  "message": zod.string().describe('One or two plain sentences: what you see and what to change'),
+  "path": zod.string().describe('Where in the design, e.g. theme.colors.accent or components.totals, or empty')
+})).describe('Three to eight points, most important first'),
+  "summary": zod.string().describe('Two or three sentences: the overall impression and the most important fix')
+})
+})
+
+
+/**
+ * Returns 1–3 validated designs with SVG previews. Nothing is saved: load one into Design Studio and save it there.
+ * @summary Generate invoice designs from a description
+ */
+export const generateAIDesignsBodyPromptMin = 3;
+export const generateAIDesignsBodyPromptMax = 2000;
+
+export const generateAIDesignsBodyVariationsDefault = 1;
+export const generateAIDesignsBodyVariationsMin = 1;
+export const generateAIDesignsBodyVariationsMax = 3;
+
+
+
+export const GenerateAIDesignsBody = zod.object({
+  "pageSize": zod.enum(['a4', 'letter']).optional().describe('Defaults to A4'),
+  "prompt": zod.string().min(generateAIDesignsBodyPromptMin).max(generateAIDesignsBodyPromptMax).describe('What the design should look like'),
+  "variations": zod.int().min(generateAIDesignsBodyVariationsMin).max(generateAIDesignsBodyVariationsMax).default(generateAIDesignsBodyVariationsDefault).describe('How many different designs to propose')
+})
+
+export const generateAIDesignsResponseProposalsItemSpecComponentsStylePaddingMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecComponentsStylePaddingMax = 20;
+
+export const generateAIDesignsResponseProposalsItemSpecComponentsStyleTextScaleMin = 0.7;
+export const generateAIDesignsResponseProposalsItemSpecComponentsStyleTextScaleMax = 1.6;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemAngleMin = -360;
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemAngleMax = 360;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemHMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemHMax = 400;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemOpacityMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemOpacityMax = 1;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemThicknessMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemThicknessMax = 20;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemWMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemWMax = 400;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemXMin = -50;
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemXMax = 300;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemYMin = -50;
+export const generateAIDesignsResponseProposalsItemSpecDecorationsItemYMax = 350;
+
+export const generateAIDesignsResponseProposalsItemSpecDecorationsMax = 40;
+
+export const generateAIDesignsResponseProposalsItemSpecDescriptionMax = 300;
+
+export const generateAIDesignsResponseProposalsItemSpecIdMax = 64;
+
+
+export const generateAIDesignsResponseProposalsItemSpecIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const generateAIDesignsResponseProposalsItemSpecLayoutColumnsMin = 1;
+export const generateAIDesignsResponseProposalsItemSpecLayoutColumnsMax = 12;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutGutterMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecLayoutGutterMax = 20;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemComponentsMin = 1;
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemComponentsMax = 12;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemGapMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemGapMax = 40;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemOffsetMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemOffsetMax = 11;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemSpanMin = 1;
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemSpanMax = 12;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsMin = 1;
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsMax = 12;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemGapMin = 0;
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsItemGapMax = 60;
+
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsMin = 1;
+export const generateAIDesignsResponseProposalsItemSpecLayoutRowsMax = 30;
+
+export const generateAIDesignsResponseProposalsItemSpecNameMin = 1;
+export const generateAIDesignsResponseProposalsItemSpecNameMax = 80;
+
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsBottomMin = 5;
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsBottomMax = 60;
+
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsLeftMin = 5;
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsLeftMax = 60;
+
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsRightMin = 5;
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsRightMax = 60;
+
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsTopMin = 5;
+export const generateAIDesignsResponseProposalsItemSpecPageMarginsTopMax = 60;
+
+export const generateAIDesignsResponseProposalsItemSpecThemeColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecThemeColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecThemeColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecThemeColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecThemeColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecThemeColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecThemeColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecThemeRuleWeightMin = 0.25;
+export const generateAIDesignsResponseProposalsItemSpecThemeRuleWeightMax = 3;
+
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeBaseMin = 7;
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeBaseMax = 14;
+
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeDisplayMin = 20;
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeDisplayMax = 120;
+
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeLeadingMin = 0.3;
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeLeadingMax = 1.2;
+
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeScaleMin = 1.05;
+export const generateAIDesignsResponseProposalsItemSpecThemeTypeScaleMax = 1.6;
+
+export const generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const GenerateAIDesignsResponse = zod.object({
+  "proposals": zod.array(zod.object({
+  "error": zod.string().optional().describe('Why this variation failed, if it did'),
+  "pageSize": zod.object({
+  "height": zod.number().describe('Points'),
+  "width": zod.number().describe('Points')
+}),
+  "preview": zod.string().optional().describe('First page as SVG, rendered with sample data'),
+  "rationale": zod.string().describe('The model\'s short explanation of the direction'),
+  "spec": zod.object({
+  "components": zod.record(zod.string(), zod.object({
+  "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(generateAIDesignsResponseProposalsItemSpecComponentsStylePaddingMin).max(generateAIDesignsResponseProposalsItemSpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(generateAIDesignsResponseProposalsItemSpecComponentsStyleTextScaleMin).max(generateAIDesignsResponseProposalsItemSpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
+  "type": zod.string().describe('Component type from the registry'),
+  "variant": zod.string().optional(),
+  "visible": zod.boolean().optional()
+})).describe('Components by id; ids are referenced from layout cells'),
+  "decorations": zod.array(zod.object({
+  "angle": zod.number().min(generateAIDesignsResponseProposalsItemSpecDecorationsItemAngleMin).max(generateAIDesignsResponseProposalsItemSpecDecorationsItemAngleMax).optional(),
+  "fill": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "h": zod.number().min(generateAIDesignsResponseProposalsItemSpecDecorationsItemHMin).max(generateAIDesignsResponseProposalsItemSpecDecorationsItemHMax).optional(),
+  "opacity": zod.number().min(generateAIDesignsResponseProposalsItemSpecDecorationsItemOpacityMin).max(generateAIDesignsResponseProposalsItemSpecDecorationsItemOpacityMax).optional(),
+  "pages": zod.enum(['all', 'first']).optional(),
+  "stroke": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "thickness": zod.number().min(generateAIDesignsResponseProposalsItemSpecDecorationsItemThicknessMin).max(generateAIDesignsResponseProposalsItemSpecDecorationsItemThicknessMax).optional(),
+  "type": zod.enum(['rect', 'circle', 'line']),
+  "w": zod.number().min(generateAIDesignsResponseProposalsItemSpecDecorationsItemWMin).max(generateAIDesignsResponseProposalsItemSpecDecorationsItemWMax).optional(),
+  "x": zod.number().min(generateAIDesignsResponseProposalsItemSpecDecorationsItemXMin).max(generateAIDesignsResponseProposalsItemSpecDecorationsItemXMax).describe('Millimetres from the page\'s left edge'),
+  "y": zod.number().min(generateAIDesignsResponseProposalsItemSpecDecorationsItemYMin).max(generateAIDesignsResponseProposalsItemSpecDecorationsItemYMax).describe('Millimetres from the page\'s top edge')
+})).max(generateAIDesignsResponseProposalsItemSpecDecorationsMax).optional().describe('Background shapes drawn behind content'),
+  "description": zod.string().max(generateAIDesignsResponseProposalsItemSpecDescriptionMax).optional(),
+  "id": zod.string().max(generateAIDesignsResponseProposalsItemSpecIdMax).regex(generateAIDesignsResponseProposalsItemSpecIdRegExp).optional(),
+  "layout": zod.object({
+  "columns": zod.int().min(generateAIDesignsResponseProposalsItemSpecLayoutColumnsMin).max(generateAIDesignsResponseProposalsItemSpecLayoutColumnsMax),
+  "gutter": zod.number().min(generateAIDesignsResponseProposalsItemSpecLayoutGutterMin).max(generateAIDesignsResponseProposalsItemSpecLayoutGutterMax).describe('Millimetres between columns'),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.object({
+  "align": zod.enum(['top', 'bottom']).optional(),
+  "components": zod.array(zod.string()).min(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemComponentsMin).max(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemComponentsMax).describe('Component ids stacked top to bottom'),
+  "gap": zod.number().min(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemGapMin).max(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemGapMax).optional().describe('Millimetres between stacked components'),
+  "offset": zod.int().min(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemOffsetMin).max(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemOffsetMax).optional().describe('Empty columns before this cell'),
+  "span": zod.int().min(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemSpanMin).max(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsItemSpanMax)
+})).min(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsMin).max(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemCellsMax),
+  "gap": zod.number().min(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemGapMin).max(generateAIDesignsResponseProposalsItemSpecLayoutRowsItemGapMax).optional().describe('Millimetres above this row')
+})).min(generateAIDesignsResponseProposalsItemSpecLayoutRowsMin).max(generateAIDesignsResponseProposalsItemSpecLayoutRowsMax)
+}),
+  "name": zod.string().min(generateAIDesignsResponseProposalsItemSpecNameMin).max(generateAIDesignsResponseProposalsItemSpecNameMax),
+  "page": zod.object({
+  "footer": zod.object({
+  "pageNumbers": zod.boolean().describe('Show \'Page n of total\' when there is more than one page')
+}).optional(),
+  "margins": zod.object({
+  "bottom": zod.number().min(generateAIDesignsResponseProposalsItemSpecPageMarginsBottomMin).max(generateAIDesignsResponseProposalsItemSpecPageMarginsBottomMax),
+  "left": zod.number().min(generateAIDesignsResponseProposalsItemSpecPageMarginsLeftMin).max(generateAIDesignsResponseProposalsItemSpecPageMarginsLeftMax),
+  "right": zod.number().min(generateAIDesignsResponseProposalsItemSpecPageMarginsRightMin).max(generateAIDesignsResponseProposalsItemSpecPageMarginsRightMax),
+  "top": zod.number().min(generateAIDesignsResponseProposalsItemSpecPageMarginsTopMin).max(generateAIDesignsResponseProposalsItemSpecPageMarginsTopMax)
+}).describe('Millimetres'),
+  "size": zod.enum(['a4', 'letter'])
+}),
+  "specVersion": zod.literal(1).describe('Spec format version'),
+  "theme": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(generateAIDesignsResponseProposalsItemSpecThemeColorsAccentRegExp),
+  "background": zod.string().regex(generateAIDesignsResponseProposalsItemSpecThemeColorsBackgroundRegExp),
+  "muted": zod.string().regex(generateAIDesignsResponseProposalsItemSpecThemeColorsMutedRegExp),
+  "onAccent": zod.string().regex(generateAIDesignsResponseProposalsItemSpecThemeColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(generateAIDesignsResponseProposalsItemSpecThemeColorsRuleRegExp),
+  "surface": zod.string().regex(generateAIDesignsResponseProposalsItemSpecThemeColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(generateAIDesignsResponseProposalsItemSpecThemeColorsTextRegExp)
+}),
+  "fonts": zod.object({
+  "body": zod.string().describe('A bundled font family'),
+  "heading": zod.string().describe('A bundled font family'),
+  "mono": zod.string().describe('A bundled font family'),
+  "numbers": zod.enum(['body', 'mono']).optional().describe('Font used for amounts and figures')
+}),
+  "ruleWeight": zod.number().min(generateAIDesignsResponseProposalsItemSpecThemeRuleWeightMin).max(generateAIDesignsResponseProposalsItemSpecThemeRuleWeightMax).describe('Base rule thickness in points'),
+  "type": zod.object({
+  "base": zod.number().min(generateAIDesignsResponseProposalsItemSpecThemeTypeBaseMin).max(generateAIDesignsResponseProposalsItemSpecThemeTypeBaseMax).describe('Body size in points'),
+  "display": zod.number().min(generateAIDesignsResponseProposalsItemSpecThemeTypeDisplayMin).max(generateAIDesignsResponseProposalsItemSpecThemeTypeDisplayMax).optional().describe('Display heading size in points'),
+  "headingWeight": zod.enum(['regular', 'bold']).optional(),
+  "leading": zod.number().min(generateAIDesignsResponseProposalsItemSpecThemeTypeLeadingMin).max(generateAIDesignsResponseProposalsItemSpecThemeTypeLeadingMax).optional().describe('Line spacing in em'),
+  "scale": zod.number().min(generateAIDesignsResponseProposalsItemSpecThemeTypeScaleMin).max(generateAIDesignsResponseProposalsItemSpecThemeTypeScaleMax).describe('Ratio between heading sizes')
+})
+}),
+  "variants": zod.object({
+  "dark": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsAccentRegExp),
+  "background": zod.string().regex(generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsBackgroundRegExp),
+  "muted": zod.string().regex(generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsMutedRegExp),
+  "onAccent": zod.string().regex(generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsRuleRegExp),
+  "surface": zod.string().regex(generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(generateAIDesignsResponseProposalsItemSpecVariantsDarkColorsTextRegExp)
+})
+}).optional()
+}).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+}).optional().describe('The design, valid and ready to preview. Absent when this variation failed.'),
+  "warnings": zod.array(zod.object({
+  "message": zod.string(),
+  "path": zod.string().describe('Where in the spec, e.g. layout.rows[2].cells[0]'),
+  "severity": zod.enum(['error', 'warning'])
+})).describe('Non-blocking design warnings')
+}))
+})
+
+
+/**
+ * Returns the whole changed design, validated, with a preview. Apply it in Design Studio only if you like it.
+ * @summary Change the current design from an instruction
+ */
+export const modifyAIDesignBodyInstructionMin = 3;
+export const modifyAIDesignBodyInstructionMax = 2000;
+
+export const modifyAIDesignBodySpecComponentsStylePaddingMin = 0;
+export const modifyAIDesignBodySpecComponentsStylePaddingMax = 20;
+
+export const modifyAIDesignBodySpecComponentsStyleTextScaleMin = 0.7;
+export const modifyAIDesignBodySpecComponentsStyleTextScaleMax = 1.6;
+
+export const modifyAIDesignBodySpecDecorationsItemAngleMin = -360;
+export const modifyAIDesignBodySpecDecorationsItemAngleMax = 360;
+
+export const modifyAIDesignBodySpecDecorationsItemHMin = 0;
+export const modifyAIDesignBodySpecDecorationsItemHMax = 400;
+
+export const modifyAIDesignBodySpecDecorationsItemOpacityMin = 0;
+export const modifyAIDesignBodySpecDecorationsItemOpacityMax = 1;
+
+export const modifyAIDesignBodySpecDecorationsItemThicknessMin = 0;
+export const modifyAIDesignBodySpecDecorationsItemThicknessMax = 20;
+
+export const modifyAIDesignBodySpecDecorationsItemWMin = 0;
+export const modifyAIDesignBodySpecDecorationsItemWMax = 400;
+
+export const modifyAIDesignBodySpecDecorationsItemXMin = -50;
+export const modifyAIDesignBodySpecDecorationsItemXMax = 300;
+
+export const modifyAIDesignBodySpecDecorationsItemYMin = -50;
+export const modifyAIDesignBodySpecDecorationsItemYMax = 350;
+
+export const modifyAIDesignBodySpecDecorationsMax = 40;
+
+export const modifyAIDesignBodySpecDescriptionMax = 300;
+
+export const modifyAIDesignBodySpecIdMax = 64;
+
+
+export const modifyAIDesignBodySpecIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const modifyAIDesignBodySpecLayoutColumnsMin = 1;
+export const modifyAIDesignBodySpecLayoutColumnsMax = 12;
+
+export const modifyAIDesignBodySpecLayoutGutterMin = 0;
+export const modifyAIDesignBodySpecLayoutGutterMax = 20;
+
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemComponentsMin = 1;
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemComponentsMax = 12;
+
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemGapMin = 0;
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemGapMax = 40;
+
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemOffsetMin = 0;
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemOffsetMax = 11;
+
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemSpanMin = 1;
+export const modifyAIDesignBodySpecLayoutRowsItemCellsItemSpanMax = 12;
+
+export const modifyAIDesignBodySpecLayoutRowsItemCellsMin = 1;
+export const modifyAIDesignBodySpecLayoutRowsItemCellsMax = 12;
+
+export const modifyAIDesignBodySpecLayoutRowsItemGapMin = 0;
+export const modifyAIDesignBodySpecLayoutRowsItemGapMax = 60;
+
+export const modifyAIDesignBodySpecLayoutRowsMin = 1;
+export const modifyAIDesignBodySpecLayoutRowsMax = 30;
+
+export const modifyAIDesignBodySpecNameMin = 1;
+export const modifyAIDesignBodySpecNameMax = 80;
+
+export const modifyAIDesignBodySpecPageMarginsBottomMin = 5;
+export const modifyAIDesignBodySpecPageMarginsBottomMax = 60;
+
+export const modifyAIDesignBodySpecPageMarginsLeftMin = 5;
+export const modifyAIDesignBodySpecPageMarginsLeftMax = 60;
+
+export const modifyAIDesignBodySpecPageMarginsRightMin = 5;
+export const modifyAIDesignBodySpecPageMarginsRightMax = 60;
+
+export const modifyAIDesignBodySpecPageMarginsTopMin = 5;
+export const modifyAIDesignBodySpecPageMarginsTopMax = 60;
+
+export const modifyAIDesignBodySpecThemeColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecThemeColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecThemeColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecThemeColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecThemeColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecThemeColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecThemeColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecThemeRuleWeightMin = 0.25;
+export const modifyAIDesignBodySpecThemeRuleWeightMax = 3;
+
+export const modifyAIDesignBodySpecThemeTypeBaseMin = 7;
+export const modifyAIDesignBodySpecThemeTypeBaseMax = 14;
+
+export const modifyAIDesignBodySpecThemeTypeDisplayMin = 20;
+export const modifyAIDesignBodySpecThemeTypeDisplayMax = 120;
+
+export const modifyAIDesignBodySpecThemeTypeLeadingMin = 0.3;
+export const modifyAIDesignBodySpecThemeTypeLeadingMax = 1.2;
+
+export const modifyAIDesignBodySpecThemeTypeScaleMin = 1.05;
+export const modifyAIDesignBodySpecThemeTypeScaleMax = 1.6;
+
+export const modifyAIDesignBodySpecVariantsDarkColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecVariantsDarkColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecVariantsDarkColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecVariantsDarkColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecVariantsDarkColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecVariantsDarkColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignBodySpecVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const ModifyAIDesignBody = zod.object({
+  "instruction": zod.string().min(modifyAIDesignBodyInstructionMin).max(modifyAIDesignBodyInstructionMax).describe('The change, e.g. "more minimal, navy blue accent"'),
+  "spec": zod.object({
+  "components": zod.record(zod.string(), zod.object({
+  "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(modifyAIDesignBodySpecComponentsStylePaddingMin).max(modifyAIDesignBodySpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(modifyAIDesignBodySpecComponentsStyleTextScaleMin).max(modifyAIDesignBodySpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
+  "type": zod.string().describe('Component type from the registry'),
+  "variant": zod.string().optional(),
+  "visible": zod.boolean().optional()
+})).describe('Components by id; ids are referenced from layout cells'),
+  "decorations": zod.array(zod.object({
+  "angle": zod.number().min(modifyAIDesignBodySpecDecorationsItemAngleMin).max(modifyAIDesignBodySpecDecorationsItemAngleMax).optional(),
+  "fill": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "h": zod.number().min(modifyAIDesignBodySpecDecorationsItemHMin).max(modifyAIDesignBodySpecDecorationsItemHMax).optional(),
+  "opacity": zod.number().min(modifyAIDesignBodySpecDecorationsItemOpacityMin).max(modifyAIDesignBodySpecDecorationsItemOpacityMax).optional(),
+  "pages": zod.enum(['all', 'first']).optional(),
+  "stroke": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "thickness": zod.number().min(modifyAIDesignBodySpecDecorationsItemThicknessMin).max(modifyAIDesignBodySpecDecorationsItemThicknessMax).optional(),
+  "type": zod.enum(['rect', 'circle', 'line']),
+  "w": zod.number().min(modifyAIDesignBodySpecDecorationsItemWMin).max(modifyAIDesignBodySpecDecorationsItemWMax).optional(),
+  "x": zod.number().min(modifyAIDesignBodySpecDecorationsItemXMin).max(modifyAIDesignBodySpecDecorationsItemXMax).describe('Millimetres from the page\'s left edge'),
+  "y": zod.number().min(modifyAIDesignBodySpecDecorationsItemYMin).max(modifyAIDesignBodySpecDecorationsItemYMax).describe('Millimetres from the page\'s top edge')
+})).max(modifyAIDesignBodySpecDecorationsMax).optional().describe('Background shapes drawn behind content'),
+  "description": zod.string().max(modifyAIDesignBodySpecDescriptionMax).optional(),
+  "id": zod.string().max(modifyAIDesignBodySpecIdMax).regex(modifyAIDesignBodySpecIdRegExp).optional(),
+  "layout": zod.object({
+  "columns": zod.int().min(modifyAIDesignBodySpecLayoutColumnsMin).max(modifyAIDesignBodySpecLayoutColumnsMax),
+  "gutter": zod.number().min(modifyAIDesignBodySpecLayoutGutterMin).max(modifyAIDesignBodySpecLayoutGutterMax).describe('Millimetres between columns'),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.object({
+  "align": zod.enum(['top', 'bottom']).optional(),
+  "components": zod.array(zod.string()).min(modifyAIDesignBodySpecLayoutRowsItemCellsItemComponentsMin).max(modifyAIDesignBodySpecLayoutRowsItemCellsItemComponentsMax).describe('Component ids stacked top to bottom'),
+  "gap": zod.number().min(modifyAIDesignBodySpecLayoutRowsItemCellsItemGapMin).max(modifyAIDesignBodySpecLayoutRowsItemCellsItemGapMax).optional().describe('Millimetres between stacked components'),
+  "offset": zod.int().min(modifyAIDesignBodySpecLayoutRowsItemCellsItemOffsetMin).max(modifyAIDesignBodySpecLayoutRowsItemCellsItemOffsetMax).optional().describe('Empty columns before this cell'),
+  "span": zod.int().min(modifyAIDesignBodySpecLayoutRowsItemCellsItemSpanMin).max(modifyAIDesignBodySpecLayoutRowsItemCellsItemSpanMax)
+})).min(modifyAIDesignBodySpecLayoutRowsItemCellsMin).max(modifyAIDesignBodySpecLayoutRowsItemCellsMax),
+  "gap": zod.number().min(modifyAIDesignBodySpecLayoutRowsItemGapMin).max(modifyAIDesignBodySpecLayoutRowsItemGapMax).optional().describe('Millimetres above this row')
+})).min(modifyAIDesignBodySpecLayoutRowsMin).max(modifyAIDesignBodySpecLayoutRowsMax)
+}),
+  "name": zod.string().min(modifyAIDesignBodySpecNameMin).max(modifyAIDesignBodySpecNameMax),
+  "page": zod.object({
+  "footer": zod.object({
+  "pageNumbers": zod.boolean().describe('Show \'Page n of total\' when there is more than one page')
+}).optional(),
+  "margins": zod.object({
+  "bottom": zod.number().min(modifyAIDesignBodySpecPageMarginsBottomMin).max(modifyAIDesignBodySpecPageMarginsBottomMax),
+  "left": zod.number().min(modifyAIDesignBodySpecPageMarginsLeftMin).max(modifyAIDesignBodySpecPageMarginsLeftMax),
+  "right": zod.number().min(modifyAIDesignBodySpecPageMarginsRightMin).max(modifyAIDesignBodySpecPageMarginsRightMax),
+  "top": zod.number().min(modifyAIDesignBodySpecPageMarginsTopMin).max(modifyAIDesignBodySpecPageMarginsTopMax)
+}).describe('Millimetres'),
+  "size": zod.enum(['a4', 'letter'])
+}),
+  "specVersion": zod.literal(1).describe('Spec format version'),
+  "theme": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(modifyAIDesignBodySpecThemeColorsAccentRegExp),
+  "background": zod.string().regex(modifyAIDesignBodySpecThemeColorsBackgroundRegExp),
+  "muted": zod.string().regex(modifyAIDesignBodySpecThemeColorsMutedRegExp),
+  "onAccent": zod.string().regex(modifyAIDesignBodySpecThemeColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(modifyAIDesignBodySpecThemeColorsRuleRegExp),
+  "surface": zod.string().regex(modifyAIDesignBodySpecThemeColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(modifyAIDesignBodySpecThemeColorsTextRegExp)
+}),
+  "fonts": zod.object({
+  "body": zod.string().describe('A bundled font family'),
+  "heading": zod.string().describe('A bundled font family'),
+  "mono": zod.string().describe('A bundled font family'),
+  "numbers": zod.enum(['body', 'mono']).optional().describe('Font used for amounts and figures')
+}),
+  "ruleWeight": zod.number().min(modifyAIDesignBodySpecThemeRuleWeightMin).max(modifyAIDesignBodySpecThemeRuleWeightMax).describe('Base rule thickness in points'),
+  "type": zod.object({
+  "base": zod.number().min(modifyAIDesignBodySpecThemeTypeBaseMin).max(modifyAIDesignBodySpecThemeTypeBaseMax).describe('Body size in points'),
+  "display": zod.number().min(modifyAIDesignBodySpecThemeTypeDisplayMin).max(modifyAIDesignBodySpecThemeTypeDisplayMax).optional().describe('Display heading size in points'),
+  "headingWeight": zod.enum(['regular', 'bold']).optional(),
+  "leading": zod.number().min(modifyAIDesignBodySpecThemeTypeLeadingMin).max(modifyAIDesignBodySpecThemeTypeLeadingMax).optional().describe('Line spacing in em'),
+  "scale": zod.number().min(modifyAIDesignBodySpecThemeTypeScaleMin).max(modifyAIDesignBodySpecThemeTypeScaleMax).describe('Ratio between heading sizes')
+})
+}),
+  "variants": zod.object({
+  "dark": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(modifyAIDesignBodySpecVariantsDarkColorsAccentRegExp),
+  "background": zod.string().regex(modifyAIDesignBodySpecVariantsDarkColorsBackgroundRegExp),
+  "muted": zod.string().regex(modifyAIDesignBodySpecVariantsDarkColorsMutedRegExp),
+  "onAccent": zod.string().regex(modifyAIDesignBodySpecVariantsDarkColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(modifyAIDesignBodySpecVariantsDarkColorsRuleRegExp),
+  "surface": zod.string().regex(modifyAIDesignBodySpecVariantsDarkColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(modifyAIDesignBodySpecVariantsDarkColorsTextRegExp)
+})
+}).optional()
+}).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+}).describe('The design being edited, including unsaved changes')
+})
+
+export const modifyAIDesignResponseSpecComponentsStylePaddingMin = 0;
+export const modifyAIDesignResponseSpecComponentsStylePaddingMax = 20;
+
+export const modifyAIDesignResponseSpecComponentsStyleTextScaleMin = 0.7;
+export const modifyAIDesignResponseSpecComponentsStyleTextScaleMax = 1.6;
+
+export const modifyAIDesignResponseSpecDecorationsItemAngleMin = -360;
+export const modifyAIDesignResponseSpecDecorationsItemAngleMax = 360;
+
+export const modifyAIDesignResponseSpecDecorationsItemHMin = 0;
+export const modifyAIDesignResponseSpecDecorationsItemHMax = 400;
+
+export const modifyAIDesignResponseSpecDecorationsItemOpacityMin = 0;
+export const modifyAIDesignResponseSpecDecorationsItemOpacityMax = 1;
+
+export const modifyAIDesignResponseSpecDecorationsItemThicknessMin = 0;
+export const modifyAIDesignResponseSpecDecorationsItemThicknessMax = 20;
+
+export const modifyAIDesignResponseSpecDecorationsItemWMin = 0;
+export const modifyAIDesignResponseSpecDecorationsItemWMax = 400;
+
+export const modifyAIDesignResponseSpecDecorationsItemXMin = -50;
+export const modifyAIDesignResponseSpecDecorationsItemXMax = 300;
+
+export const modifyAIDesignResponseSpecDecorationsItemYMin = -50;
+export const modifyAIDesignResponseSpecDecorationsItemYMax = 350;
+
+export const modifyAIDesignResponseSpecDecorationsMax = 40;
+
+export const modifyAIDesignResponseSpecDescriptionMax = 300;
+
+export const modifyAIDesignResponseSpecIdMax = 64;
+
+
+export const modifyAIDesignResponseSpecIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const modifyAIDesignResponseSpecLayoutColumnsMin = 1;
+export const modifyAIDesignResponseSpecLayoutColumnsMax = 12;
+
+export const modifyAIDesignResponseSpecLayoutGutterMin = 0;
+export const modifyAIDesignResponseSpecLayoutGutterMax = 20;
+
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemComponentsMin = 1;
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemComponentsMax = 12;
+
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemGapMin = 0;
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemGapMax = 40;
+
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemOffsetMin = 0;
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemOffsetMax = 11;
+
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemSpanMin = 1;
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsItemSpanMax = 12;
+
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsMin = 1;
+export const modifyAIDesignResponseSpecLayoutRowsItemCellsMax = 12;
+
+export const modifyAIDesignResponseSpecLayoutRowsItemGapMin = 0;
+export const modifyAIDesignResponseSpecLayoutRowsItemGapMax = 60;
+
+export const modifyAIDesignResponseSpecLayoutRowsMin = 1;
+export const modifyAIDesignResponseSpecLayoutRowsMax = 30;
+
+export const modifyAIDesignResponseSpecNameMin = 1;
+export const modifyAIDesignResponseSpecNameMax = 80;
+
+export const modifyAIDesignResponseSpecPageMarginsBottomMin = 5;
+export const modifyAIDesignResponseSpecPageMarginsBottomMax = 60;
+
+export const modifyAIDesignResponseSpecPageMarginsLeftMin = 5;
+export const modifyAIDesignResponseSpecPageMarginsLeftMax = 60;
+
+export const modifyAIDesignResponseSpecPageMarginsRightMin = 5;
+export const modifyAIDesignResponseSpecPageMarginsRightMax = 60;
+
+export const modifyAIDesignResponseSpecPageMarginsTopMin = 5;
+export const modifyAIDesignResponseSpecPageMarginsTopMax = 60;
+
+export const modifyAIDesignResponseSpecThemeColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecThemeColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecThemeColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecThemeColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecThemeColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecThemeColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecThemeColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecThemeRuleWeightMin = 0.25;
+export const modifyAIDesignResponseSpecThemeRuleWeightMax = 3;
+
+export const modifyAIDesignResponseSpecThemeTypeBaseMin = 7;
+export const modifyAIDesignResponseSpecThemeTypeBaseMax = 14;
+
+export const modifyAIDesignResponseSpecThemeTypeDisplayMin = 20;
+export const modifyAIDesignResponseSpecThemeTypeDisplayMax = 120;
+
+export const modifyAIDesignResponseSpecThemeTypeLeadingMin = 0.3;
+export const modifyAIDesignResponseSpecThemeTypeLeadingMax = 1.2;
+
+export const modifyAIDesignResponseSpecThemeTypeScaleMin = 1.05;
+export const modifyAIDesignResponseSpecThemeTypeScaleMax = 1.6;
+
+export const modifyAIDesignResponseSpecVariantsDarkColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecVariantsDarkColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecVariantsDarkColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecVariantsDarkColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecVariantsDarkColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecVariantsDarkColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const modifyAIDesignResponseSpecVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const ModifyAIDesignResponse = zod.object({
+  "error": zod.string().optional().describe('Why this variation failed, if it did'),
+  "pageSize": zod.object({
+  "height": zod.number().describe('Points'),
+  "width": zod.number().describe('Points')
+}),
+  "preview": zod.string().optional().describe('First page as SVG, rendered with sample data'),
+  "rationale": zod.string().describe('The model\'s short explanation of the direction'),
+  "spec": zod.object({
+  "components": zod.record(zod.string(), zod.object({
+  "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(modifyAIDesignResponseSpecComponentsStylePaddingMin).max(modifyAIDesignResponseSpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(modifyAIDesignResponseSpecComponentsStyleTextScaleMin).max(modifyAIDesignResponseSpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
+  "type": zod.string().describe('Component type from the registry'),
+  "variant": zod.string().optional(),
+  "visible": zod.boolean().optional()
+})).describe('Components by id; ids are referenced from layout cells'),
+  "decorations": zod.array(zod.object({
+  "angle": zod.number().min(modifyAIDesignResponseSpecDecorationsItemAngleMin).max(modifyAIDesignResponseSpecDecorationsItemAngleMax).optional(),
+  "fill": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "h": zod.number().min(modifyAIDesignResponseSpecDecorationsItemHMin).max(modifyAIDesignResponseSpecDecorationsItemHMax).optional(),
+  "opacity": zod.number().min(modifyAIDesignResponseSpecDecorationsItemOpacityMin).max(modifyAIDesignResponseSpecDecorationsItemOpacityMax).optional(),
+  "pages": zod.enum(['all', 'first']).optional(),
+  "stroke": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "thickness": zod.number().min(modifyAIDesignResponseSpecDecorationsItemThicknessMin).max(modifyAIDesignResponseSpecDecorationsItemThicknessMax).optional(),
+  "type": zod.enum(['rect', 'circle', 'line']),
+  "w": zod.number().min(modifyAIDesignResponseSpecDecorationsItemWMin).max(modifyAIDesignResponseSpecDecorationsItemWMax).optional(),
+  "x": zod.number().min(modifyAIDesignResponseSpecDecorationsItemXMin).max(modifyAIDesignResponseSpecDecorationsItemXMax).describe('Millimetres from the page\'s left edge'),
+  "y": zod.number().min(modifyAIDesignResponseSpecDecorationsItemYMin).max(modifyAIDesignResponseSpecDecorationsItemYMax).describe('Millimetres from the page\'s top edge')
+})).max(modifyAIDesignResponseSpecDecorationsMax).optional().describe('Background shapes drawn behind content'),
+  "description": zod.string().max(modifyAIDesignResponseSpecDescriptionMax).optional(),
+  "id": zod.string().max(modifyAIDesignResponseSpecIdMax).regex(modifyAIDesignResponseSpecIdRegExp).optional(),
+  "layout": zod.object({
+  "columns": zod.int().min(modifyAIDesignResponseSpecLayoutColumnsMin).max(modifyAIDesignResponseSpecLayoutColumnsMax),
+  "gutter": zod.number().min(modifyAIDesignResponseSpecLayoutGutterMin).max(modifyAIDesignResponseSpecLayoutGutterMax).describe('Millimetres between columns'),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.object({
+  "align": zod.enum(['top', 'bottom']).optional(),
+  "components": zod.array(zod.string()).min(modifyAIDesignResponseSpecLayoutRowsItemCellsItemComponentsMin).max(modifyAIDesignResponseSpecLayoutRowsItemCellsItemComponentsMax).describe('Component ids stacked top to bottom'),
+  "gap": zod.number().min(modifyAIDesignResponseSpecLayoutRowsItemCellsItemGapMin).max(modifyAIDesignResponseSpecLayoutRowsItemCellsItemGapMax).optional().describe('Millimetres between stacked components'),
+  "offset": zod.int().min(modifyAIDesignResponseSpecLayoutRowsItemCellsItemOffsetMin).max(modifyAIDesignResponseSpecLayoutRowsItemCellsItemOffsetMax).optional().describe('Empty columns before this cell'),
+  "span": zod.int().min(modifyAIDesignResponseSpecLayoutRowsItemCellsItemSpanMin).max(modifyAIDesignResponseSpecLayoutRowsItemCellsItemSpanMax)
+})).min(modifyAIDesignResponseSpecLayoutRowsItemCellsMin).max(modifyAIDesignResponseSpecLayoutRowsItemCellsMax),
+  "gap": zod.number().min(modifyAIDesignResponseSpecLayoutRowsItemGapMin).max(modifyAIDesignResponseSpecLayoutRowsItemGapMax).optional().describe('Millimetres above this row')
+})).min(modifyAIDesignResponseSpecLayoutRowsMin).max(modifyAIDesignResponseSpecLayoutRowsMax)
+}),
+  "name": zod.string().min(modifyAIDesignResponseSpecNameMin).max(modifyAIDesignResponseSpecNameMax),
+  "page": zod.object({
+  "footer": zod.object({
+  "pageNumbers": zod.boolean().describe('Show \'Page n of total\' when there is more than one page')
+}).optional(),
+  "margins": zod.object({
+  "bottom": zod.number().min(modifyAIDesignResponseSpecPageMarginsBottomMin).max(modifyAIDesignResponseSpecPageMarginsBottomMax),
+  "left": zod.number().min(modifyAIDesignResponseSpecPageMarginsLeftMin).max(modifyAIDesignResponseSpecPageMarginsLeftMax),
+  "right": zod.number().min(modifyAIDesignResponseSpecPageMarginsRightMin).max(modifyAIDesignResponseSpecPageMarginsRightMax),
+  "top": zod.number().min(modifyAIDesignResponseSpecPageMarginsTopMin).max(modifyAIDesignResponseSpecPageMarginsTopMax)
+}).describe('Millimetres'),
+  "size": zod.enum(['a4', 'letter'])
+}),
+  "specVersion": zod.literal(1).describe('Spec format version'),
+  "theme": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(modifyAIDesignResponseSpecThemeColorsAccentRegExp),
+  "background": zod.string().regex(modifyAIDesignResponseSpecThemeColorsBackgroundRegExp),
+  "muted": zod.string().regex(modifyAIDesignResponseSpecThemeColorsMutedRegExp),
+  "onAccent": zod.string().regex(modifyAIDesignResponseSpecThemeColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(modifyAIDesignResponseSpecThemeColorsRuleRegExp),
+  "surface": zod.string().regex(modifyAIDesignResponseSpecThemeColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(modifyAIDesignResponseSpecThemeColorsTextRegExp)
+}),
+  "fonts": zod.object({
+  "body": zod.string().describe('A bundled font family'),
+  "heading": zod.string().describe('A bundled font family'),
+  "mono": zod.string().describe('A bundled font family'),
+  "numbers": zod.enum(['body', 'mono']).optional().describe('Font used for amounts and figures')
+}),
+  "ruleWeight": zod.number().min(modifyAIDesignResponseSpecThemeRuleWeightMin).max(modifyAIDesignResponseSpecThemeRuleWeightMax).describe('Base rule thickness in points'),
+  "type": zod.object({
+  "base": zod.number().min(modifyAIDesignResponseSpecThemeTypeBaseMin).max(modifyAIDesignResponseSpecThemeTypeBaseMax).describe('Body size in points'),
+  "display": zod.number().min(modifyAIDesignResponseSpecThemeTypeDisplayMin).max(modifyAIDesignResponseSpecThemeTypeDisplayMax).optional().describe('Display heading size in points'),
+  "headingWeight": zod.enum(['regular', 'bold']).optional(),
+  "leading": zod.number().min(modifyAIDesignResponseSpecThemeTypeLeadingMin).max(modifyAIDesignResponseSpecThemeTypeLeadingMax).optional().describe('Line spacing in em'),
+  "scale": zod.number().min(modifyAIDesignResponseSpecThemeTypeScaleMin).max(modifyAIDesignResponseSpecThemeTypeScaleMax).describe('Ratio between heading sizes')
+})
+}),
+  "variants": zod.object({
+  "dark": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(modifyAIDesignResponseSpecVariantsDarkColorsAccentRegExp),
+  "background": zod.string().regex(modifyAIDesignResponseSpecVariantsDarkColorsBackgroundRegExp),
+  "muted": zod.string().regex(modifyAIDesignResponseSpecVariantsDarkColorsMutedRegExp),
+  "onAccent": zod.string().regex(modifyAIDesignResponseSpecVariantsDarkColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(modifyAIDesignResponseSpecVariantsDarkColorsRuleRegExp),
+  "surface": zod.string().regex(modifyAIDesignResponseSpecVariantsDarkColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(modifyAIDesignResponseSpecVariantsDarkColorsTextRegExp)
+})
+}).optional()
+}).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+}).optional().describe('The design, valid and ready to preview. Absent when this variation failed.'),
+  "warnings": zod.array(zod.object({
+  "message": zod.string(),
+  "path": zod.string().describe('Where in the spec, e.g. layout.rows[2].cells[0]'),
+  "severity": zod.enum(['error', 'warning'])
+})).describe('Non-blocking design warnings')
+})
+
+
+/**
+ * Returns proposed parties, rate, currency, payment terms, dates and billing frequency, each with the excerpt it came from. Nothing is saved.
+ * @summary Propose terms from pasted document text
+ */
+export const extractAIDocumentTermsBodyTextMin = 1;
+export const extractAIDocumentTermsBodyTextMax = 200000;
+
+
+
+export const ExtractAIDocumentTermsBody = zod.object({
+  "text": zod.string().min(extractAIDocumentTermsBodyTextMin).max(extractAIDocumentTermsBodyTextMax).describe('The document\'s text. Only the first 60,000 characters are read.')
+})
+
+export const ExtractAIDocumentTermsResponse = zod.object({
+  "billingFrequency": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "currency": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('ISO 4217 code, e.g. USD'),
+  "endDate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('YYYY-MM-DD'),
+  "notes": zod.array(zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+})).describe('Other billing-relevant terms: deposits, expenses, late fees, caps'),
+  "pages": zod.int().describe('Pages read, for PDFs'),
+  "parties": zod.array(zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+})).describe('Who the agreement is between'),
+  "paymentTermsDays": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('Days to pay after the invoice date, as a whole number'),
+  "rate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('The agreed rate as written, e.g. 95.00 per hour'),
+  "rateAmount": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('Just the number of the rate, e.g. 95.00'),
+  "rateUnit": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('hour, day, week, month, project, item, or empty'),
+  "source": zod.enum(['text', 'pdf']),
+  "startDate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('YYYY-MM-DD'),
+  "truncated": zod.boolean().describe('True when only the first part of a long document was read'),
+  "warnings": zod.array(zod.string())
+})
+
+
+/**
+ * Reads the PDF's text (no OCR: scanned documents aren't supported), then proposes terms like the text endpoint. At most 10 MB and 50 pages.
+ * @summary Propose terms from a text PDF
+ */
+export const ExtractAIDocumentTermsFromPDFBody = zod.object({
+  "file": zod.instanceof(Blob).or(zod.string())
+})
+
+export const ExtractAIDocumentTermsFromPDFResponse = zod.object({
+  "billingFrequency": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "currency": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('ISO 4217 code, e.g. USD'),
+  "endDate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('YYYY-MM-DD'),
+  "notes": zod.array(zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+})).describe('Other billing-relevant terms: deposits, expenses, late fees, caps'),
+  "pages": zod.int().describe('Pages read, for PDFs'),
+  "parties": zod.array(zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+})).describe('Who the agreement is between'),
+  "paymentTermsDays": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('Days to pay after the invoice date, as a whole number'),
+  "rate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('The agreed rate as written, e.g. 95.00 per hour'),
+  "rateAmount": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('Just the number of the rate, e.g. 95.00'),
+  "rateUnit": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('hour, day, week, month, project, item, or empty'),
+  "source": zod.enum(['text', 'pdf']),
+  "startDate": zod.object({
+  "excerpt": zod.string().describe('The words in the document this value came from'),
+  "excerptVerified": zod.boolean().describe('True when the excerpt was found word for word in the document'),
+  "value": zod.string().describe('Empty when the document doesn\'t say')
+}).describe('YYYY-MM-DD'),
+  "truncated": zod.boolean().describe('True when only the first part of a long document was read'),
+  "warnings": zod.array(zod.string())
+})
+
+
+/**
+ * Saves the categories you confirmed. Only the category changes: amounts, dates, currencies and billing are never touched. Each change is written to the audit log.
+ * @summary Apply confirmed expense categories
+ */
+export const applyAIExpenseCategoriesBodyItemsItemCategoryMin = 1;
+export const applyAIExpenseCategoriesBodyItemsItemCategoryMax = 60;
+
+export const applyAIExpenseCategoriesBodyItemsMin = 1;
+export const applyAIExpenseCategoriesBodyItemsMax = 200;
+
+
+
+export const ApplyAIExpenseCategoriesBody = zod.object({
+  "items": zod.array(zod.object({
+  "category": zod.string().min(applyAIExpenseCategoriesBodyItemsItemCategoryMin).max(applyAIExpenseCategoriesBodyItemsItemCategoryMax),
+  "expenseId": zod.string()
+})).min(applyAIExpenseCategoriesBodyItemsMin).max(applyAIExpenseCategoriesBodyItemsMax)
+})
+
+export const ApplyAIExpenseCategoriesResponse = zod.object({
+  "updated": zod.array(zod.object({
+  "category": zod.string(),
+  "expenseId": zod.string(),
+  "previous": zod.string()
+}))
+})
+
+
+/**
+ * Suggests a category for each expense (the given ones, or the newest uncategorized ones), preferring your existing categories; new ones are marked isNew. Nothing is saved: apply the rows you confirm with applyAIExpenseCategories.
+ * @summary Suggest categories for expenses
+ */
+export const suggestAIExpenseCategoriesBodyExpenseIdsMax = 50;
+
+
+
+export const SuggestAIExpenseCategoriesBody = zod.object({
+  "expenseIds": zod.array(zod.string()).max(suggestAIExpenseCategoriesBodyExpenseIdsMax).optional().describe('Expenses to suggest categories for; leave out for the newest uncategorized ones (up to 50)')
+})
+
+export const SuggestAIExpenseCategoriesResponse = zod.object({
+  "categories": zod.array(zod.string()).describe('Your existing categories, most used first'),
+  "suggestions": zod.array(zod.object({
+  "amount": zod.string().describe('The stored amount (read-only)'),
+  "category": zod.string().describe('Suggested category; empty when the AI had no confident suggestion'),
+  "confidence": zod.enum(['low', 'medium', 'high']),
+  "currency": zod.string(),
+  "currentCategory": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "expenseId": zod.string(),
+  "isNew": zod.boolean().describe('True when the category isn\'t one you use yet'),
+  "reason": zod.string(),
+  "vendor": zod.string()
+})),
+  "warnings": zod.array(zod.string())
+})
+
+
+/**
+ * Turning a feature on needs AI to be configured (409 otherwise).
+ * @summary Turn an AI feature on or off and set its context controls
+ */
+export const UpdateAIFeatureParams = zod.object({
+  "id": zod.enum(['design', 'invoice_writing', 'invoice_review', 'follow_ups', 'finance_qa', 'documents', 'expense_categorization'])
+})
+
+export const UpdateAIFeatureBody = zod.object({
+  "context": zod.record(zod.string(), zod.boolean()).optional().describe('Context controls to change; others keep their value'),
+  "enabled": zod.boolean()
+})
+
+export const UpdateAIFeatureResponse = zod.object({
+  "context": zod.array(zod.object({
+  "description": zod.string(),
+  "key": zod.string(),
+  "label": zod.string(),
+  "value": zod.boolean()
+})),
+  "description": zod.string(),
+  "enabled": zod.boolean().describe('The stored switch. Features only run when AI is also configured.'),
+  "key": zod.enum(['design', 'invoice_writing', 'invoice_review', 'follow_ups', 'finance_qa', 'documents', 'expense_categorization']),
+  "label": zod.string(),
+  "skills": zod.array(zod.object({
+  "description": zod.string(),
+  "name": zod.string()
+})).describe('Skills loaded into this feature\'s instructions')
+})
+
+
+/**
+ * Answered with fixed read-only lookups; amounts in different currencies are never added together. Figures are marked verified when they match a lookup result exactly.
+ * @summary Ask a question about your invoices, payments, accounts, expenses, projects and time
+ */
+export const askAIFinanceBodyQuestionMin = 3;
+export const askAIFinanceBodyQuestionMax = 1000;
+
+
+
+export const AskAIFinanceBody = zod.object({
+  "question": zod.string().min(askAIFinanceBodyQuestionMin).max(askAIFinanceBodyQuestionMax)
+})
+
+export const AskAIFinanceResponse = zod.object({
+  "answer": zod.string(),
+  "assumptions": zod.array(zod.string()),
+  "clients": zod.array(zod.object({
+  "id": zod.uuid(),
+  "label": zod.string().describe('How the client appeared to the AI, e.g. Client 1'),
+  "name": zod.string().describe('The client\'s real name, shown only to you')
+})).describe('Which real client each label in the answer refers to (when client names weren\'t sent to the AI)'),
+  "currencies": zod.array(zod.string()),
+  "figures": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string(),
+  "label": zod.string(),
+  "verified": zod.boolean().describe('True when this exact amount came back from one of the app\'s read-only tools')
+})),
+  "period": zod.string().describe('The date range the answer covers'),
+  "toolsUsed": zod.array(zod.string())
+})
+
+
+/**
+ * Every request sent to the AI provider, newest first: what was sent (no secrets), what came back, tokens, outcome and timing.
+ * @summary Recent AI requests
+ */
+export const listAIGenerationsQueryLimitDefault = 20;
+export const listAIGenerationsQueryLimitMin = 1;
+export const listAIGenerationsQueryLimitMax = 100;
+
+
+
+export const ListAIGenerationsQueryParams = zod.object({
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listAIGenerationsQueryLimitMin).max(listAIGenerationsQueryLimitMax).default(listAIGenerationsQueryLimitDefault)
+})
+
+export const ListAIGenerationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "durationMs": zod.int(),
+  "error": zod.string(),
+  "feature": zod.string(),
+  "id": zod.string(),
+  "inputTokens": zod.int().nullable(),
+  "model": zod.string(),
+  "outcome": zod.enum(['ok', 'invalid', 'rejected', 'error']),
+  "outputTokens": zod.int().nullable(),
+  "provider": zod.string(),
+  "request": zod.unknown().describe('What was sent: instructions, skill names, tools, messages and tool results'),
+  "response": zod.unknown().describe('What came back')
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+/**
+ * Proposes descriptions and details for the given lines. Quantities, units and prices are locked: a result that changes them is rejected (422).
+ * @summary Write line descriptions from notes
+ */
+export const writeAIInvoiceLinesBodyCurrencyMax = 3;
+
+export const writeAIInvoiceLinesBodyLinesItemDescriptionMax = 500;
+
+export const writeAIInvoiceLinesBodyLinesItemDetailsMax = 4000;
+
+export const writeAIInvoiceLinesBodyLinesItemUnitMax = 30;
+
+export const writeAIInvoiceLinesBodyLinesMin = 1;
+export const writeAIInvoiceLinesBodyLinesMax = 100;
+
+export const writeAIInvoiceLinesBodyNotesMin = 3;
+export const writeAIInvoiceLinesBodyNotesMax = 4000;
+
+
+
+export const WriteAIInvoiceLinesBody = zod.object({
+  "currency": zod.string().max(writeAIInvoiceLinesBodyCurrencyMax).optional().describe('The invoice currency, for context'),
+  "invoiceId": zod.uuid().optional().describe('The draft these lines belong to (for context such as the client); must be a draft'),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(writeAIInvoiceLinesBodyLinesItemDescriptionMax),
+  "details": zod.string().max(writeAIInvoiceLinesBodyLinesItemDetailsMax),
+  "quantity": zod.string().describe('Decimal string; locked'),
+  "unit": zod.string().max(writeAIInvoiceLinesBodyLinesItemUnitMax).describe('Locked'),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency; locked')
+})).min(writeAIInvoiceLinesBodyLinesMin).max(writeAIInvoiceLinesBodyLinesMax).describe('The draft\'s current lines, including unsaved edits'),
+  "notes": zod.string().min(writeAIInvoiceLinesBodyNotesMin).max(writeAIInvoiceLinesBodyNotesMax).describe('Rough notes about the work')
+})
+
+export const writeAIInvoiceLinesResponseLinesItemDescriptionMax = 500;
+
+export const writeAIInvoiceLinesResponseLinesItemDetailsMax = 4000;
+
+export const writeAIInvoiceLinesResponseLinesItemUnitMax = 30;
+
+
+
+export const WriteAIInvoiceLinesResponse = zod.object({
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(writeAIInvoiceLinesResponseLinesItemDescriptionMax),
+  "details": zod.string().max(writeAIInvoiceLinesResponseLinesItemDetailsMax),
+  "quantity": zod.string().describe('Decimal string; locked'),
+  "unit": zod.string().max(writeAIInvoiceLinesResponseLinesItemUnitMax).describe('Locked'),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency; locked')
+})).describe('Same lines, same order, same quantities and prices; new description and details')
+})
+
+
+/**
+ * Returns text to copy. Nothing is sent.
+ * @summary Draft a reminder, thank-you or confirmation
+ */
+export const DraftAIFollowUpParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const draftAIFollowUpBodyNotesMax = 1000;
+
+export const draftAIFollowUpBodyToneDefault = `friendly`;
+
+export const DraftAIFollowUpBody = zod.object({
+  "kind": zod.enum(['reminder', 'thank_you', 'confirmation']).describe('reminder: payment is due or overdue; thank_you: after payment; confirmation: the invoice was sent'),
+  "notes": zod.string().max(draftAIFollowUpBodyNotesMax).optional().describe('Anything to mention, in your words'),
+  "tone": zod.enum(['friendly', 'neutral', 'firm']).default(draftAIFollowUpBodyToneDefault)
+})
+
+export const DraftAIFollowUpResponse = zod.object({
+  "body": zod.string(),
+  "facts": zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "currency": zod.string(),
+  "daysOverdue": zod.int(),
+  "dueDate": zod.string(),
+  "issueDate": zod.string(),
+  "number": zod.string(),
+  "status": zod.string(),
+  "total": zod.string()
+}).describe('The figures the draft was written from, calculated by the app'),
+  "subject": zod.string()
+})
+
+
+/**
+ * The app's own checks plus AI wording suggestions. Never edits the invoice.
+ * @summary Review a draft for missing or unclear information
+ */
+export const ReviewAIInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ReviewAIInvoiceResponse = zod.object({
+  "aiError": zod.string().optional().describe('Set when the app\'s checks ran but the AI part failed'),
+  "items": zod.array(zod.object({
+  "field": zod.string().describe('What it is about, e.g. client.address, lines[2].description, profile.paymentDetails'),
+  "message": zod.string().describe('What is wrong and how to fix it'),
+  "severity": zod.enum(['problem', 'warning', 'tip']).describe('problem: fix before issuing; warning: likely missing; tip: optional improvement'),
+  "source": zod.enum(['check', 'ai']).describe('check: the app\'s own rule; ai: a suggestion from the AI')
+})),
+  "suggestions": zod.array(zod.object({
+  "current": zod.string(),
+  "lineIndex": zod.int(),
+  "reason": zod.string(),
+  "suggested": zod.string()
+})).describe('Optional clearer wording for line descriptions; apply them yourself if you agree'),
+  "summary": zod.string()
+})
+
+
+/**
+ * Read-only provider details (never the key) and each feature's switch, skills and context controls.
+ * @summary AI configuration and feature switches
+ */
+export const GetAIStatusResponse = zod.object({
+  "baseUrlHost": zod.string().describe('Host of AI_BASE_URL only; never the full URL'),
+  "configured": zod.boolean(),
+  "features": zod.array(zod.object({
+  "context": zod.array(zod.object({
+  "description": zod.string(),
+  "key": zod.string(),
+  "label": zod.string(),
+  "value": zod.boolean()
+})),
+  "description": zod.string(),
+  "enabled": zod.boolean().describe('The stored switch. Features only run when AI is also configured.'),
+  "key": zod.enum(['design', 'invoice_writing', 'invoice_review', 'follow_ups', 'finance_qa', 'documents', 'expense_categorization']),
+  "label": zod.string(),
+  "skills": zod.array(zod.object({
+  "description": zod.string(),
+  "name": zod.string()
+})).describe('Skills loaded into this feature\'s instructions')
+})),
+  "maxTokens": zod.int(),
+  "model": zod.string(),
+  "provider": zod.string().describe('anthropic, openai-compatible, mock (tests only), or empty'),
+  "rules": zod.array(zod.string()),
+  "timeoutSeconds": zod.int()
+})
+
+
+/**
+ * Always returns 200 with ok and a message; 409 when AI isn't configured.
+ * @summary Send a tiny request to check the AI provider works
+ */
+export const TestAIConnectionResponse = zod.object({
+  "durationMs": zod.int(),
+  "message": zod.string(),
+  "ok": zod.boolean()
+})
+
+
+/**
  * After 5 failed attempts from one address, or 20 for one email, within 15m0s, further attempts are refused with 429 and Retry-After.
  * @summary Sign in
  */
@@ -105,6 +2187,62 @@ export const GetAuthStatusResponse = zod.object({
 
 
 /**
+ * Recent backup runs, newest first, with the backup settings.
+ * @summary List backups
+ */
+export const ListBackupsResponse = zod.object({
+  "directory": zod.string().describe('Where archives are written on the server (BACKUP_DIR)'),
+  "items": zod.array(zod.object({
+  "appVersion": zod.string().optional(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "error": zod.string().optional(),
+  "fileCount": zod.int().optional().describe('Uploaded files in the archive'),
+  "filename": zod.string().optional(),
+  "finishedAt": zod.iso.datetime({"offset":true}).optional(),
+  "id": zod.string(),
+  "migrationVersion": zod.int().optional(),
+  "sizeBytes": zod.int().optional(),
+  "startedAt": zod.iso.datetime({"offset":true}).optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed', 'missing']).describe('missing: the archive is no longer in the backup directory'),
+  "trigger": zod.enum(['scheduled', 'manual', 'cli'])
+})),
+  "retention": zod.int().describe('Successful backups kept (BACKUP_RETENTION); 0 keeps all'),
+  "schedule": zod.string().describe('BACKUP_SCHEDULE: off, hourly, daily, weekly or a duration')
+})
+
+
+/**
+ * Queues a backup of the database and uploaded files. It runs in the background: poll the list for the result.
+ * @summary Back up now
+ */
+export const CreateBackupResponse = zod.object({
+  "appVersion": zod.string().optional(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "error": zod.string().optional(),
+  "fileCount": zod.int().optional().describe('Uploaded files in the archive'),
+  "filename": zod.string().optional(),
+  "finishedAt": zod.iso.datetime({"offset":true}).optional(),
+  "id": zod.string(),
+  "migrationVersion": zod.int().optional(),
+  "sizeBytes": zod.int().optional(),
+  "startedAt": zod.iso.datetime({"offset":true}).optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed', 'missing']).describe('missing: the archive is no longer in the backup directory'),
+  "trigger": zod.enum(['scheduled', 'manual', 'cli'])
+})
+
+
+/**
+ * The backup archive (a tar file). It contains all business data, so treat it like a password.
+ * @summary Download a backup
+ */
+export const DownloadBackupParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DownloadBackupResponse = zod.unknown()
+
+
+/**
  * The default profile comes first. Archived profiles are left out unless archived=true.
  * @summary List business profiles
  */
@@ -128,12 +2266,18 @@ export const listBusinessProfilesResponseDefaultPaymentTermsMax = 365;
 
 export const listBusinessProfilesResponseEmailMax = 254;
 
+export const listBusinessProfilesResponseEstimateNumberFormatMax = 60;
+
+export const listBusinessProfilesResponseEstimatePrefixMax = 20;
+
 export const listBusinessProfilesResponseInvoiceNumberFormatMin = 1;
 export const listBusinessProfilesResponseInvoiceNumberFormatMax = 60;
 
 export const listBusinessProfilesResponseInvoicePrefixMax = 20;
 
 export const listBusinessProfilesResponseLegalNameMax = 200;
+
+export const listBusinessProfilesResponseLocaleMax = 10;
 
 export const listBusinessProfilesResponseNameMin = 1;
 export const listBusinessProfilesResponseNameMax = 200;
@@ -167,11 +2311,15 @@ export const ListBusinessProfilesResponseItem = zod.object({
   "defaultPaymentTerms": zod.int().min(listBusinessProfilesResponseDefaultPaymentTermsMin).max(listBusinessProfilesResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(listBusinessProfilesResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(listBusinessProfilesResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(listBusinessProfilesResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(listBusinessProfilesResponseInvoiceNumberFormatMin).max(listBusinessProfilesResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(listBusinessProfilesResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(listBusinessProfilesResponseLegalNameMax).optional(),
+  "locale": zod.string().max(listBusinessProfilesResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(listBusinessProfilesResponseNameMin).max(listBusinessProfilesResponseNameMax).describe('Name printed on invoices'),
@@ -210,12 +2358,18 @@ export const createBusinessProfileBodyDefaultPaymentTermsMax = 365;
 
 export const createBusinessProfileBodyEmailMax = 254;
 
+export const createBusinessProfileBodyEstimateNumberFormatMax = 60;
+
+export const createBusinessProfileBodyEstimatePrefixMax = 20;
+
 export const createBusinessProfileBodyInvoiceNumberFormatMin = 1;
 export const createBusinessProfileBodyInvoiceNumberFormatMax = 60;
 
 export const createBusinessProfileBodyInvoicePrefixMax = 20;
 
 export const createBusinessProfileBodyLegalNameMax = 200;
+
+export const createBusinessProfileBodyLocaleMax = 10;
 
 export const createBusinessProfileBodyNameMin = 1;
 export const createBusinessProfileBodyNameMax = 200;
@@ -247,9 +2401,12 @@ export const CreateBusinessProfileBody = zod.object({
   "defaultPaymentTerms": zod.int().min(createBusinessProfileBodyDefaultPaymentTermsMin).max(createBusinessProfileBodyDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(createBusinessProfileBodyEmailMax).optional(),
+  "estimateNumberFormat": zod.string().max(createBusinessProfileBodyEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(createBusinessProfileBodyEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "invoiceNumberFormat": zod.string().min(createBusinessProfileBodyInvoiceNumberFormatMin).max(createBusinessProfileBodyInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(createBusinessProfileBodyInvoicePrefixMax),
   "legalName": zod.string().max(createBusinessProfileBodyLegalNameMax).optional(),
+  "locale": zod.string().max(createBusinessProfileBodyLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "name": zod.string().min(createBusinessProfileBodyNameMin).max(createBusinessProfileBodyNameMax).describe('Name printed on invoices'),
   "paymentDetails": zod.array(zod.object({
   "label": zod.string().max(createBusinessProfileBodyPaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
@@ -278,12 +2435,18 @@ export const createBusinessProfileResponseDefaultPaymentTermsMax = 365;
 
 export const createBusinessProfileResponseEmailMax = 254;
 
+export const createBusinessProfileResponseEstimateNumberFormatMax = 60;
+
+export const createBusinessProfileResponseEstimatePrefixMax = 20;
+
 export const createBusinessProfileResponseInvoiceNumberFormatMin = 1;
 export const createBusinessProfileResponseInvoiceNumberFormatMax = 60;
 
 export const createBusinessProfileResponseInvoicePrefixMax = 20;
 
 export const createBusinessProfileResponseLegalNameMax = 200;
+
+export const createBusinessProfileResponseLocaleMax = 10;
 
 export const createBusinessProfileResponseNameMin = 1;
 export const createBusinessProfileResponseNameMax = 200;
@@ -317,11 +2480,15 @@ export const CreateBusinessProfileResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(createBusinessProfileResponseDefaultPaymentTermsMin).max(createBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(createBusinessProfileResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(createBusinessProfileResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(createBusinessProfileResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(createBusinessProfileResponseInvoiceNumberFormatMin).max(createBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(createBusinessProfileResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(createBusinessProfileResponseLegalNameMax).optional(),
+  "locale": zod.string().max(createBusinessProfileResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(createBusinessProfileResponseNameMin).max(createBusinessProfileResponseNameMax).describe('Name printed on invoices'),
@@ -340,19 +2507,20 @@ export const CreateBusinessProfileResponse = zod.object({
 
 
 /**
- * Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
- * @summary Preview an invoice number format
+ * Shows the number the next invoice issued (or estimate created) this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
+ * @summary Preview an invoice or estimate number format
  */
 export const exampleInvoiceNumberQueryFormatMax = 60;
 
 export const exampleInvoiceNumberQueryPrefixMax = 20;
 
-
+export const exampleInvoiceNumberQueryKindDefault = `invoice`;
 
 export const ExampleInvoiceNumberQueryParams = zod.object({
   "format": zod.string().max(exampleInvoiceNumberQueryFormatMax).optional(),
   "prefix": zod.string().max(exampleInvoiceNumberQueryPrefixMax).optional(),
-  "profileId": zod.uuid().optional().describe('Continue this profile\'s numbering')
+  "profileId": zod.uuid().optional().describe('Continue this profile\'s numbering'),
+  "kind": zod.enum(['invoice', 'estimate']).default(exampleInvoiceNumberQueryKindDefault).describe('Which sequence to continue')
 })
 
 export const ExampleInvoiceNumberResponse = zod.object({
@@ -385,12 +2553,18 @@ export const getBusinessProfileResponseDefaultPaymentTermsMax = 365;
 
 export const getBusinessProfileResponseEmailMax = 254;
 
+export const getBusinessProfileResponseEstimateNumberFormatMax = 60;
+
+export const getBusinessProfileResponseEstimatePrefixMax = 20;
+
 export const getBusinessProfileResponseInvoiceNumberFormatMin = 1;
 export const getBusinessProfileResponseInvoiceNumberFormatMax = 60;
 
 export const getBusinessProfileResponseInvoicePrefixMax = 20;
 
 export const getBusinessProfileResponseLegalNameMax = 200;
+
+export const getBusinessProfileResponseLocaleMax = 10;
 
 export const getBusinessProfileResponseNameMin = 1;
 export const getBusinessProfileResponseNameMax = 200;
@@ -424,11 +2598,15 @@ export const GetBusinessProfileResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(getBusinessProfileResponseDefaultPaymentTermsMin).max(getBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(getBusinessProfileResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(getBusinessProfileResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(getBusinessProfileResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(getBusinessProfileResponseInvoiceNumberFormatMin).max(getBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(getBusinessProfileResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(getBusinessProfileResponseLegalNameMax).optional(),
+  "locale": zod.string().max(getBusinessProfileResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(getBusinessProfileResponseNameMin).max(getBusinessProfileResponseNameMax).describe('Name printed on invoices'),
@@ -470,12 +2648,18 @@ export const updateBusinessProfileBodyDefaultPaymentTermsMax = 365;
 
 export const updateBusinessProfileBodyEmailMax = 254;
 
+export const updateBusinessProfileBodyEstimateNumberFormatMax = 60;
+
+export const updateBusinessProfileBodyEstimatePrefixMax = 20;
+
 export const updateBusinessProfileBodyInvoiceNumberFormatMin = 1;
 export const updateBusinessProfileBodyInvoiceNumberFormatMax = 60;
 
 export const updateBusinessProfileBodyInvoicePrefixMax = 20;
 
 export const updateBusinessProfileBodyLegalNameMax = 200;
+
+export const updateBusinessProfileBodyLocaleMax = 10;
 
 export const updateBusinessProfileBodyNameMin = 1;
 export const updateBusinessProfileBodyNameMax = 200;
@@ -507,9 +2691,12 @@ export const UpdateBusinessProfileBody = zod.object({
   "defaultPaymentTerms": zod.int().min(updateBusinessProfileBodyDefaultPaymentTermsMin).max(updateBusinessProfileBodyDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(updateBusinessProfileBodyEmailMax).optional(),
+  "estimateNumberFormat": zod.string().max(updateBusinessProfileBodyEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(updateBusinessProfileBodyEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "invoiceNumberFormat": zod.string().min(updateBusinessProfileBodyInvoiceNumberFormatMin).max(updateBusinessProfileBodyInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(updateBusinessProfileBodyInvoicePrefixMax),
   "legalName": zod.string().max(updateBusinessProfileBodyLegalNameMax).optional(),
+  "locale": zod.string().max(updateBusinessProfileBodyLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "name": zod.string().min(updateBusinessProfileBodyNameMin).max(updateBusinessProfileBodyNameMax).describe('Name printed on invoices'),
   "paymentDetails": zod.array(zod.object({
   "label": zod.string().max(updateBusinessProfileBodyPaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
@@ -538,12 +2725,18 @@ export const updateBusinessProfileResponseDefaultPaymentTermsMax = 365;
 
 export const updateBusinessProfileResponseEmailMax = 254;
 
+export const updateBusinessProfileResponseEstimateNumberFormatMax = 60;
+
+export const updateBusinessProfileResponseEstimatePrefixMax = 20;
+
 export const updateBusinessProfileResponseInvoiceNumberFormatMin = 1;
 export const updateBusinessProfileResponseInvoiceNumberFormatMax = 60;
 
 export const updateBusinessProfileResponseInvoicePrefixMax = 20;
 
 export const updateBusinessProfileResponseLegalNameMax = 200;
+
+export const updateBusinessProfileResponseLocaleMax = 10;
 
 export const updateBusinessProfileResponseNameMin = 1;
 export const updateBusinessProfileResponseNameMax = 200;
@@ -577,11 +2770,15 @@ export const UpdateBusinessProfileResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(updateBusinessProfileResponseDefaultPaymentTermsMin).max(updateBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(updateBusinessProfileResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(updateBusinessProfileResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(updateBusinessProfileResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(updateBusinessProfileResponseInvoiceNumberFormatMin).max(updateBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(updateBusinessProfileResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(updateBusinessProfileResponseLegalNameMax).optional(),
+  "locale": zod.string().max(updateBusinessProfileResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(updateBusinessProfileResponseNameMin).max(updateBusinessProfileResponseNameMax).describe('Name printed on invoices'),
@@ -623,12 +2820,18 @@ export const archiveBusinessProfileResponseDefaultPaymentTermsMax = 365;
 
 export const archiveBusinessProfileResponseEmailMax = 254;
 
+export const archiveBusinessProfileResponseEstimateNumberFormatMax = 60;
+
+export const archiveBusinessProfileResponseEstimatePrefixMax = 20;
+
 export const archiveBusinessProfileResponseInvoiceNumberFormatMin = 1;
 export const archiveBusinessProfileResponseInvoiceNumberFormatMax = 60;
 
 export const archiveBusinessProfileResponseInvoicePrefixMax = 20;
 
 export const archiveBusinessProfileResponseLegalNameMax = 200;
+
+export const archiveBusinessProfileResponseLocaleMax = 10;
 
 export const archiveBusinessProfileResponseNameMin = 1;
 export const archiveBusinessProfileResponseNameMax = 200;
@@ -662,11 +2865,15 @@ export const ArchiveBusinessProfileResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(archiveBusinessProfileResponseDefaultPaymentTermsMin).max(archiveBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(archiveBusinessProfileResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(archiveBusinessProfileResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(archiveBusinessProfileResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(archiveBusinessProfileResponseInvoiceNumberFormatMin).max(archiveBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(archiveBusinessProfileResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(archiveBusinessProfileResponseLegalNameMax).optional(),
+  "locale": zod.string().max(archiveBusinessProfileResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(archiveBusinessProfileResponseNameMin).max(archiveBusinessProfileResponseNameMax).describe('Name printed on invoices'),
@@ -708,12 +2915,18 @@ export const setDefaultBusinessProfileResponseDefaultPaymentTermsMax = 365;
 
 export const setDefaultBusinessProfileResponseEmailMax = 254;
 
+export const setDefaultBusinessProfileResponseEstimateNumberFormatMax = 60;
+
+export const setDefaultBusinessProfileResponseEstimatePrefixMax = 20;
+
 export const setDefaultBusinessProfileResponseInvoiceNumberFormatMin = 1;
 export const setDefaultBusinessProfileResponseInvoiceNumberFormatMax = 60;
 
 export const setDefaultBusinessProfileResponseInvoicePrefixMax = 20;
 
 export const setDefaultBusinessProfileResponseLegalNameMax = 200;
+
+export const setDefaultBusinessProfileResponseLocaleMax = 10;
 
 export const setDefaultBusinessProfileResponseNameMin = 1;
 export const setDefaultBusinessProfileResponseNameMax = 200;
@@ -747,11 +2960,15 @@ export const SetDefaultBusinessProfileResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(setDefaultBusinessProfileResponseDefaultPaymentTermsMin).max(setDefaultBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(setDefaultBusinessProfileResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(setDefaultBusinessProfileResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(setDefaultBusinessProfileResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(setDefaultBusinessProfileResponseInvoiceNumberFormatMin).max(setDefaultBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(setDefaultBusinessProfileResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(setDefaultBusinessProfileResponseLegalNameMax).optional(),
+  "locale": zod.string().max(setDefaultBusinessProfileResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(setDefaultBusinessProfileResponseNameMin).max(setDefaultBusinessProfileResponseNameMax).describe('Name printed on invoices'),
@@ -793,12 +3010,18 @@ export const deleteBusinessLogoResponseDefaultPaymentTermsMax = 365;
 
 export const deleteBusinessLogoResponseEmailMax = 254;
 
+export const deleteBusinessLogoResponseEstimateNumberFormatMax = 60;
+
+export const deleteBusinessLogoResponseEstimatePrefixMax = 20;
+
 export const deleteBusinessLogoResponseInvoiceNumberFormatMin = 1;
 export const deleteBusinessLogoResponseInvoiceNumberFormatMax = 60;
 
 export const deleteBusinessLogoResponseInvoicePrefixMax = 20;
 
 export const deleteBusinessLogoResponseLegalNameMax = 200;
+
+export const deleteBusinessLogoResponseLocaleMax = 10;
 
 export const deleteBusinessLogoResponseNameMin = 1;
 export const deleteBusinessLogoResponseNameMax = 200;
@@ -832,11 +3055,15 @@ export const DeleteBusinessLogoResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(deleteBusinessLogoResponseDefaultPaymentTermsMin).max(deleteBusinessLogoResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(deleteBusinessLogoResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(deleteBusinessLogoResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(deleteBusinessLogoResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(deleteBusinessLogoResponseInvoiceNumberFormatMin).max(deleteBusinessLogoResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(deleteBusinessLogoResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(deleteBusinessLogoResponseLegalNameMax).optional(),
+  "locale": zod.string().max(deleteBusinessLogoResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(deleteBusinessLogoResponseNameMin).max(deleteBusinessLogoResponseNameMax).describe('Name printed on invoices'),
@@ -882,12 +3109,18 @@ export const uploadBusinessLogoResponseDefaultPaymentTermsMax = 365;
 
 export const uploadBusinessLogoResponseEmailMax = 254;
 
+export const uploadBusinessLogoResponseEstimateNumberFormatMax = 60;
+
+export const uploadBusinessLogoResponseEstimatePrefixMax = 20;
+
 export const uploadBusinessLogoResponseInvoiceNumberFormatMin = 1;
 export const uploadBusinessLogoResponseInvoiceNumberFormatMax = 60;
 
 export const uploadBusinessLogoResponseInvoicePrefixMax = 20;
 
 export const uploadBusinessLogoResponseLegalNameMax = 200;
+
+export const uploadBusinessLogoResponseLocaleMax = 10;
 
 export const uploadBusinessLogoResponseNameMin = 1;
 export const uploadBusinessLogoResponseNameMax = 200;
@@ -921,11 +3154,15 @@ export const UploadBusinessLogoResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(uploadBusinessLogoResponseDefaultPaymentTermsMin).max(uploadBusinessLogoResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(uploadBusinessLogoResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(uploadBusinessLogoResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(uploadBusinessLogoResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(uploadBusinessLogoResponseInvoiceNumberFormatMin).max(uploadBusinessLogoResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(uploadBusinessLogoResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(uploadBusinessLogoResponseLegalNameMax).optional(),
+  "locale": zod.string().max(uploadBusinessLogoResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(uploadBusinessLogoResponseNameMin).max(uploadBusinessLogoResponseNameMax).describe('Name printed on invoices'),
@@ -966,12 +3203,18 @@ export const unarchiveBusinessProfileResponseDefaultPaymentTermsMax = 365;
 
 export const unarchiveBusinessProfileResponseEmailMax = 254;
 
+export const unarchiveBusinessProfileResponseEstimateNumberFormatMax = 60;
+
+export const unarchiveBusinessProfileResponseEstimatePrefixMax = 20;
+
 export const unarchiveBusinessProfileResponseInvoiceNumberFormatMin = 1;
 export const unarchiveBusinessProfileResponseInvoiceNumberFormatMax = 60;
 
 export const unarchiveBusinessProfileResponseInvoicePrefixMax = 20;
 
 export const unarchiveBusinessProfileResponseLegalNameMax = 200;
+
+export const unarchiveBusinessProfileResponseLocaleMax = 10;
 
 export const unarchiveBusinessProfileResponseNameMin = 1;
 export const unarchiveBusinessProfileResponseNameMax = 200;
@@ -1005,11 +3248,15 @@ export const UnarchiveBusinessProfileResponse = zod.object({
   "defaultPaymentTerms": zod.int().min(unarchiveBusinessProfileResponseDefaultPaymentTermsMin).max(unarchiveBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
   "defaultTemplateId": zod.string().describe('A built-in template id'),
   "email": zod.string().max(unarchiveBusinessProfileResponseEmailMax).optional(),
+  "estimateNumberExample": zod.string().describe('The number the next estimate created this year would get'),
+  "estimateNumberFormat": zod.string().max(unarchiveBusinessProfileResponseEstimateNumberFormatMax).optional().describe('Same tokens as invoiceNumberFormat. Defaults to {prefix}-{year}-{seq:3}'),
+  "estimatePrefix": zod.string().max(unarchiveBusinessProfileResponseEstimatePrefixMax).optional().describe('Defaults to EST when the estimate format is left empty'),
   "id": zod.uuid(),
   "invoiceNumberFormat": zod.string().min(unarchiveBusinessProfileResponseInvoiceNumberFormatMin).max(unarchiveBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
   "invoicePrefix": zod.string().max(unarchiveBusinessProfileResponseInvoicePrefixMax),
   "isDefault": zod.boolean(),
   "legalName": zod.string().max(unarchiveBusinessProfileResponseLegalNameMax).optional(),
+  "locale": zod.string().max(unarchiveBusinessProfileResponseLocaleMax).optional().describe('Language for month names in recurring-invoice placeholders such as {month}; see GET /api/v1/locales. Defaults to en'),
   "logoFileId": zod.uuid().optional(),
   "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
   "name": zod.string().min(unarchiveBusinessProfileResponseNameMin).max(unarchiveBusinessProfileResponseNameMax).describe('Name printed on invoices'),
@@ -1629,6 +3876,585 @@ export const UnarchiveClientResponse = zod.object({
 
 
 /**
+ * Newest first. expiring=true keeps contracts ending within 30 days.
+ * @summary List contracts
+ */
+export const listContractsQueryQMax = 100;
+
+export const listContractsQueryLimitDefault = 50;
+export const listContractsQueryLimitMin = 1;
+export const listContractsQueryLimitMax = 200;
+
+
+
+export const ListContractsQueryParams = zod.object({
+  "client": zod.uuid().optional(),
+  "project": zod.uuid().optional(),
+  "expiring": zod.boolean().optional().describe('Only contracts ending within 30 days'),
+  "archived": zod.boolean().optional().describe('Include archived contracts'),
+  "q": zod.string().max(listContractsQueryQMax).optional(),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listContractsQueryLimitMin).max(listContractsQueryLimitMax).default(listContractsQueryLimitDefault)
+})
+
+export const ListContractsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+/**
+ * Attach signed files afterwards with POST /api/v1/contracts/{id}/files.
+ * @summary Create a contract
+ */
+export const createContractBodyCurrencyMax = 3;
+
+export const createContractBodyNotesMax = 4000;
+
+export const createContractBodyPaymentTermsMin = 0;
+export const createContractBodyPaymentTermsMax = 365;
+
+export const createContractBodyTitleMax = 200;
+
+
+
+export const CreateContractBody = zod.object({
+  "billingFrequency": zod.enum(['weekly', 'biweekly', 'monthly', 'quarterly', 'milestone', 'one_off']).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().max(createContractBodyCurrencyMax).optional().describe('ISO code of the rate'),
+  "endDate": zod.iso.date().optional().describe('Leave out for an open-ended contract'),
+  "notes": zod.string().max(createContractBodyNotesMax).optional(),
+  "paymentTerms": zod.int().min(createContractBodyPaymentTermsMin).max(createContractBodyPaymentTermsMax).optional().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().optional().describe('Optional; must belong to the same client'),
+  "rate": zod.string().optional().describe('The agreed rate, a decimal string in the contract currency'),
+  "rateUnit": zod.enum(['hour', 'day', 'week', 'month', 'project', 'item']).optional().describe('What the rate is per'),
+  "startDate": zod.iso.date().optional(),
+  "title": zod.string().max(createContractBodyTitleMax)
+})
+
+export const CreateContractResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a contract
+ */
+export const GetContractParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetContractResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a contract
+ */
+export const UpdateContractParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateContractBodyCurrencyMax = 3;
+
+export const updateContractBodyNotesMax = 4000;
+
+export const updateContractBodyPaymentTermsMin = 0;
+export const updateContractBodyPaymentTermsMax = 365;
+
+export const updateContractBodyTitleMax = 200;
+
+
+
+export const UpdateContractBody = zod.object({
+  "billingFrequency": zod.enum(['weekly', 'biweekly', 'monthly', 'quarterly', 'milestone', 'one_off']).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().max(updateContractBodyCurrencyMax).optional().describe('ISO code of the rate'),
+  "endDate": zod.iso.date().optional().describe('Leave out for an open-ended contract'),
+  "notes": zod.string().max(updateContractBodyNotesMax).optional(),
+  "paymentTerms": zod.int().min(updateContractBodyPaymentTermsMin).max(updateContractBodyPaymentTermsMax).optional().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().optional().describe('Optional; must belong to the same client'),
+  "rate": zod.string().optional().describe('The agreed rate, a decimal string in the contract currency'),
+  "rateUnit": zod.enum(['hour', 'day', 'week', 'month', 'project', 'item']).optional().describe('What the rate is per'),
+  "startDate": zod.iso.date().optional(),
+  "title": zod.string().max(updateContractBodyTitleMax)
+})
+
+export const UpdateContractResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Archive a contract
+ */
+export const ArchiveContractParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ArchiveContractResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * PDF, PNG or JPEG only, checked by content; at most 10 MB. SVG and HTML are refused.
+ * @summary Attach a file to a contract
+ */
+export const AddContractFileParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const AddContractFileBody = zod.object({
+  "file": zod.instanceof(Blob)
+})
+
+export const AddContractFileResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * The stored file is kept for the record.
+ * @summary Remove a file from a contract
+ */
+export const RemoveContractFileParams = zod.object({
+  "id": zod.uuid(),
+  "fileId": zod.uuid()
+})
+
+export const RemoveContractFileResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Restore an archived contract
+ */
+export const RestoreContractParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RestoreContractResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().nullable(),
+  "daysLeft": zod.int().nullable().describe('Days until the end date, when it is today or later'),
+  "endDate": zod.iso.date().nullable(),
+  "files": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "id": zod.uuid(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable().describe('Days to pay after the invoice date'),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "rate": zod.string().nullable(),
+  "rateUnit": zod.string().describe('hour, day, week, month, project, item, or empty'),
+  "startDate": zod.iso.date().nullable(),
+  "state": zod.enum(['upcoming', 'active', 'expiring', 'ended', 'archived']).describe('expiring = ends within 30 days'),
+  "title": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Give the amount received or the rate. Send dryRun to work it out without saving.
+ * @summary Convert currency between two accounts
+ */
+export const recordFinanceConversionHeaderIdempotencyKeyMax = 200;
+
+
+
+export const RecordFinanceConversionHeader = zod.object({
+  "Idempotency-Key": zod.string().max(recordFinanceConversionHeaderIdempotencyKeyMax).optional().describe('Retrying with the same key and body returns the first response instead of recording twice')
+})
+
+export const recordFinanceConversionBodyDescriptionMax = 500;
+
+
+
+export const RecordFinanceConversionBody = zod.object({
+  "description": zod.string().max(recordFinanceConversionBodyDescriptionMax).optional(),
+  "destinationAmount": zod.string().optional().describe('Decimal string in the destination account\'s currency'),
+  "dryRun": zod.boolean().optional().describe('Work out the conversion without saving it'),
+  "fee": zod.string().optional().describe('Decimal string in the source account\'s currency'),
+  "fromAccountId": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().optional().describe('1 source = rate destination. Used when destinationAmount is left out.'),
+  "sourceAmount": zod.string().describe('Decimal string in the source account\'s currency'),
+  "toAccountId": zod.string()
+})
+
+export const RecordFinanceConversionResponse = zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "destinationAmount": zod.string(),
+  "destinationCurrency": zod.string(),
+  "fee": zod.string().describe('In the source currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().describe('Actual rate: destination ÷ source'),
+  "sourceAmount": zod.string(),
+  "sourceCurrency": zod.string(),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Get a conversion
+ */
+export const GetFinanceConversionParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetFinanceConversionResponse = zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "destinationAmount": zod.string(),
+  "destinationCurrency": zod.string(),
+  "fee": zod.string().describe('In the source currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().describe('Actual rate: destination ÷ source'),
+  "sourceAmount": zod.string(),
+  "sourceCurrency": zod.string(),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Void a conversion and its transactions
+ */
+export const VoidFinanceConversionParams = zod.object({
+  "id": zod.string()
+})
+
+export const voidFinanceConversionBodyReasonMax = 500;
+
+
+
+export const VoidFinanceConversionBody = zod.object({
+  "reason": zod.string().max(voidFinanceConversionBodyReasonMax).optional().describe('Why, e.g. "Entered twice"')
+})
+
+export const VoidFinanceConversionResponse = zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "destinationAmount": zod.string(),
+  "destinationCurrency": zod.string(),
+  "fee": zod.string().describe('In the source currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().describe('Actual rate: destination ÷ source'),
+  "sourceAmount": zod.string(),
+  "sourceCurrency": zod.string(),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
  * @summary Countries that can be printed in addresses
  */
 export const ListCountriesResponseItem = zod.object({
@@ -1654,6 +4480,12 @@ export const ListCurrenciesResponse = zod.array(ListCurrenciesResponseItem)
  * @summary Render a design as a PDF
  */
 export const designPDFBodySampleDefault = `short`;
+export const designPDFBodySpecComponentsStylePaddingMin = 0;
+export const designPDFBodySpecComponentsStylePaddingMax = 20;
+
+export const designPDFBodySpecComponentsStyleTextScaleMin = 0.7;
+export const designPDFBodySpecComponentsStyleTextScaleMax = 1.6;
+
 export const designPDFBodySpecDecorationsItemAngleMin = -360;
 export const designPDFBodySpecDecorationsItemAngleMax = 360;
 
@@ -1762,6 +4594,13 @@ export const DesignPDFBody = zod.object({
   "spec": zod.object({
   "components": zod.record(zod.string(), zod.object({
   "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(designPDFBodySpecComponentsStylePaddingMin).max(designPDFBodySpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(designPDFBodySpecComponentsStyleTextScaleMin).max(designPDFBodySpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
   "type": zod.string().describe('Component type from the registry'),
   "variant": zod.string().optional(),
   "visible": zod.boolean().optional()
@@ -1859,6 +4698,12 @@ export const DesignPDFResponse = zod.unknown()
  * @summary Render a design as SVG pages
  */
 export const previewDesignBodySampleDefault = `short`;
+export const previewDesignBodySpecComponentsStylePaddingMin = 0;
+export const previewDesignBodySpecComponentsStylePaddingMax = 20;
+
+export const previewDesignBodySpecComponentsStyleTextScaleMin = 0.7;
+export const previewDesignBodySpecComponentsStyleTextScaleMax = 1.6;
+
 export const previewDesignBodySpecDecorationsItemAngleMin = -360;
 export const previewDesignBodySpecDecorationsItemAngleMax = 360;
 
@@ -1967,6 +4812,13 @@ export const PreviewDesignBody = zod.object({
   "spec": zod.object({
   "components": zod.record(zod.string(), zod.object({
   "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(previewDesignBodySpecComponentsStylePaddingMin).max(previewDesignBodySpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(previewDesignBodySpecComponentsStyleTextScaleMin).max(previewDesignBodySpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
   "type": zod.string().describe('Component type from the registry'),
   "variant": zod.string().optional(),
   "visible": zod.boolean().optional()
@@ -2130,6 +4982,12 @@ export const ListTemplatesResponse = zod.array(ListTemplatesResponseItem)
  */
 export const createTemplateBodyNameMax = 80;
 
+export const createTemplateBodySpecComponentsStylePaddingMin = 0;
+export const createTemplateBodySpecComponentsStylePaddingMax = 20;
+
+export const createTemplateBodySpecComponentsStyleTextScaleMin = 0.7;
+export const createTemplateBodySpecComponentsStyleTextScaleMax = 1.6;
+
 export const createTemplateBodySpecDecorationsItemAngleMin = -360;
 export const createTemplateBodySpecDecorationsItemAngleMax = 360;
 
@@ -2237,6 +5095,13 @@ export const CreateTemplateBody = zod.object({
   "spec": zod.object({
   "components": zod.record(zod.string(), zod.object({
   "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(createTemplateBodySpecComponentsStylePaddingMin).max(createTemplateBodySpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(createTemplateBodySpecComponentsStyleTextScaleMin).max(createTemplateBodySpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
   "type": zod.string().describe('Component type from the registry'),
   "variant": zod.string().optional(),
   "visible": zod.boolean().optional()
@@ -2338,6 +5203,33 @@ export const CreateTemplateResponse = zod.object({
 
 
 /**
+ * Accepts a file made by exporting a design. It must use a spec version this app reads, match the design schema and pass the design checks. Designs are data only: nothing in the file is run.
+ * @summary Import a design file as a new template
+ */
+export const importTemplateBodyContentMin = 1;
+
+export const importTemplateBodyNameMax = 80;
+
+
+
+export const ImportTemplateBody = zod.object({
+  "content": zod.string().min(importTemplateBodyContentMin).describe('The exported design file (JSON text), at most 256 KB. Requests are capped at 1 MB.'),
+  "name": zod.string().max(importTemplateBodyNameMax).optional().describe('Name for the new template; defaults to the name in the file')
+})
+
+export const ImportTemplateResponse = zod.object({
+  "basedOn": zod.string().optional().describe('Saved templates: the built-in template it started from'),
+  "builtin": zod.boolean().describe('Built-in templates can\'t be changed; save a copy instead'),
+  "description": zod.string(),
+  "hasDark": zod.boolean().describe('Whether the design has a dark variant'),
+  "id": zod.string(),
+  "name": zod.string(),
+  "pageSize": zod.enum(['a4', 'letter']),
+  "version": zod.int().describe('Saved templates: how many times it has been saved')
+})
+
+
+/**
  * Drafts that use it keep it until you pick another; issued invoices are unaffected.
  * @summary Remove one of your templates from the lists
  */
@@ -2354,6 +5246,12 @@ export const DeleteTemplateResponse = zod.void()
 export const GetTemplateParams = zod.object({
   "id": zod.string()
 })
+
+export const getTemplateResponseComponentsStylePaddingMin = 0;
+export const getTemplateResponseComponentsStylePaddingMax = 20;
+
+export const getTemplateResponseComponentsStyleTextScaleMin = 0.7;
+export const getTemplateResponseComponentsStyleTextScaleMax = 1.6;
 
 export const getTemplateResponseDecorationsItemAngleMin = -360;
 export const getTemplateResponseDecorationsItemAngleMax = 360;
@@ -2460,6 +5358,13 @@ export const getTemplateResponseVariantsDarkColorsTextRegExp = new RegExp('^#[0-
 export const GetTemplateResponse = zod.object({
   "components": zod.record(zod.string(), zod.object({
   "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(getTemplateResponseComponentsStylePaddingMin).max(getTemplateResponseComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(getTemplateResponseComponentsStyleTextScaleMin).max(getTemplateResponseComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
   "type": zod.string().describe('Component type from the registry'),
   "variant": zod.string().optional(),
   "visible": zod.boolean().optional()
@@ -2557,6 +5462,12 @@ export const SaveTemplateParams = zod.object({
 })
 
 export const saveTemplateBodyNameMax = 80;
+
+export const saveTemplateBodySpecComponentsStylePaddingMin = 0;
+export const saveTemplateBodySpecComponentsStylePaddingMax = 20;
+
+export const saveTemplateBodySpecComponentsStyleTextScaleMin = 0.7;
+export const saveTemplateBodySpecComponentsStyleTextScaleMax = 1.6;
 
 export const saveTemplateBodySpecDecorationsItemAngleMin = -360;
 export const saveTemplateBodySpecDecorationsItemAngleMax = 360;
@@ -2665,6 +5576,13 @@ export const SaveTemplateBody = zod.object({
   "spec": zod.object({
   "components": zod.record(zod.string(), zod.object({
   "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(saveTemplateBodySpecComponentsStylePaddingMin).max(saveTemplateBodySpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(saveTemplateBodySpecComponentsStyleTextScaleMin).max(saveTemplateBodySpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
   "type": zod.string().describe('Component type from the registry'),
   "variant": zod.string().optional(),
   "visible": zod.boolean().optional()
@@ -2766,8 +5684,287 @@ export const SaveTemplateResponse = zod.object({
 
 
 /**
+ * @summary List a saved template's versions, newest first
+ */
+export const ListTemplateVersionsParams = zod.object({
+  "id": zod.string()
+})
+
+export const listTemplateVersionsQueryLimitDefault = 50;
+export const listTemplateVersionsQueryLimitMin = 1;
+export const listTemplateVersionsQueryLimitMax = 100;
+
+
+
+export const ListTemplateVersionsQueryParams = zod.object({
+  "cursor": zod.string().optional().describe('nextCursor from the previous page'),
+  "limit": zod.int().min(listTemplateVersionsQueryLimitMin).max(listTemplateVersionsQueryLimitMax).default(listTemplateVersionsQueryLimitDefault)
+})
+
+export const ListTemplateVersionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "current": zod.boolean().describe('Whether this is the template\'s current version'),
+  "restoredFrom": zod.int().optional().describe('For restored versions: the version it was restored from'),
+  "source": zod.enum(['save', 'import', 'restore']).describe('How the version was made'),
+  "version": zod.int()
+})),
+  "nextCursor": zod.string().optional().describe('Pass as cursor to get the next page; absent on the last page')
+})
+
+
+/**
+ * @summary Get the design saved as one version of a template
+ */
+export const getTemplateVersionPathVersionMin = 1;
+
+
+
+export const GetTemplateVersionParams = zod.object({
+  "id": zod.string(),
+  "version": zod.int().min(getTemplateVersionPathVersionMin)
+})
+
+export const getTemplateVersionResponseComponentsStylePaddingMin = 0;
+export const getTemplateVersionResponseComponentsStylePaddingMax = 20;
+
+export const getTemplateVersionResponseComponentsStyleTextScaleMin = 0.7;
+export const getTemplateVersionResponseComponentsStyleTextScaleMax = 1.6;
+
+export const getTemplateVersionResponseDecorationsItemAngleMin = -360;
+export const getTemplateVersionResponseDecorationsItemAngleMax = 360;
+
+export const getTemplateVersionResponseDecorationsItemHMin = 0;
+export const getTemplateVersionResponseDecorationsItemHMax = 400;
+
+export const getTemplateVersionResponseDecorationsItemOpacityMin = 0;
+export const getTemplateVersionResponseDecorationsItemOpacityMax = 1;
+
+export const getTemplateVersionResponseDecorationsItemThicknessMin = 0;
+export const getTemplateVersionResponseDecorationsItemThicknessMax = 20;
+
+export const getTemplateVersionResponseDecorationsItemWMin = 0;
+export const getTemplateVersionResponseDecorationsItemWMax = 400;
+
+export const getTemplateVersionResponseDecorationsItemXMin = -50;
+export const getTemplateVersionResponseDecorationsItemXMax = 300;
+
+export const getTemplateVersionResponseDecorationsItemYMin = -50;
+export const getTemplateVersionResponseDecorationsItemYMax = 350;
+
+export const getTemplateVersionResponseDecorationsMax = 40;
+
+export const getTemplateVersionResponseDescriptionMax = 300;
+
+export const getTemplateVersionResponseIdMax = 64;
+
+
+export const getTemplateVersionResponseIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const getTemplateVersionResponseLayoutColumnsMin = 1;
+export const getTemplateVersionResponseLayoutColumnsMax = 12;
+
+export const getTemplateVersionResponseLayoutGutterMin = 0;
+export const getTemplateVersionResponseLayoutGutterMax = 20;
+
+export const getTemplateVersionResponseLayoutRowsItemCellsItemComponentsMin = 1;
+export const getTemplateVersionResponseLayoutRowsItemCellsItemComponentsMax = 12;
+
+export const getTemplateVersionResponseLayoutRowsItemCellsItemGapMin = 0;
+export const getTemplateVersionResponseLayoutRowsItemCellsItemGapMax = 40;
+
+export const getTemplateVersionResponseLayoutRowsItemCellsItemOffsetMin = 0;
+export const getTemplateVersionResponseLayoutRowsItemCellsItemOffsetMax = 11;
+
+export const getTemplateVersionResponseLayoutRowsItemCellsItemSpanMin = 1;
+export const getTemplateVersionResponseLayoutRowsItemCellsItemSpanMax = 12;
+
+export const getTemplateVersionResponseLayoutRowsItemCellsMin = 1;
+export const getTemplateVersionResponseLayoutRowsItemCellsMax = 12;
+
+export const getTemplateVersionResponseLayoutRowsItemGapMin = 0;
+export const getTemplateVersionResponseLayoutRowsItemGapMax = 60;
+
+export const getTemplateVersionResponseLayoutRowsMin = 1;
+export const getTemplateVersionResponseLayoutRowsMax = 30;
+
+export const getTemplateVersionResponseNameMin = 1;
+export const getTemplateVersionResponseNameMax = 80;
+
+export const getTemplateVersionResponsePageMarginsBottomMin = 5;
+export const getTemplateVersionResponsePageMarginsBottomMax = 60;
+
+export const getTemplateVersionResponsePageMarginsLeftMin = 5;
+export const getTemplateVersionResponsePageMarginsLeftMax = 60;
+
+export const getTemplateVersionResponsePageMarginsRightMin = 5;
+export const getTemplateVersionResponsePageMarginsRightMax = 60;
+
+export const getTemplateVersionResponsePageMarginsTopMin = 5;
+export const getTemplateVersionResponsePageMarginsTopMax = 60;
+
+export const getTemplateVersionResponseThemeColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseThemeColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseThemeColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseThemeColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseThemeColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseThemeColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseThemeColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseThemeRuleWeightMin = 0.25;
+export const getTemplateVersionResponseThemeRuleWeightMax = 3;
+
+export const getTemplateVersionResponseThemeTypeBaseMin = 7;
+export const getTemplateVersionResponseThemeTypeBaseMax = 14;
+
+export const getTemplateVersionResponseThemeTypeDisplayMin = 20;
+export const getTemplateVersionResponseThemeTypeDisplayMax = 120;
+
+export const getTemplateVersionResponseThemeTypeLeadingMin = 0.3;
+export const getTemplateVersionResponseThemeTypeLeadingMax = 1.2;
+
+export const getTemplateVersionResponseThemeTypeScaleMin = 1.05;
+export const getTemplateVersionResponseThemeTypeScaleMax = 1.6;
+
+export const getTemplateVersionResponseVariantsDarkColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseVariantsDarkColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseVariantsDarkColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseVariantsDarkColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseVariantsDarkColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseVariantsDarkColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getTemplateVersionResponseVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const GetTemplateVersionResponse = zod.object({
+  "components": zod.record(zod.string(), zod.object({
+  "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(getTemplateVersionResponseComponentsStylePaddingMin).max(getTemplateVersionResponseComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(getTemplateVersionResponseComponentsStyleTextScaleMin).max(getTemplateVersionResponseComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
+  "type": zod.string().describe('Component type from the registry'),
+  "variant": zod.string().optional(),
+  "visible": zod.boolean().optional()
+})).describe('Components by id; ids are referenced from layout cells'),
+  "decorations": zod.array(zod.object({
+  "angle": zod.number().min(getTemplateVersionResponseDecorationsItemAngleMin).max(getTemplateVersionResponseDecorationsItemAngleMax).optional(),
+  "fill": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "h": zod.number().min(getTemplateVersionResponseDecorationsItemHMin).max(getTemplateVersionResponseDecorationsItemHMax).optional(),
+  "opacity": zod.number().min(getTemplateVersionResponseDecorationsItemOpacityMin).max(getTemplateVersionResponseDecorationsItemOpacityMax).optional(),
+  "pages": zod.enum(['all', 'first']).optional(),
+  "stroke": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "thickness": zod.number().min(getTemplateVersionResponseDecorationsItemThicknessMin).max(getTemplateVersionResponseDecorationsItemThicknessMax).optional(),
+  "type": zod.enum(['rect', 'circle', 'line']),
+  "w": zod.number().min(getTemplateVersionResponseDecorationsItemWMin).max(getTemplateVersionResponseDecorationsItemWMax).optional(),
+  "x": zod.number().min(getTemplateVersionResponseDecorationsItemXMin).max(getTemplateVersionResponseDecorationsItemXMax).describe('Millimetres from the page\'s left edge'),
+  "y": zod.number().min(getTemplateVersionResponseDecorationsItemYMin).max(getTemplateVersionResponseDecorationsItemYMax).describe('Millimetres from the page\'s top edge')
+})).max(getTemplateVersionResponseDecorationsMax).optional().describe('Background shapes drawn behind content'),
+  "description": zod.string().max(getTemplateVersionResponseDescriptionMax).optional(),
+  "id": zod.string().max(getTemplateVersionResponseIdMax).regex(getTemplateVersionResponseIdRegExp).optional(),
+  "layout": zod.object({
+  "columns": zod.int().min(getTemplateVersionResponseLayoutColumnsMin).max(getTemplateVersionResponseLayoutColumnsMax),
+  "gutter": zod.number().min(getTemplateVersionResponseLayoutGutterMin).max(getTemplateVersionResponseLayoutGutterMax).describe('Millimetres between columns'),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.object({
+  "align": zod.enum(['top', 'bottom']).optional(),
+  "components": zod.array(zod.string()).min(getTemplateVersionResponseLayoutRowsItemCellsItemComponentsMin).max(getTemplateVersionResponseLayoutRowsItemCellsItemComponentsMax).describe('Component ids stacked top to bottom'),
+  "gap": zod.number().min(getTemplateVersionResponseLayoutRowsItemCellsItemGapMin).max(getTemplateVersionResponseLayoutRowsItemCellsItemGapMax).optional().describe('Millimetres between stacked components'),
+  "offset": zod.int().min(getTemplateVersionResponseLayoutRowsItemCellsItemOffsetMin).max(getTemplateVersionResponseLayoutRowsItemCellsItemOffsetMax).optional().describe('Empty columns before this cell'),
+  "span": zod.int().min(getTemplateVersionResponseLayoutRowsItemCellsItemSpanMin).max(getTemplateVersionResponseLayoutRowsItemCellsItemSpanMax)
+})).min(getTemplateVersionResponseLayoutRowsItemCellsMin).max(getTemplateVersionResponseLayoutRowsItemCellsMax),
+  "gap": zod.number().min(getTemplateVersionResponseLayoutRowsItemGapMin).max(getTemplateVersionResponseLayoutRowsItemGapMax).optional().describe('Millimetres above this row')
+})).min(getTemplateVersionResponseLayoutRowsMin).max(getTemplateVersionResponseLayoutRowsMax)
+}),
+  "name": zod.string().min(getTemplateVersionResponseNameMin).max(getTemplateVersionResponseNameMax),
+  "page": zod.object({
+  "footer": zod.object({
+  "pageNumbers": zod.boolean().describe('Show \'Page n of total\' when there is more than one page')
+}).optional(),
+  "margins": zod.object({
+  "bottom": zod.number().min(getTemplateVersionResponsePageMarginsBottomMin).max(getTemplateVersionResponsePageMarginsBottomMax),
+  "left": zod.number().min(getTemplateVersionResponsePageMarginsLeftMin).max(getTemplateVersionResponsePageMarginsLeftMax),
+  "right": zod.number().min(getTemplateVersionResponsePageMarginsRightMin).max(getTemplateVersionResponsePageMarginsRightMax),
+  "top": zod.number().min(getTemplateVersionResponsePageMarginsTopMin).max(getTemplateVersionResponsePageMarginsTopMax)
+}).describe('Millimetres'),
+  "size": zod.enum(['a4', 'letter'])
+}),
+  "specVersion": zod.literal(1).describe('Spec format version'),
+  "theme": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(getTemplateVersionResponseThemeColorsAccentRegExp),
+  "background": zod.string().regex(getTemplateVersionResponseThemeColorsBackgroundRegExp),
+  "muted": zod.string().regex(getTemplateVersionResponseThemeColorsMutedRegExp),
+  "onAccent": zod.string().regex(getTemplateVersionResponseThemeColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(getTemplateVersionResponseThemeColorsRuleRegExp),
+  "surface": zod.string().regex(getTemplateVersionResponseThemeColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(getTemplateVersionResponseThemeColorsTextRegExp)
+}),
+  "fonts": zod.object({
+  "body": zod.string().describe('A bundled font family'),
+  "heading": zod.string().describe('A bundled font family'),
+  "mono": zod.string().describe('A bundled font family'),
+  "numbers": zod.enum(['body', 'mono']).optional().describe('Font used for amounts and figures')
+}),
+  "ruleWeight": zod.number().min(getTemplateVersionResponseThemeRuleWeightMin).max(getTemplateVersionResponseThemeRuleWeightMax).describe('Base rule thickness in points'),
+  "type": zod.object({
+  "base": zod.number().min(getTemplateVersionResponseThemeTypeBaseMin).max(getTemplateVersionResponseThemeTypeBaseMax).describe('Body size in points'),
+  "display": zod.number().min(getTemplateVersionResponseThemeTypeDisplayMin).max(getTemplateVersionResponseThemeTypeDisplayMax).optional().describe('Display heading size in points'),
+  "headingWeight": zod.enum(['regular', 'bold']).optional(),
+  "leading": zod.number().min(getTemplateVersionResponseThemeTypeLeadingMin).max(getTemplateVersionResponseThemeTypeLeadingMax).optional().describe('Line spacing in em'),
+  "scale": zod.number().min(getTemplateVersionResponseThemeTypeScaleMin).max(getTemplateVersionResponseThemeTypeScaleMax).describe('Ratio between heading sizes')
+})
+}),
+  "variants": zod.object({
+  "dark": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(getTemplateVersionResponseVariantsDarkColorsAccentRegExp),
+  "background": zod.string().regex(getTemplateVersionResponseVariantsDarkColorsBackgroundRegExp),
+  "muted": zod.string().regex(getTemplateVersionResponseVariantsDarkColorsMutedRegExp),
+  "onAccent": zod.string().regex(getTemplateVersionResponseVariantsDarkColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(getTemplateVersionResponseVariantsDarkColorsRuleRegExp),
+  "surface": zod.string().regex(getTemplateVersionResponseVariantsDarkColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(getTemplateVersionResponseVariantsDarkColorsTextRegExp)
+})
+}).optional()
+}).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+})
+
+
+/**
+ * Saves the old version's design as a new version. The versions in between are kept.
+ * @summary Make an old version current again
+ */
+export const restoreTemplateVersionPathVersionMin = 1;
+
+
+
+export const RestoreTemplateVersionParams = zod.object({
+  "id": zod.string(),
+  "version": zod.int().min(restoreTemplateVersionPathVersionMin)
+})
+
+export const RestoreTemplateVersionResponse = zod.object({
+  "basedOn": zod.string().optional().describe('Saved templates: the built-in template it started from'),
+  "builtin": zod.boolean().describe('Built-in templates can\'t be changed; save a copy instead'),
+  "description": zod.string(),
+  "hasDark": zod.boolean().describe('Whether the design has a dark variant'),
+  "id": zod.string(),
+  "name": zod.string(),
+  "pageSize": zod.enum(['a4', 'letter']),
+  "version": zod.int().describe('Saved templates: how many times it has been saved')
+})
+
+
+/**
  * @summary Check a design spec
  */
+export const validateDesignBodySpecComponentsStylePaddingMin = 0;
+export const validateDesignBodySpecComponentsStylePaddingMax = 20;
+
+export const validateDesignBodySpecComponentsStyleTextScaleMin = 0.7;
+export const validateDesignBodySpecComponentsStyleTextScaleMax = 1.6;
+
 export const validateDesignBodySpecDecorationsItemAngleMin = -360;
 export const validateDesignBodySpecDecorationsItemAngleMax = 360;
 
@@ -2874,6 +6071,13 @@ export const ValidateDesignBody = zod.object({
   "spec": zod.object({
   "components": zod.record(zod.string(), zod.object({
   "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "style": zod.object({
+  "align": zod.enum(['left', 'center', 'right']).optional().describe('Text alignment within the cell'),
+  "color": zod.enum(['text', 'muted', 'accent', 'onAccent', 'background']).optional().describe('Text colour token'),
+  "fill": zod.enum(['background', 'text', 'muted', 'accent', 'onAccent', 'rule', 'surface']).optional().describe('Background colour token behind the component'),
+  "padding": zod.number().min(validateDesignBodySpecComponentsStylePaddingMin).max(validateDesignBodySpecComponentsStylePaddingMax).optional().describe('Millimetres between the background\'s edge and the content'),
+  "textScale": zod.number().min(validateDesignBodySpecComponentsStyleTextScaleMin).max(validateDesignBodySpecComponentsStyleTextScaleMax).optional().describe('Multiplies the theme\'s text sizes for this component')
+}).optional().describe('Optional overrides of the theme for this component'),
   "type": zod.string().describe('Component type from the registry'),
   "variant": zod.string().optional(),
   "visible": zod.boolean().optional()
@@ -2973,6 +6177,1813 @@ export const ValidateDesignResponse = zod.object({
 
 
 /**
+ * Newest first, with cursor pagination.
+ * @summary List estimates
+ */
+export const listEstimatesQueryQMax = 100;
+
+export const listEstimatesQueryLimitDefault = 50;
+export const listEstimatesQueryLimitMin = 1;
+export const listEstimatesQueryLimitMax = 200;
+
+
+
+export const ListEstimatesQueryParams = zod.object({
+  "client": zod.uuid().optional(),
+  "project": zod.uuid().optional(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).optional().describe('expired includes sent estimates past their valid-until date'),
+  "archived": zod.boolean().optional().describe('Include archived estimates'),
+  "q": zod.string().max(listEstimatesQueryQMax).optional().describe('Matches the number, title or client name'),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listEstimatesQueryLimitMin).max(listEstimatesQueryLimitMax).default(listEstimatesQueryLimitDefault)
+})
+
+export const ListEstimatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "currency": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "title": zod.string(),
+  "total": zod.string(),
+  "validUntil": zod.iso.date()
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+/**
+ * Numbered from the business profile's estimate sequence (EST-{year}-{seq:3}), separate from invoices.
+ * @summary Create a draft estimate
+ */
+export const createEstimateBodyChargesItemNameMax = 100;
+
+export const createEstimateBodyChargesItemSourceMax = 200;
+
+export const createEstimateBodyChargesMax = 20;
+
+export const createEstimateBodyCurrencyMin = 3;
+export const createEstimateBodyCurrencyMax = 3;
+
+export const createEstimateBodyFooterMax = 1000;
+
+export const createEstimateBodyLinesItemDescriptionMax = 500;
+
+export const createEstimateBodyLinesItemDetailsMax = 4000;
+
+export const createEstimateBodyLinesItemSourceMax = 200;
+
+export const createEstimateBodyLinesItemUnitMax = 30;
+
+export const createEstimateBodyLinesMax = 500;
+
+export const createEstimateBodyNotesMax = 4000;
+
+export const createEstimateBodyReferenceMax = 200;
+
+export const createEstimateBodyTaxesItemNameMax = 100;
+
+export const createEstimateBodyTaxesMax = 10;
+
+export const createEstimateBodyTemplateIdMax = 100;
+
+export const createEstimateBodyTitleMax = 100;
+
+
+
+export const CreateEstimateBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile. Can\'t change after creation (the number belongs to it)'),
+  "charges": zod.array(zod.object({
+  "amount": zod.string().describe('Decimal string in the invoice currency'),
+  "name": zod.string().max(createEstimateBodyChargesItemNameMax),
+  "source": zod.string().max(createEstimateBodyChargesItemSourceMax).optional().describe('Where the charge came from (expense:…). Send back what you received')
+})).max(createEstimateBodyChargesMax).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().min(createEstimateBodyCurrencyMin).max(createEstimateBodyCurrencyMax).optional().describe('Defaults to the project\'s currency, then the client\'s, then the profile\'s'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "footer": zod.string().max(createEstimateBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
+  "issueDate": zod.iso.date().optional().describe('Defaults to today'),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(createEstimateBodyLinesItemDescriptionMax),
+  "details": zod.string().max(createEstimateBodyLinesItemDetailsMax).optional(),
+  "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "source": zod.string().max(createEstimateBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
+  "unit": zod.string().max(createEstimateBodyLinesItemUnitMax).optional(),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency')
+})).max(createEstimateBodyLinesMax),
+  "notes": zod.string().max(createEstimateBodyNotesMax).optional().describe('Printed under the line items, e.g. scope and assumptions'),
+  "projectId": zod.uuid().optional().describe('Optional; must belong to the same client'),
+  "reference": zod.string().max(createEstimateBodyReferenceMax).optional(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
+  "taxes": zod.array(zod.object({
+  "name": zod.string().max(createEstimateBodyTaxesItemNameMax),
+  "rate": zod.string().describe('Percent, 0–100')
+})).max(createEstimateBodyTaxesMax).optional(),
+  "templateId": zod.string().max(createEstimateBodyTemplateIdMax).optional().describe('Defaults to the profile\'s template'),
+  "title": zod.string().max(createEstimateBodyTitleMax).optional().describe('Defaults to "Estimate"'),
+  "validUntil": zod.iso.date().optional().describe('Defaults to 30 days after the issue date')
+})
+
+export const CreateEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * Only drafts that were never sent can be deleted; archive anything else. The number is not reused.
+ * @summary Delete a draft estimate
+ */
+export const DeleteEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteEstimateResponse = zod.void()
+
+
+/**
+ * @summary Get an estimate
+ */
+export const GetEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * Draft and sent estimates can change; accepted, declined and expired ones can't (409).
+ * @summary Replace an estimate
+ */
+export const UpdateEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateEstimateBodyChargesItemNameMax = 100;
+
+export const updateEstimateBodyChargesItemSourceMax = 200;
+
+export const updateEstimateBodyChargesMax = 20;
+
+export const updateEstimateBodyCurrencyMin = 3;
+export const updateEstimateBodyCurrencyMax = 3;
+
+export const updateEstimateBodyFooterMax = 1000;
+
+export const updateEstimateBodyLinesItemDescriptionMax = 500;
+
+export const updateEstimateBodyLinesItemDetailsMax = 4000;
+
+export const updateEstimateBodyLinesItemSourceMax = 200;
+
+export const updateEstimateBodyLinesItemUnitMax = 30;
+
+export const updateEstimateBodyLinesMax = 500;
+
+export const updateEstimateBodyNotesMax = 4000;
+
+export const updateEstimateBodyReferenceMax = 200;
+
+export const updateEstimateBodyTaxesItemNameMax = 100;
+
+export const updateEstimateBodyTaxesMax = 10;
+
+export const updateEstimateBodyTemplateIdMax = 100;
+
+export const updateEstimateBodyTitleMax = 100;
+
+
+
+export const UpdateEstimateBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile. Can\'t change after creation (the number belongs to it)'),
+  "charges": zod.array(zod.object({
+  "amount": zod.string().describe('Decimal string in the invoice currency'),
+  "name": zod.string().max(updateEstimateBodyChargesItemNameMax),
+  "source": zod.string().max(updateEstimateBodyChargesItemSourceMax).optional().describe('Where the charge came from (expense:…). Send back what you received')
+})).max(updateEstimateBodyChargesMax).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().min(updateEstimateBodyCurrencyMin).max(updateEstimateBodyCurrencyMax).optional().describe('Defaults to the project\'s currency, then the client\'s, then the profile\'s'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "footer": zod.string().max(updateEstimateBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
+  "issueDate": zod.iso.date().optional().describe('Defaults to today'),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(updateEstimateBodyLinesItemDescriptionMax),
+  "details": zod.string().max(updateEstimateBodyLinesItemDetailsMax).optional(),
+  "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "source": zod.string().max(updateEstimateBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
+  "unit": zod.string().max(updateEstimateBodyLinesItemUnitMax).optional(),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency')
+})).max(updateEstimateBodyLinesMax),
+  "notes": zod.string().max(updateEstimateBodyNotesMax).optional().describe('Printed under the line items, e.g. scope and assumptions'),
+  "projectId": zod.uuid().optional().describe('Optional; must belong to the same client'),
+  "reference": zod.string().max(updateEstimateBodyReferenceMax).optional(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
+  "taxes": zod.array(zod.object({
+  "name": zod.string().max(updateEstimateBodyTaxesItemNameMax),
+  "rate": zod.string().describe('Percent, 0–100')
+})).max(updateEstimateBodyTaxesMax).optional(),
+  "templateId": zod.string().max(updateEstimateBodyTemplateIdMax).optional().describe('Defaults to the profile\'s template'),
+  "title": zod.string().max(updateEstimateBodyTitleMax).optional().describe('Defaults to "Estimate"'),
+  "validUntil": zod.iso.date().optional().describe('Defaults to 30 days after the issue date')
+})
+
+export const UpdateEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * @summary Mark an estimate accepted
+ */
+export const AcceptEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const AcceptEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * @summary Archive an estimate
+ */
+export const ArchiveEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ArchiveEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * Creates an invoice draft from an accepted estimate and links the two. Deleting that draft lets it convert again.
+ * @summary Convert an estimate to an invoice
+ */
+export const ConvertEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ConvertEstimateResponse = zod.object({
+  "estimate": zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+}),
+  "invoice": zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+})
+
+
+/**
+ * @summary Mark an estimate declined
+ */
+export const DeclineEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeclineEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * @summary Mark an estimate expired
+ */
+export const ExpireEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ExpireEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * @summary Download an estimate as a PDF
+ */
+export const EstimatePDFParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const EstimatePDFQueryParams = zod.object({
+  "download": zod.boolean().optional().describe('Send as an attachment instead of inline')
+})
+
+export const EstimatePDFResponse = zod.unknown()
+
+
+/**
+ * @summary Render an estimate as SVG pages
+ */
+export const PreviewEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const PreviewEstimateResponse = zod.object({
+  "pageSize": zod.object({
+  "height": zod.number().describe('Points'),
+  "width": zod.number().describe('Points')
+}),
+  "pages": zod.array(zod.string()).describe('One SVG document per page')
+})
+
+
+/**
+ * @summary Move a sent estimate back to draft
+ */
+export const ReopenEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ReopenEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * @summary Restore an archived estimate
+ */
+export const RestoreEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RestoreEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * @summary Mark an estimate sent
+ */
+export const SendEstimateParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const SendEstimateResponse = zod.object({
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "convertedInvoiceNumber": zod.string().nullable().describe('Null while the invoice is a draft'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "decidedAt": zod.iso.datetime({"offset":true}).nullable().describe('When it was accepted, declined or marked expired'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']).describe('Like status, but a sent estimate past its valid-until date shows as expired'),
+  "editable": zod.boolean().describe('Drafts and sent estimates can still be changed'),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "reference": zod.string(),
+  "sentAt": zod.iso.datetime({"offset":true}).nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string(),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "validUntil": zod.iso.date()
+})
+
+
+/**
+ * Newest first, with per-currency totals for the whole filtered set.
+ * @summary List expenses
+ */
+export const listExpensesQueryCategoryMax = 100;
+
+export const listExpensesQueryQMax = 100;
+
+export const listExpensesQueryLimitDefault = 50;
+export const listExpensesQueryLimitMin = 1;
+export const listExpensesQueryLimitMax = 200;
+
+
+
+export const ListExpensesQueryParams = zod.object({
+  "project": zod.uuid().optional(),
+  "client": zod.uuid().optional(),
+  "invoice": zod.uuid().optional(),
+  "from": zod.iso.date().optional(),
+  "to": zod.iso.date().optional(),
+  "category": zod.string().max(listExpensesQueryCategoryMax).optional(),
+  "billed": zod.enum(['billed', 'unbilled']).optional().describe('unbilled = billable and not on an invoice yet'),
+  "q": zod.string().max(listExpensesQueryQMax).optional(),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listExpensesQueryLimitMin).max(listExpensesQueryLimitMax).default(listExpensesQueryLimitDefault)
+})
+
+export const ListExpensesResponse = zod.object({
+  "categories": zod.array(zod.string()).describe('Categories already used, for suggestions'),
+  "items": zod.array(zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})),
+  "nextCursor": zod.string().nullable(),
+  "totals": zod.array(zod.object({
+  "currency": zod.string(),
+  "entries": zod.int(),
+  "total": zod.string(),
+  "unbilledAmount": zod.string()
+}))
+})
+
+
+/**
+ * Attach receipts afterwards with POST /api/v1/expenses/{id}/receipts.
+ * @summary Record an expense
+ */
+export const createExpenseBodyCategoryMax = 100;
+
+export const createExpenseBodyCurrencyMin = 3;
+export const createExpenseBodyCurrencyMax = 3;
+
+export const createExpenseBodyDescriptionMax = 500;
+
+export const createExpenseBodyVendorMax = 200;
+
+
+
+export const CreateExpenseBody = zod.object({
+  "amount": zod.string().describe('Decimal string, more than 0'),
+  "billable": zod.boolean().optional().describe('Can be passed on to the client on an invoice'),
+  "category": zod.string().max(createExpenseBodyCategoryMax).optional(),
+  "clientId": zod.uuid().optional(),
+  "currency": zod.string().min(createExpenseBodyCurrencyMin).max(createExpenseBodyCurrencyMax),
+  "date": zod.iso.date(),
+  "description": zod.string().max(createExpenseBodyDescriptionMax).optional(),
+  "projectId": zod.uuid().optional().describe('The client is taken from the project when left out'),
+  "vendor": zod.string().max(createExpenseBodyVendorMax).optional()
+})
+
+export const CreateExpenseResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * Adds billable expenses to an existing invoice draft, or a new one, as lines or charges, and marks them billed.
+ * @summary Add expenses to an invoice
+ */
+export const billExpensesBodyExpenseIdsMin = 1;
+export const billExpensesBodyExpenseIdsMax = 200;
+
+
+
+export const BillExpensesBody = zod.object({
+  "as": zod.enum(['line', 'charge']).optional().describe('line (default): a line item, taxed like other lines; charge: an untaxed charge'),
+  "businessProfileId": zod.uuid().optional().describe('For a new draft; defaults to the default business profile'),
+  "expenseIds": zod.array(zod.string()).min(billExpensesBodyExpenseIdsMin).max(billExpensesBodyExpenseIdsMax),
+  "invoiceId": zod.uuid().optional().describe('An existing draft to add them to; leave out to create a new draft')
+})
+
+export const BillExpensesResponse = zod.object({
+  "expenseIds": zod.array(zod.string()),
+  "invoice": zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+})
+
+
+/**
+ * Archived, not erased. Billed expenses can't be removed (409).
+ * @summary Remove an expense
+ */
+export const DeleteExpenseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteExpenseResponse = zod.void()
+
+
+/**
+ * @summary Get an expense
+ */
+export const GetExpenseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetExpenseResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * Billed expenses can't change (409) until they are unbilled.
+ * @summary Replace an expense
+ */
+export const UpdateExpenseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateExpenseBodyCategoryMax = 100;
+
+export const updateExpenseBodyCurrencyMin = 3;
+export const updateExpenseBodyCurrencyMax = 3;
+
+export const updateExpenseBodyDescriptionMax = 500;
+
+export const updateExpenseBodyVendorMax = 200;
+
+
+
+export const UpdateExpenseBody = zod.object({
+  "amount": zod.string().describe('Decimal string, more than 0'),
+  "billable": zod.boolean().optional().describe('Can be passed on to the client on an invoice'),
+  "category": zod.string().max(updateExpenseBodyCategoryMax).optional(),
+  "clientId": zod.uuid().optional(),
+  "currency": zod.string().min(updateExpenseBodyCurrencyMin).max(updateExpenseBodyCurrencyMax),
+  "date": zod.iso.date(),
+  "description": zod.string().max(updateExpenseBodyDescriptionMax).optional(),
+  "projectId": zod.uuid().optional().describe('The client is taken from the project when left out'),
+  "vendor": zod.string().max(updateExpenseBodyVendorMax).optional()
+})
+
+export const UpdateExpenseResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * PDF, PNG or JPEG only, checked by content; at most 10 MB. SVG and HTML are refused.
+ * @summary Attach a receipt to an expense
+ */
+export const AddExpenseReceiptParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const AddExpenseReceiptBody = zod.object({
+  "file": zod.instanceof(Blob)
+})
+
+export const AddExpenseReceiptResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * The stored file is kept for the record.
+ * @summary Remove a receipt from an expense
+ */
+export const RemoveExpenseReceiptParams = zod.object({
+  "id": zod.uuid(),
+  "fileId": zod.uuid()
+})
+
+export const RemoveExpenseReceiptResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * @summary Unlink an expense from the transaction that paid it
+ */
+export const UnlinkReconExpenseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const UnlinkReconExpenseResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * @summary Link an expense to the transaction that paid it
+ */
+export const LinkReconExpenseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const LinkReconExpenseBody = zod.object({
+  "transactionId": zod.uuid().describe('Money out of one of your accounts')
+})
+
+export const LinkReconExpenseResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * Only while the invoice is a draft or void. By default the line or charge the expense produced is also removed from the draft, in the same transaction. Send removeLine: false to leave the draft alone.
+ * @summary Take an expense off its invoice
+ */
+export const UnbillExpenseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const UnbillExpenseBody = zod.object({
+  "removeLine": zod.boolean().optional().describe('Also remove (or, for a grouped line, recalculate) the line it produced on the draft. Default true. Ignored when the invoice is void')
+}).describe('Optional')
+
+export const UnbillExpenseResponse = zod.object({
+  "expense": zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+}),
+  "invoiceId": zod.uuid(),
+  "line": zod.enum(['removed', 'updated', 'kept', 'not_found']).describe('What happened to the draft line or charge the expense produced')
+})
+
+
+/**
+ * Recent full exports, newest first.
+ * @summary List data exports
+ */
+export const ListExportsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "error": zod.string().optional(),
+  "fileCount": zod.int().optional().describe('Stored files in the archive'),
+  "filename": zod.string().optional(),
+  "finishedAt": zod.iso.datetime({"offset":true}).optional(),
+  "id": zod.string(),
+  "rowCount": zod.int().optional(),
+  "sizeBytes": zod.int().optional(),
+  "startedAt": zod.iso.datetime({"offset":true}).optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed', 'missing']).describe('missing: the file is no longer on the server'),
+  "tableCount": zod.int().optional()
+})),
+  "retention": zod.int().describe('Finished exports kept on the server; older ones are deleted')
+})
+
+
+/**
+ * Queues a full export: every table as JSON and CSV, every stored file, a README.md and a manifest.json, in one ZIP. It runs in the background: poll the list for the result. Secrets (password hash, sessions, keys) are never included.
+ * @summary Export all data
+ */
+export const CreateExportResponse = zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "error": zod.string().optional(),
+  "fileCount": zod.int().optional().describe('Stored files in the archive'),
+  "filename": zod.string().optional(),
+  "finishedAt": zod.iso.datetime({"offset":true}).optional(),
+  "id": zod.string(),
+  "rowCount": zod.int().optional(),
+  "sizeBytes": zod.int().optional(),
+  "startedAt": zod.iso.datetime({"offset":true}).optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed', 'missing']).describe('missing: the file is no longer on the server'),
+  "tableCount": zod.int().optional()
+})
+
+
+/**
+ * The client list as CSV, with what each owes and their credit per currency. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download clients as CSV
+ */
+export const exportClientsCsvQueryQMax = 200;
+
+export const exportClientsCsvQueryArchivedDefault = `exclude`;
+
+export const ExportClientsCsvQueryParams = zod.object({
+  "q": zod.string().max(exportClientsCsvQueryQMax).optional().describe('Search text'),
+  "archived": zod.enum(['exclude', 'include', 'only']).default(exportClientsCsvQueryArchivedDefault)
+})
+
+export const ExportClientsCsvResponse = zod.unknown()
+
+
+/**
+ * The expense list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download expenses as CSV
+ */
+export const exportExpensesCsvQueryCategoryMax = 100;
+
+export const exportExpensesCsvQueryQMax = 100;
+
+export const exportExpensesCsvQueryLimitDefault = 50;
+export const exportExpensesCsvQueryLimitMin = 1;
+export const exportExpensesCsvQueryLimitMax = 200;
+
+
+
+export const ExportExpensesCsvQueryParams = zod.object({
+  "project": zod.uuid().optional(),
+  "client": zod.uuid().optional(),
+  "invoice": zod.uuid().optional(),
+  "from": zod.iso.date().optional(),
+  "to": zod.iso.date().optional(),
+  "category": zod.string().max(exportExpensesCsvQueryCategoryMax).optional(),
+  "billed": zod.enum(['billed', 'unbilled']).optional().describe('unbilled = billable and not on an invoice yet'),
+  "q": zod.string().max(exportExpensesCsvQueryQMax).optional(),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(exportExpensesCsvQueryLimitMin).max(exportExpensesCsvQueryLimitMax).default(exportExpensesCsvQueryLimitDefault)
+})
+
+export const ExportExpensesCsvResponse = zod.unknown()
+
+
+/**
+ * The invoice list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download invoices as CSV
+ */
+export const exportInvoicesCsvQueryQMax = 100;
+
+export const exportInvoicesCsvQueryLimitDefault = 50;
+export const exportInvoicesCsvQueryLimitMin = 1;
+export const exportInvoicesCsvQueryLimitMax = 200;
+
+
+
+export const ExportInvoicesCsvQueryParams = zod.object({
+  "status": zod.enum(['draft', 'issued', 'void', 'overdue', 'paid', 'unpaid']).optional().describe('overdue = issued, unpaid and past due'),
+  "client": zod.uuid().optional(),
+  "businessProfile": zod.uuid().optional(),
+  "issuedFrom": zod.iso.date().optional(),
+  "issuedTo": zod.iso.date().optional(),
+  "q": zod.string().max(exportInvoicesCsvQueryQMax).optional().describe('Matches the number, client name or title'),
+  "cursor": zod.string().optional().describe('nextCursor from the previous page'),
+  "limit": zod.int().min(exportInvoicesCsvQueryLimitMin).max(exportInvoicesCsvQueryLimitMax).default(exportInvoicesCsvQueryLimitDefault)
+})
+
+export const ExportInvoicesCsvResponse = zod.unknown()
+
+
+/**
+ * The payment list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download payments as CSV
+ */
+export const exportPaymentsCsvQueryLimitDefault = 50;
+export const exportPaymentsCsvQueryLimitMin = 1;
+export const exportPaymentsCsvQueryLimitMax = 200;
+
+
+
+export const ExportPaymentsCsvQueryParams = zod.object({
+  "clientId": zod.string().optional().describe('Only this client\'s payments'),
+  "currency": zod.string().optional().describe('Only payments in this currency'),
+  "from": zod.string().optional().describe('Received on or after (YYYY-MM-DD)'),
+  "to": zod.string().optional().describe('Received on or before (YYYY-MM-DD)'),
+  "includeVoided": zod.boolean().optional().describe('Include voided payments'),
+  "cursor": zod.string().optional().describe('nextCursor from the previous page'),
+  "limit": zod.int().min(exportPaymentsCsvQueryLimitMin).max(exportPaymentsCsvQueryLimitMax).default(exportPaymentsCsvQueryLimitDefault)
+})
+
+export const ExportPaymentsCsvResponse = zod.unknown()
+
+
+/**
+ * The time (work log) list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download time entries as CSV
+ */
+export const exportWorkLogsCsvQueryLimitDefault = 100;
+export const exportWorkLogsCsvQueryLimitMin = 1;
+export const exportWorkLogsCsvQueryLimitMax = 200;
+
+
+
+export const ExportWorkLogsCsvQueryParams = zod.object({
+  "project": zod.uuid().optional(),
+  "client": zod.uuid().optional(),
+  "invoice": zod.uuid().optional().describe('Work billed to this invoice'),
+  "from": zod.iso.date().optional(),
+  "to": zod.iso.date().optional(),
+  "billed": zod.enum(['billed', 'unbilled']).optional().describe('unbilled = billable and not on an invoice yet'),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(exportWorkLogsCsvQueryLimitMin).max(exportWorkLogsCsvQueryLimitMax).default(exportWorkLogsCsvQueryLimitDefault)
+})
+
+export const ExportWorkLogsCsvResponse = zod.unknown()
+
+
+/**
+ * The ZIP archive. It contains all business data, so keep it somewhere safe.
+ * @summary Download a data export
+ */
+export const DownloadExportParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DownloadExportResponse = zod.unknown()
+
+
+/**
  * Logos and invoice PDFs. Files never change, so they can be cached for a long time.
  * @summary Download a stored file
  */
@@ -2981,6 +7992,428 @@ export const GetFileParams = zod.object({
 })
 
 export const GetFileResponse = zod.unknown()
+
+
+/**
+ * Balances, invoicing, cash flow, fees and FX differences for a period, per currency. Different currencies are added together only when a conversion basis is chosen: latest (rates on the report date) or transaction_date (rates on each amount's own date). Converted figures list the rates used.
+ * @summary Dashboard figures
+ */
+export const getFinanceOverviewQueryBasisDefault = `none`;
+
+export const GetFinanceOverviewQueryParams = zod.object({
+  "from": zod.string().optional().describe('Start of the period (YYYY-MM-DD); default the first of this month'),
+  "to": zod.string().optional().describe('End of the period (YYYY-MM-DD); default the end of this month'),
+  "basis": zod.enum(['none', 'latest', 'transaction_date']).default(getFinanceOverviewQueryBasisDefault).describe('How to convert to the reporting currency; none shows each currency on its own'),
+  "asOf": zod.string().optional().describe('Report date for balances and the latest basis (YYYY-MM-DD, your local date); default the earlier of to and today')
+})
+
+export const GetFinanceOverviewResponse = zod.object({
+  "accounts": zod.array(zod.object({
+  "balance": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency at the rate on asOf, when a basis is chosen'),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "kind": zod.string(),
+  "name": zod.string()
+})),
+  "asOf": zod.iso.date().describe('Balances, and the latest basis, use rates on this date'),
+  "balances": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Money held in accounts that are not archived, per currency (currency distribution)'),
+  "basis": zod.enum(['none', 'latest', 'transaction_date']),
+  "collected": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Payments received in the period, by received date: every payment not voided, including any part left as client credit (shown as "Payments received"). The invoice summary\'s collectedThisMonth ("Applied to invoices") is only the part applied to invoices.'),
+  "expenseCount": zod.int(),
+  "expenses": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Expenses in the period, by expense date'),
+  "fees": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Fees in the period (positive amounts)'),
+  "feesBySource": zod.array(zod.object({
+  "amounts": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "count": zod.int(),
+  "key": zod.string(),
+  "label": zod.string()
+})).describe('Keys: settlement, transfer, conversion, other'),
+  "from": zod.iso.date(),
+  "fxGainLoss": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Realised FX differences in the period: positive gain, negative loss'),
+  "invoiced": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Invoices issued in the period'),
+  "invoicedCount": zod.int(),
+  "moneyIn": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Into accounts in the period, without transfers and conversions between them'),
+  "moneyOut": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Out of accounts in the period (positive amounts), fees included'),
+  "monthlyIncome": zod.array(zod.object({
+  "amounts": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "count": zod.int(),
+  "key": zod.string(),
+  "label": zod.string()
+})).describe('Payments received per month, the 12 months up to the period\'s end'),
+  "operatingSurplus": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Payments received − expenses in the period. Fees and FX differences are shown on their own and not included.'),
+  "outstanding": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Unpaid balances of issued invoices, now'),
+  "outstandingCount": zod.int(),
+  "overdue": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "overdueCount": zod.int(),
+  "ratesUsed": zod.array(zod.object({
+  "base": zod.string(),
+  "date": zod.iso.date().describe('Date of the snapshot the rate comes from'),
+  "method": zod.enum(['identity', 'direct', 'inverse', 'cross']).describe('direct: stored for this pair; inverse: 1 ÷ the opposite pair; cross: through USD'),
+  "quote": zod.string(),
+  "rate": zod.string().describe('1 base = rate quote'),
+  "source": zod.string().describe('manual, the provider\'s ID, or both for a cross rate')
+})).describe('Every rate used for converted figures'),
+  "reportingCurrency": zod.string(),
+  "revenueByClient": zod.array(zod.object({
+  "amounts": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "count": zod.int(),
+  "key": zod.string(),
+  "label": zod.string()
+})).describe('Invoiced in the period, per client (up to 20)'),
+  "revenueByProject": zod.array(zod.object({
+  "amounts": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "count": zod.int(),
+  "key": zod.string(),
+  "label": zod.string()
+})).describe('Invoiced in the period, per project (up to 20). Key "none": invoices with no project; "several": invoices billing more than one project, never split'),
+  "to": zod.iso.date()
+})
+
+
+/**
+ * @summary Reporting currency and exchange-rate provider
+ */
+export const GetFinanceSettingsResponse = zod.object({
+  "defaultBasis": zod.enum(['none', 'latest', 'transaction_date']).describe('How the dashboard and accounts convert figures to the reporting currency unless another basis is picked there; none shows each currency separately'),
+  "provider": zod.object({
+  "configured": zod.boolean().describe('false when FX_PROVIDER=none: rates are entered by hand only'),
+  "historical": zod.boolean().describe('The provider can fetch rates for past dates'),
+  "homepage": zod.string(),
+  "id": zod.string(),
+  "lastError": zod.string().optional().describe('Why the last refresh failed, if it did'),
+  "lastRateDate": zod.string().optional().describe('Date of the newest rates fetched'),
+  "lastRefreshAt": zod.iso.datetime({"offset":true}).optional(),
+  "name": zod.string(),
+  "staleAfterHours": zod.int().describe('Rates older than this are refreshed when needed')
+}),
+  "reportingCurrency": zod.string(),
+  "reportingCurrencyIsDefault": zod.boolean().describe('Not chosen yet: the default business profile\'s currency is used')
+})
+
+
+/**
+ * @summary Change the reporting currency and default conversion basis
+ */
+export const UpdateFinanceSettingsBody = zod.object({
+  "defaultBasis": zod.enum(['none', 'latest', 'transaction_date']).optional().describe('Omit to keep the current one'),
+  "reportingCurrency": zod.string()
+})
+
+export const UpdateFinanceSettingsResponse = zod.object({
+  "defaultBasis": zod.enum(['none', 'latest', 'transaction_date']).describe('How the dashboard and accounts convert figures to the reporting currency unless another basis is picked there; none shows each currency separately'),
+  "provider": zod.object({
+  "configured": zod.boolean().describe('false when FX_PROVIDER=none: rates are entered by hand only'),
+  "historical": zod.boolean().describe('The provider can fetch rates for past dates'),
+  "homepage": zod.string(),
+  "id": zod.string(),
+  "lastError": zod.string().optional().describe('Why the last refresh failed, if it did'),
+  "lastRateDate": zod.string().optional().describe('Date of the newest rates fetched'),
+  "lastRefreshAt": zod.iso.datetime({"offset":true}).optional(),
+  "name": zod.string(),
+  "staleAfterHours": zod.int().describe('Rates older than this are refreshed when needed')
+}),
+  "reportingCurrency": zod.string(),
+  "reportingCurrencyIsDefault": zod.boolean().describe('Not chosen yet: the default business profile\'s currency is used')
+})
+
+
+/**
+ * @summary Payments not yet recorded as landed in an account
+ */
+export const ListFinanceUnsettledPaymentsResponseItem = zod.object({
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "currency": zod.string(),
+  "method": zod.string(),
+  "paymentId": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "settled": zod.string(),
+  "unsettled": zod.string()
+})
+export const ListFinanceUnsettledPaymentsResponse = zod.array(ListFinanceUnsettledPaymentsResponseItem)
+
+
+/**
+ * Uses the rules in docs/financial-rules.md; may refresh from the provider when the newest rate is stale. 404 when there is no usable rate.
+ * @summary The rate used for a pair on a date
+ */
+export const ResolveFxRateQueryParams = zod.object({
+  "base": zod.string(),
+  "quote": zod.string(),
+  "date": zod.string().optional().describe('YYYY-MM-DD; default today')
+})
+
+export const ResolveFxRateResponse = zod.object({
+  "base": zod.string(),
+  "date": zod.iso.date().describe('Date of the snapshot the rate comes from'),
+  "method": zod.enum(['identity', 'direct', 'inverse', 'cross']).describe('direct: stored for this pair; inverse: 1 ÷ the opposite pair; cross: through USD'),
+  "quote": zod.string(),
+  "rate": zod.string().describe('1 base = rate quote'),
+  "source": zod.string().describe('manual, the provider\'s ID, or both for a cross rate')
+})
+
+
+/**
+ * Dated snapshots from the provider and entered by hand, newest first.
+ * @summary Stored exchange rates
+ */
+export const listFxRatesQueryLimitDefault = 50;
+export const listFxRatesQueryLimitMin = 1;
+export const listFxRatesQueryLimitMax = 200;
+
+
+
+export const ListFxRatesQueryParams = zod.object({
+  "currency": zod.string().optional().describe('Only pairs with this currency on either side'),
+  "quote": zod.string().optional().describe('Only pairs with this currency on either side as well'),
+  "source": zod.string().optional().describe('Only this source, e.g. manual'),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listFxRatesQueryLimitMin).max(listFxRatesQueryLimitMax).default(listFxRatesQueryLimitDefault)
+})
+
+export const ListFxRatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "base": zod.string(),
+  "date": zod.iso.date(),
+  "fetchedAt": zod.iso.datetime({"offset":true}),
+  "id": zod.string(),
+  "quote": zod.string(),
+  "rate": zod.string(),
+  "source": zod.string()
+})),
+  "nextCursor": zod.string().describe('Pass as cursor to get the next page; empty on the last page')
+})
+
+
+/**
+ * Saved as a new snapshot. Earlier ones are kept; for the same pair and date the newest manual rate is used.
+ * @summary Enter an exchange rate by hand
+ */
+export const AddFxRateBody = zod.object({
+  "base": zod.string(),
+  "date": zod.iso.date(),
+  "quote": zod.string(),
+  "rate": zod.string().describe('How many units of quote one unit of base buys')
+})
+
+export const AddFxRateResponse = zod.object({
+  "base": zod.string(),
+  "date": zod.iso.date(),
+  "fetchedAt": zod.iso.datetime({"offset":true}),
+  "id": zod.string(),
+  "quote": zod.string(),
+  "rate": zod.string(),
+  "source": zod.string()
+})
+
+
+/**
+ * @summary Fetch the latest rates from the provider
+ */
+export const RefreshFxRatesResponse = zod.object({
+  "at": zod.iso.datetime({"offset":true}),
+  "date": zod.iso.date().describe('The date the provider\'s rates are for'),
+  "source": zod.string(),
+  "stored": zod.int().describe('How many new snapshots were saved (0 when that day\'s rates were already stored)')
+})
 
 
 /**
@@ -3049,6 +8482,8 @@ export const ListInvoicesResponse = zod.object({
  */
 export const createInvoiceBodyChargesItemNameMax = 100;
 
+export const createInvoiceBodyChargesItemSourceMax = 200;
+
 export const createInvoiceBodyChargesMax = 20;
 
 export const createInvoiceBodyCurrencyMin = 3;
@@ -3059,6 +8494,8 @@ export const createInvoiceBodyFooterMax = 1000;
 export const createInvoiceBodyLinesItemDescriptionMax = 500;
 
 export const createInvoiceBodyLinesItemDetailsMax = 4000;
+
+export const createInvoiceBodyLinesItemSourceMax = 200;
 
 export const createInvoiceBodyLinesItemUnitMax = 30;
 
@@ -3082,7 +8519,8 @@ export const CreateInvoiceBody = zod.object({
   "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
   "charges": zod.array(zod.object({
   "amount": zod.string().describe('Decimal string in the invoice currency'),
-  "name": zod.string().max(createInvoiceBodyChargesItemNameMax)
+  "name": zod.string().max(createInvoiceBodyChargesItemNameMax),
+  "source": zod.string().max(createInvoiceBodyChargesItemSourceMax).optional().describe('Where the charge came from (expense:…). Send back what you received')
 })).max(createInvoiceBodyChargesMax).optional(),
   "clientId": zod.uuid(),
   "currency": zod.string().min(createInvoiceBodyCurrencyMin).max(createInvoiceBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then the profile\'s'),
@@ -3097,6 +8535,7 @@ export const CreateInvoiceBody = zod.object({
   "description": zod.string().max(createInvoiceBodyLinesItemDescriptionMax),
   "details": zod.string().max(createInvoiceBodyLinesItemDetailsMax).optional(),
   "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "source": zod.string().max(createInvoiceBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
   "unit": zod.string().max(createInvoiceBodyLinesItemUnitMax).optional(),
   "unitPrice": zod.string().describe('Decimal string in the invoice currency')
 })).max(createInvoiceBodyLinesMax),
@@ -3119,7 +8558,8 @@ export const CreateInvoiceResponse = zod.object({
   "chargeTotal": zod.string(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
 })),
   "clientId": zod.uuid(),
   "clientName": zod.string(),
@@ -3141,6 +8581,7 @@ export const CreateInvoiceResponse = zod.object({
   "description": zod.string(),
   "details": zod.string(),
   "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
   "unit": zod.string(),
   "unitPrice": zod.string()
 })),
@@ -3172,7 +8613,7 @@ export const CreateInvoiceResponse = zod.object({
  */
 export const GetInvoiceSummaryResponse = zod.object({
   "currencies": zod.array(zod.object({
-  "collectedThisMonth": zod.string().describe('Payments received this month and applied to invoices'),
+  "collectedThisMonth": zod.string().describe('Applied to invoices: the part of payments received this month that was applied to invoices in this currency (client credit left over is not included). The finance dashboard\'s "Payments received" is the whole payment; see docs/financial-rules.md.'),
   "currency": zod.string(),
   "issuedThisMonth": zod.string(),
   "issuedThisMonthCount": zod.int(),
@@ -3212,7 +8653,8 @@ export const GetInvoiceResponse = zod.object({
   "chargeTotal": zod.string(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
 })),
   "clientId": zod.uuid(),
   "clientName": zod.string(),
@@ -3234,6 +8676,7 @@ export const GetInvoiceResponse = zod.object({
   "description": zod.string(),
   "details": zod.string(),
   "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
   "unit": zod.string(),
   "unitPrice": zod.string()
 })),
@@ -3270,6 +8713,8 @@ export const UpdateInvoiceParams = zod.object({
 
 export const updateInvoiceBodyChargesItemNameMax = 100;
 
+export const updateInvoiceBodyChargesItemSourceMax = 200;
+
 export const updateInvoiceBodyChargesMax = 20;
 
 export const updateInvoiceBodyCurrencyMin = 3;
@@ -3280,6 +8725,8 @@ export const updateInvoiceBodyFooterMax = 1000;
 export const updateInvoiceBodyLinesItemDescriptionMax = 500;
 
 export const updateInvoiceBodyLinesItemDetailsMax = 4000;
+
+export const updateInvoiceBodyLinesItemSourceMax = 200;
 
 export const updateInvoiceBodyLinesItemUnitMax = 30;
 
@@ -3303,7 +8750,8 @@ export const UpdateInvoiceBody = zod.object({
   "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
   "charges": zod.array(zod.object({
   "amount": zod.string().describe('Decimal string in the invoice currency'),
-  "name": zod.string().max(updateInvoiceBodyChargesItemNameMax)
+  "name": zod.string().max(updateInvoiceBodyChargesItemNameMax),
+  "source": zod.string().max(updateInvoiceBodyChargesItemSourceMax).optional().describe('Where the charge came from (expense:…). Send back what you received')
 })).max(updateInvoiceBodyChargesMax).optional(),
   "clientId": zod.uuid(),
   "currency": zod.string().min(updateInvoiceBodyCurrencyMin).max(updateInvoiceBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then the profile\'s'),
@@ -3318,6 +8766,7 @@ export const UpdateInvoiceBody = zod.object({
   "description": zod.string().max(updateInvoiceBodyLinesItemDescriptionMax),
   "details": zod.string().max(updateInvoiceBodyLinesItemDetailsMax).optional(),
   "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "source": zod.string().max(updateInvoiceBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
   "unit": zod.string().max(updateInvoiceBodyLinesItemUnitMax).optional(),
   "unitPrice": zod.string().describe('Decimal string in the invoice currency')
 })).max(updateInvoiceBodyLinesMax),
@@ -3340,7 +8789,8 @@ export const UpdateInvoiceResponse = zod.object({
   "chargeTotal": zod.string(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
 })),
   "clientId": zod.uuid(),
   "clientName": zod.string(),
@@ -3362,6 +8812,7 @@ export const UpdateInvoiceResponse = zod.object({
   "description": zod.string(),
   "details": zod.string(),
   "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
   "unit": zod.string(),
   "unitPrice": zod.string()
 })),
@@ -3403,7 +8854,8 @@ export const DuplicateInvoiceResponse = zod.object({
   "chargeTotal": zod.string(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
 })),
   "clientId": zod.uuid(),
   "clientName": zod.string(),
@@ -3425,6 +8877,7 @@ export const DuplicateInvoiceResponse = zod.object({
   "description": zod.string(),
   "details": zod.string(),
   "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
   "unit": zod.string(),
   "unitPrice": zod.string()
 })),
@@ -3479,7 +8932,8 @@ export const IssueInvoiceResponse = zod.object({
   "chargeTotal": zod.string(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
 })),
   "clientId": zod.uuid(),
   "clientName": zod.string(),
@@ -3501,6 +8955,7 @@ export const IssueInvoiceResponse = zod.object({
   "description": zod.string(),
   "details": zod.string(),
   "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
   "unit": zod.string(),
   "unitPrice": zod.string()
 })),
@@ -3596,6 +9051,81 @@ export const PreviewInvoiceResponse = zod.object({
 
 
 /**
+ * The estimate it was converted from, and the work logs and expenses billed to it.
+ * @summary What an invoice was made from
+ */
+export const GetInvoiceSourcesParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetInvoiceSourcesResponse = zod.object({
+  "estimate": zod.object({
+  "id": zod.uuid(),
+  "number": zod.string()
+}).optional(),
+  "expenses": zod.array(zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})),
+  "workLogs": zod.array(zod.object({
+  "amount": zod.string().describe('quantity × rate, rounded to the currency'),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid(),
+  "projectName": zod.string(),
+  "quantity": zod.string(),
+  "rate": zod.string(),
+  "unit": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}))
+})
+
+
+/**
  * Only issued invoices without payments applied can be voided. With replace, a corrected draft copy is created too.
  * @summary Void an issued invoice
  */
@@ -3622,7 +9152,8 @@ export const VoidInvoiceResponse = zod.object({
   "chargeTotal": zod.string(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
 })),
   "clientId": zod.uuid(),
   "clientName": zod.string(),
@@ -3644,6 +9175,7 @@ export const VoidInvoiceResponse = zod.object({
   "description": zod.string(),
   "details": zod.string(),
   "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
   "unit": zod.string(),
   "unitPrice": zod.string()
 })),
@@ -3676,7 +9208,8 @@ export const VoidInvoiceResponse = zod.object({
   "chargeTotal": zod.string(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
-  "name": zod.string()
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
 })),
   "clientId": zod.uuid(),
   "clientName": zod.string(),
@@ -3698,6 +9231,7 @@ export const VoidInvoiceResponse = zod.object({
   "description": zod.string(),
   "details": zod.string(),
   "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
   "unit": zod.string(),
   "unitPrice": zod.string()
 })),
@@ -3723,6 +9257,17 @@ export const VoidInvoiceResponse = zod.object({
   "voidedAt": zod.iso.datetime({"offset":true}).nullable()
 }).optional().describe('The corrected draft, when replace was asked for')
 })
+
+
+/**
+ * The languages a business profile can use for month names in placeholders such as {month}.
+ * @summary Languages for recurring-invoice placeholders
+ */
+export const ListLocalesResponseItem = zod.object({
+  "code": zod.string(),
+  "name": zod.string()
+})
+export const ListLocalesResponse = zod.array(ListLocalesResponseItem)
 
 
 /**
@@ -4038,6 +9583,100 @@ export const RemovePaymentAllocationResponse = zod.object({
 
 
 /**
+ * @summary Where a payment landed
+ */
+export const ListFinancePaymentSettlementsParams = zod.object({
+  "id": zod.string()
+})
+
+export const ListFinancePaymentSettlementsResponse = zod.object({
+  "amount": zod.string(),
+  "currency": zod.string(),
+  "paymentId": zod.string(),
+  "settled": zod.string().describe('Recorded as landed (settlements not voided)'),
+  "settlements": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "actualRate": zod.string().describe('grossAmount ÷ paymentAmount'),
+  "amountCredited": zod.string().describe('What the account gained'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "depositTransactionId": zod.string(),
+  "expectedAmount": zod.string().describe('paymentAmount at the market rate'),
+  "fee": zod.string().describe('Kept by the bank or provider; its own fee transaction'),
+  "feeTransactionId": zod.string().optional(),
+  "fxDifference": zod.string().describe('grossAmount − expectedAmount, in the settled currency: positive is a gain, negative a loss'),
+  "grossAmount": zod.string().describe('amountCredited + fee'),
+  "id": zod.string(),
+  "marketRate": zod.string().describe('Payment currency → settled currency on the payment\'s received date'),
+  "marketRateDate": zod.iso.date(),
+  "marketRateSource": zod.string(),
+  "paymentAmount": zod.string().describe('The part of the payment that landed, in the payment\'s currency'),
+  "paymentCurrency": zod.string(),
+  "paymentId": zod.string(),
+  "settledCurrency": zod.string().describe('The account\'s currency'),
+  "settledOn": zod.iso.date(),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "unsettled": zod.string()
+})
+
+
+/**
+ * Adds a deposit of amount credited + fee to the account, a separate fee transaction, and the FX difference against the market rate on the payment's received date. Send dryRun to see the figures without saving.
+ * @summary Record where a payment landed
+ */
+export const SettleFinancePaymentParams = zod.object({
+  "id": zod.string()
+})
+
+export const settleFinancePaymentHeaderIdempotencyKeyMax = 200;
+
+
+
+export const SettleFinancePaymentHeader = zod.object({
+  "Idempotency-Key": zod.string().max(settleFinancePaymentHeaderIdempotencyKeyMax).optional().describe('Retrying with the same key and body returns the first response instead of recording twice')
+})
+
+export const SettleFinancePaymentBody = zod.object({
+  "accountId": zod.string(),
+  "amountCredited": zod.string().describe('Decimal string in the account\'s currency: what the account actually gained'),
+  "dryRun": zod.boolean().optional().describe('Work out the settlement and FX difference without saving'),
+  "fee": zod.string().optional().describe('Decimal string in the account\'s currency, kept by the bank or provider'),
+  "marketRate": zod.string().optional().describe('Payment currency → account currency on the payment\'s received date. Leave out to use the stored rate; when given it is also saved as a manual rate.'),
+  "paymentAmount": zod.string().optional().describe('The part of the payment this covers, in the payment\'s currency. Defaults to everything not yet recorded.'),
+  "settledOn": zod.iso.date().describe('When the money arrived in the account')
+})
+
+export const SettleFinancePaymentResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "actualRate": zod.string().describe('grossAmount ÷ paymentAmount'),
+  "amountCredited": zod.string().describe('What the account gained'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "depositTransactionId": zod.string(),
+  "expectedAmount": zod.string().describe('paymentAmount at the market rate'),
+  "fee": zod.string().describe('Kept by the bank or provider; its own fee transaction'),
+  "feeTransactionId": zod.string().optional(),
+  "fxDifference": zod.string().describe('grossAmount − expectedAmount, in the settled currency: positive is a gain, negative a loss'),
+  "grossAmount": zod.string().describe('amountCredited + fee'),
+  "id": zod.string(),
+  "marketRate": zod.string().describe('Payment currency → settled currency on the payment\'s received date'),
+  "marketRateDate": zod.iso.date(),
+  "marketRateSource": zod.string(),
+  "paymentAmount": zod.string().describe('The part of the payment that landed, in the payment\'s currency'),
+  "paymentCurrency": zod.string(),
+  "paymentId": zod.string(),
+  "settledCurrency": zod.string().describe('The account\'s currency'),
+  "settledOn": zod.iso.date(),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
  * Releases the payment's allocations, so the invoices it paid owe that money again. The payment stays on record with the reason.
  * @summary Void a payment
  */
@@ -4081,4 +9720,2449 @@ export const VoidPaymentResponse = zod.object({
   "updatedAt": zod.iso.datetime({"offset":true}),
   "voidReason": zod.string(),
   "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * By name, with cursor pagination. Archived projects are left out unless status=archived or all.
+ * @summary List projects
+ */
+export const listProjectsQueryQMax = 100;
+
+export const listProjectsQueryLimitDefault = 50;
+export const listProjectsQueryLimitMin = 1;
+export const listProjectsQueryLimitMax = 200;
+
+
+
+export const ListProjectsQueryParams = zod.object({
+  "client": zod.uuid().optional(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived', 'all']).optional().describe('Leave out to list every project except archived ones'),
+  "q": zod.string().max(listProjectsQueryQMax).optional().describe('Matches the project or client name'),
+  "cursor": zod.string().optional().describe('nextCursor from the previous page'),
+  "limit": zod.int().min(listProjectsQueryLimitMin).max(listProjectsQueryLimitMax).default(listProjectsQueryLimitDefault)
+})
+
+export const ListProjectsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "budget": zod.string().nullable(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "endDate": zod.iso.date().nullable(),
+  "hourlyRate": zod.string().nullable(),
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable(),
+  "startDate": zod.iso.date().nullable(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived']),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+/**
+ * @summary Create a project
+ */
+export const createProjectBodyCurrencyMax = 3;
+
+export const createProjectBodyNameMax = 200;
+
+export const createProjectBodyNotesMax = 4000;
+
+export const createProjectBodyPaymentTermsMin = 0;
+export const createProjectBodyPaymentTermsMax = 365;
+
+
+
+export const CreateProjectBody = zod.object({
+  "billingFrequency": zod.enum(['weekly', 'biweekly', 'monthly', 'quarterly', 'milestone', 'one_off']).optional().describe('How often the work is invoiced'),
+  "budget": zod.string().optional().describe('Optional budget in the project currency'),
+  "clientId": zod.uuid(),
+  "currency": zod.string().max(createProjectBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then USD'),
+  "endDate": zod.iso.date().optional(),
+  "hourlyRate": zod.string().optional().describe('Default rate for new work logs, a decimal string in the project currency'),
+  "name": zod.string().max(createProjectBodyNameMax),
+  "notes": zod.string().max(createProjectBodyNotesMax).optional().describe('Private, never printed'),
+  "paymentTerms": zod.int().min(createProjectBodyPaymentTermsMin).max(createProjectBodyPaymentTermsMax).optional().describe('Days to pay invoices billed from this project; empty uses the client\'s terms'),
+  "startDate": zod.iso.date().optional(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived']).optional().describe('Defaults to active')
+})
+
+export const CreateProjectResponse = zod.object({
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "budget": zod.string().nullable(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "endDate": zod.iso.date().nullable(),
+  "hourlyRate": zod.string().nullable(),
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable(),
+  "startDate": zod.iso.date().nullable(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived']),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a project
+ */
+export const GetProjectParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetProjectResponse = zod.object({
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "budget": zod.string().nullable(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "endDate": zod.iso.date().nullable(),
+  "hourlyRate": zod.string().nullable(),
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable(),
+  "startDate": zod.iso.date().nullable(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived']),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Set status to archived to hide it. Work already logged keeps its rate and currency.
+ * @summary Replace a project
+ */
+export const UpdateProjectParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateProjectBodyCurrencyMax = 3;
+
+export const updateProjectBodyNameMax = 200;
+
+export const updateProjectBodyNotesMax = 4000;
+
+export const updateProjectBodyPaymentTermsMin = 0;
+export const updateProjectBodyPaymentTermsMax = 365;
+
+
+
+export const UpdateProjectBody = zod.object({
+  "billingFrequency": zod.enum(['weekly', 'biweekly', 'monthly', 'quarterly', 'milestone', 'one_off']).optional().describe('How often the work is invoiced'),
+  "budget": zod.string().optional().describe('Optional budget in the project currency'),
+  "clientId": zod.uuid(),
+  "currency": zod.string().max(updateProjectBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then USD'),
+  "endDate": zod.iso.date().optional(),
+  "hourlyRate": zod.string().optional().describe('Default rate for new work logs, a decimal string in the project currency'),
+  "name": zod.string().max(updateProjectBodyNameMax),
+  "notes": zod.string().max(updateProjectBodyNotesMax).optional().describe('Private, never printed'),
+  "paymentTerms": zod.int().min(updateProjectBodyPaymentTermsMin).max(updateProjectBodyPaymentTermsMax).optional().describe('Days to pay invoices billed from this project; empty uses the client\'s terms'),
+  "startDate": zod.iso.date().optional(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived']).optional().describe('Defaults to active')
+})
+
+export const UpdateProjectResponse = zod.object({
+  "billingFrequency": zod.string().describe('weekly, biweekly, monthly, quarterly, milestone, one_off, or empty'),
+  "budget": zod.string().nullable(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "endDate": zod.iso.date().nullable(),
+  "hourlyRate": zod.string().nullable(),
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "notes": zod.string(),
+  "paymentTerms": zod.int().nullable(),
+  "startDate": zod.iso.date().nullable(),
+  "status": zod.enum(['active', 'paused', 'done', 'archived']),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Logged, billed and unbilled work, budget use, expenses, estimates and the invoices work went onto.
+ * @summary Totals for a project page
+ */
+export const GetProjectSummaryParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetProjectSummaryResponse = zod.object({
+  "budget": zod.object({
+  "amount": zod.string(),
+  "percentUsed": zod.string(),
+  "remaining": zod.string().describe('Negative when over budget'),
+  "used": zod.string().describe('Billable work logged in the project currency, billed or not')
+}).optional(),
+  "estimates": zod.array(zod.object({
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "convertedInvoiceId": zod.uuid().nullable(),
+  "currency": zod.string(),
+  "displayStatus": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date(),
+  "number": zod.string(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "status": zod.enum(['draft', 'sent', 'accepted', 'declined', 'expired']),
+  "title": zod.string(),
+  "total": zod.string(),
+  "validUntil": zod.iso.date()
+})),
+  "expenses": zod.array(zod.object({
+  "billedAmount": zod.string(),
+  "currency": zod.string(),
+  "entries": zod.int(),
+  "total": zod.string(),
+  "unbilledAmount": zod.string().describe('Billable expenses not invoiced yet')
+})),
+  "invoices": zod.array(zod.object({
+  "balance": zod.string(),
+  "currency": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "number": zod.string().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "total": zod.string()
+})),
+  "work": zod.array(zod.object({
+  "billableQuantity": zod.string(),
+  "billedAmount": zod.string().describe('Billable work already on an invoice'),
+  "currency": zod.string(),
+  "entries": zod.int(),
+  "nonBillableQuantity": zod.string(),
+  "quantity": zod.string().describe('All logged quantity, billable or not'),
+  "unbilledAmount": zod.string().describe('Billable work not invoiced yet'),
+  "unit": zod.string()
+}))
+})
+
+
+/**
+ * With a transaction: the imported copy is voided and points at it, so the money counts once, and the transaction (with its fees when includeFees) is marked reconciled. With an expense: the expense is linked to the row and the row is marked reconciled.
+ * @summary Confirm a match for an imported statement row
+ */
+export const MatchReconTransactionBody = zod.object({
+  "importedTransactionId": zod.string().describe('The imported statement row'),
+  "includeFees": zod.boolean().optional().describe('The row covers the transaction and its fees: mark the fees reconciled too'),
+  "targetId": zod.string(),
+  "targetType": zod.enum(['transaction', 'expense'])
+})
+
+export const MatchReconTransactionResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * Active and paused schedules first, by next run date; ended ones last.
+ * @summary List recurring schedules
+ */
+export const ListRecurringSchedulesQueryParams = zod.object({
+  "client": zod.uuid().optional().describe('Only this client\'s schedules')
+})
+
+export const ListRecurringSchedulesResponseItem = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+export const ListRecurringSchedulesResponse = zod.array(ListRecurringSchedulesResponseItem)
+
+
+/**
+ * From scratch: the lines, taxes and other content are validated like an invoice draft. Descriptions may use {month}, {year}, {quarter}, {period_start}, {period_end} and {date}.
+ * @summary Create a recurring schedule
+ */
+export const createRecurringScheduleBodyChargesItemNameMax = 100;
+
+export const createRecurringScheduleBodyChargesItemSourceMax = 200;
+
+export const createRecurringScheduleBodyChargesMax = 20;
+
+export const createRecurringScheduleBodyCurrencyMin = 3;
+export const createRecurringScheduleBodyCurrencyMax = 3;
+
+export const createRecurringScheduleBodyDayOfMonthMin = 1;
+export const createRecurringScheduleBodyDayOfMonthMax = 31;
+
+export const createRecurringScheduleBodyFooterMax = 1000;
+
+export const createRecurringScheduleBodyLinesItemDescriptionMax = 500;
+
+export const createRecurringScheduleBodyLinesItemDetailsMax = 4000;
+
+export const createRecurringScheduleBodyLinesItemSourceMax = 200;
+
+export const createRecurringScheduleBodyLinesItemUnitMax = 30;
+
+export const createRecurringScheduleBodyLinesMin = 1;
+export const createRecurringScheduleBodyLinesMax = 500;
+
+export const createRecurringScheduleBodyMaxRunsMin = 1;
+export const createRecurringScheduleBodyMaxRunsMax = 1000;
+
+export const createRecurringScheduleBodyNameMax = 200;
+
+export const createRecurringScheduleBodyNotesMax = 4000;
+
+export const createRecurringScheduleBodyPaymentTermsDaysMin = 0;
+export const createRecurringScheduleBodyPaymentTermsDaysMax = 365;
+
+export const createRecurringScheduleBodyReferenceMax = 200;
+
+export const createRecurringScheduleBodyTaxesItemNameMax = 100;
+
+export const createRecurringScheduleBodyTaxesMax = 10;
+
+export const createRecurringScheduleBodyTemplateIdMax = 100;
+
+export const createRecurringScheduleBodyTitleMax = 100;
+
+
+
+export const CreateRecurringScheduleBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
+  "charges": zod.array(zod.object({
+  "amount": zod.string().describe('Decimal string in the invoice currency'),
+  "name": zod.string().max(createRecurringScheduleBodyChargesItemNameMax),
+  "source": zod.string().max(createRecurringScheduleBodyChargesItemSourceMax).optional().describe('Where the charge came from (expense:…). Send back what you received')
+})).max(createRecurringScheduleBodyChargesMax).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().min(createRecurringScheduleBodyCurrencyMin).max(createRecurringScheduleBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then the profile\'s'),
+  "dayOfMonth": zod.int().min(createRecurringScheduleBodyDayOfMonthMin).max(createRecurringScheduleBodyDayOfMonthMax).optional().describe('Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date\'s day'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().optional().describe('No drafts are created after this date'),
+  "footer": zod.string().max(createRecurringScheduleBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "lastDayOfMonth": zod.boolean().optional().describe('Monthly, quarterly and yearly: run on the last day of the month instead'),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(createRecurringScheduleBodyLinesItemDescriptionMax),
+  "details": zod.string().max(createRecurringScheduleBodyLinesItemDetailsMax).optional(),
+  "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "source": zod.string().max(createRecurringScheduleBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
+  "unit": zod.string().max(createRecurringScheduleBodyLinesItemUnitMax).optional(),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency')
+})).min(createRecurringScheduleBodyLinesMin).max(createRecurringScheduleBodyLinesMax),
+  "maxRuns": zod.int().min(createRecurringScheduleBodyMaxRunsMin).max(createRecurringScheduleBodyMaxRunsMax).optional().describe('Stop after creating this many drafts'),
+  "name": zod.string().max(createRecurringScheduleBodyNameMax).optional().describe('Defaults to the client\'s name and the frequency'),
+  "notes": zod.string().max(createRecurringScheduleBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
+  "paymentTermsDays": zod.int().min(createRecurringScheduleBodyPaymentTermsDaysMin).max(createRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s'),
+  "reference": zod.string().max(createRecurringScheduleBodyReferenceMax).optional(),
+  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it'),
+  "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
+  "taxes": zod.array(zod.object({
+  "name": zod.string().max(createRecurringScheduleBodyTaxesItemNameMax),
+  "rate": zod.string().describe('Percent, 0–100')
+})).max(createRecurringScheduleBodyTaxesMax).optional(),
+  "templateId": zod.string().max(createRecurringScheduleBodyTemplateIdMax).optional(),
+  "title": zod.string().max(createRecurringScheduleBodyTitleMax).optional()
+})
+
+export const CreateRecurringScheduleResponse = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Drafts created by schedules that haven't been issued or deleted yet, newest first.
+ * @summary Drafts ready to review
+ */
+export const ListRecurringDraftsToReviewResponseItem = zod.object({
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "invoiceId": zod.uuid(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date(),
+  "scheduleId": zod.uuid(),
+  "scheduleName": zod.string(),
+  "total": zod.string()
+})
+export const ListRecurringDraftsToReviewResponse = zod.array(ListRecurringDraftsToReviewResponseItem)
+
+
+/**
+ * Copies the invoice's client, business profile, lines, rates, currency, taxes, discount, charges, terms, template, title, reference, notes and footer.
+ * @summary Repeat an invoice on a schedule
+ */
+export const createRecurringScheduleFromInvoiceBodyDayOfMonthMin = 1;
+export const createRecurringScheduleFromInvoiceBodyDayOfMonthMax = 31;
+
+export const createRecurringScheduleFromInvoiceBodyMaxRunsMin = 1;
+export const createRecurringScheduleFromInvoiceBodyMaxRunsMax = 1000;
+
+export const createRecurringScheduleFromInvoiceBodyNameMax = 200;
+
+
+
+export const CreateRecurringScheduleFromInvoiceBody = zod.object({
+  "dayOfMonth": zod.int().min(createRecurringScheduleFromInvoiceBodyDayOfMonthMin).max(createRecurringScheduleFromInvoiceBodyDayOfMonthMax).optional().describe('Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date\'s day'),
+  "endDate": zod.iso.date().optional().describe('No drafts are created after this date'),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "invoiceId": zod.uuid(),
+  "lastDayOfMonth": zod.boolean().optional().describe('Monthly, quarterly and yearly: run on the last day of the month instead'),
+  "maxRuns": zod.int().min(createRecurringScheduleFromInvoiceBodyMaxRunsMin).max(createRecurringScheduleFromInvoiceBodyMaxRunsMax).optional().describe('Stop after creating this many drafts'),
+  "name": zod.string().max(createRecurringScheduleFromInvoiceBodyNameMax).optional(),
+  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it')
+})
+
+export const CreateRecurringScheduleFromInvoiceResponse = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Creates the drafts of every active schedule due today or earlier, exactly as the hourly job does. Each period gets at most one draft, so running it again creates nothing new. Nothing is issued or sent.
+ * @summary Create due drafts now
+ */
+export const RunRecurringSchedulesResponse = zod.object({
+  "created": zod.int().describe('Drafts created'),
+  "failed": zod.int().describe('Schedules that are due but could not make a draft (see their lastError)'),
+  "invoiceIds": zod.array(zod.string()).describe('The new drafts')
+})
+
+
+/**
+ * With its recent runs.
+ * @summary Get a recurring schedule
+ */
+export const GetRecurringScheduleParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetRecurringScheduleResponse = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Replaces the timing and content. Drafts it already created are never changed.
+ * @summary Update a recurring schedule
+ */
+export const UpdateRecurringScheduleParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateRecurringScheduleBodyChargesItemNameMax = 100;
+
+export const updateRecurringScheduleBodyChargesItemSourceMax = 200;
+
+export const updateRecurringScheduleBodyChargesMax = 20;
+
+export const updateRecurringScheduleBodyCurrencyMin = 3;
+export const updateRecurringScheduleBodyCurrencyMax = 3;
+
+export const updateRecurringScheduleBodyDayOfMonthMin = 1;
+export const updateRecurringScheduleBodyDayOfMonthMax = 31;
+
+export const updateRecurringScheduleBodyFooterMax = 1000;
+
+export const updateRecurringScheduleBodyLinesItemDescriptionMax = 500;
+
+export const updateRecurringScheduleBodyLinesItemDetailsMax = 4000;
+
+export const updateRecurringScheduleBodyLinesItemSourceMax = 200;
+
+export const updateRecurringScheduleBodyLinesItemUnitMax = 30;
+
+export const updateRecurringScheduleBodyLinesMin = 1;
+export const updateRecurringScheduleBodyLinesMax = 500;
+
+export const updateRecurringScheduleBodyMaxRunsMin = 1;
+export const updateRecurringScheduleBodyMaxRunsMax = 1000;
+
+export const updateRecurringScheduleBodyNameMax = 200;
+
+export const updateRecurringScheduleBodyNotesMax = 4000;
+
+export const updateRecurringScheduleBodyPaymentTermsDaysMin = 0;
+export const updateRecurringScheduleBodyPaymentTermsDaysMax = 365;
+
+export const updateRecurringScheduleBodyReferenceMax = 200;
+
+export const updateRecurringScheduleBodyTaxesItemNameMax = 100;
+
+export const updateRecurringScheduleBodyTaxesMax = 10;
+
+export const updateRecurringScheduleBodyTemplateIdMax = 100;
+
+export const updateRecurringScheduleBodyTitleMax = 100;
+
+
+
+export const UpdateRecurringScheduleBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
+  "charges": zod.array(zod.object({
+  "amount": zod.string().describe('Decimal string in the invoice currency'),
+  "name": zod.string().max(updateRecurringScheduleBodyChargesItemNameMax),
+  "source": zod.string().max(updateRecurringScheduleBodyChargesItemSourceMax).optional().describe('Where the charge came from (expense:…). Send back what you received')
+})).max(updateRecurringScheduleBodyChargesMax).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().min(updateRecurringScheduleBodyCurrencyMin).max(updateRecurringScheduleBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then the profile\'s'),
+  "dayOfMonth": zod.int().min(updateRecurringScheduleBodyDayOfMonthMin).max(updateRecurringScheduleBodyDayOfMonthMax).optional().describe('Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date\'s day'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().optional().describe('No drafts are created after this date'),
+  "footer": zod.string().max(updateRecurringScheduleBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "lastDayOfMonth": zod.boolean().optional().describe('Monthly, quarterly and yearly: run on the last day of the month instead'),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(updateRecurringScheduleBodyLinesItemDescriptionMax),
+  "details": zod.string().max(updateRecurringScheduleBodyLinesItemDetailsMax).optional(),
+  "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "source": zod.string().max(updateRecurringScheduleBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
+  "unit": zod.string().max(updateRecurringScheduleBodyLinesItemUnitMax).optional(),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency')
+})).min(updateRecurringScheduleBodyLinesMin).max(updateRecurringScheduleBodyLinesMax),
+  "maxRuns": zod.int().min(updateRecurringScheduleBodyMaxRunsMin).max(updateRecurringScheduleBodyMaxRunsMax).optional().describe('Stop after creating this many drafts'),
+  "name": zod.string().max(updateRecurringScheduleBodyNameMax).optional().describe('Defaults to the client\'s name and the frequency'),
+  "notes": zod.string().max(updateRecurringScheduleBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
+  "paymentTermsDays": zod.int().min(updateRecurringScheduleBodyPaymentTermsDaysMin).max(updateRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s'),
+  "reference": zod.string().max(updateRecurringScheduleBodyReferenceMax).optional(),
+  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it'),
+  "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
+  "taxes": zod.array(zod.object({
+  "name": zod.string().max(updateRecurringScheduleBodyTaxesItemNameMax),
+  "rate": zod.string().describe('Percent, 0–100')
+})).max(updateRecurringScheduleBodyTaxesMax).optional(),
+  "templateId": zod.string().max(updateRecurringScheduleBodyTemplateIdMax).optional(),
+  "title": zod.string().max(updateRecurringScheduleBodyTitleMax).optional()
+})
+
+export const UpdateRecurringScheduleResponse = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * It creates no more drafts. Drafts it made are kept.
+ * @summary End a schedule
+ */
+export const EndRecurringScheduleParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const EndRecurringScheduleResponse = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * No drafts are created until it is resumed.
+ * @summary Pause a schedule
+ */
+export const PauseRecurringScheduleParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const PauseRecurringScheduleResponse = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Periods that passed while it was paused are skipped.
+ * @summary Resume a schedule
+ */
+export const ResumeRecurringScheduleParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ResumeRecurringScheduleResponse = zod.object({
+  "businessProfileId": zod.uuid(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "dayOfMonth": zod.int().nullable(),
+  "description": zod.string().describe('When it runs, e.g. Monthly on day 1'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional(),
+  "endDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "id": zod.uuid(),
+  "lastDayOfMonth": zod.boolean(),
+  "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
+  "lines": zod.array(zod.object({
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string().describe('Exactly as it is copied onto each draft')
+})),
+  "maxRuns": zod.int().nullable(),
+  "name": zod.string(),
+  "nextLinePreview": zod.array(zod.string()).describe('Line descriptions of the next draft with placeholders filled in'),
+  "nextPeriodEnd": zod.iso.date().nullable(),
+  "nextPeriodStart": zod.iso.date().nullable(),
+  "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
+  "notes": zod.string(),
+  "paymentTermsDays": zod.int(),
+  "reference": zod.string(),
+  "runs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable().describe('Null when the draft was deleted'),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "periodEnd": zod.iso.date(),
+  "periodStart": zod.iso.date(),
+  "runDate": zod.iso.date()
+})).describe('Recent periods, newest first (only on single-schedule responses)'),
+  "runsCreated": zod.int().describe('Drafts created so far'),
+  "sourceInvoiceId": zod.uuid().nullable(),
+  "startDate": zod.iso.date(),
+  "status": zod.enum(['active', 'paused', 'ended']),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxes": zod.array(zod.object({
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string().describe('The total of each draft'),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Income (payments received) and expenses by month, client and project, operating surplus, FX gains and losses, fees by type and unpaid invoices by age. Figures are per currency; different currencies are added together only when a conversion basis is chosen, and then every rate used is listed.
+ * @summary Finance reports for a period
+ */
+export const getReportFinanceQueryBasisDefault = `none`;
+
+export const GetReportFinanceQueryParams = zod.object({
+  "from": zod.string().optional().describe('Start of the period (YYYY-MM-DD); default the first of this month'),
+  "to": zod.string().optional().describe('End of the period (YYYY-MM-DD); default the end of this month'),
+  "basis": zod.enum(['none', 'latest', 'transaction_date']).default(getReportFinanceQueryBasisDefault).describe('How to convert to the reporting currency; none shows each currency on its own'),
+  "asOf": zod.string().optional().describe('Report date for aging and the latest basis (YYYY-MM-DD, your local date); default the earlier of to and today')
+})
+
+export const GetReportFinanceResponse = zod.object({
+  "aging": zod.array(zod.object({
+  "amounts": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "count": zod.int(),
+  "key": zod.enum(['current', '1-30', '31-60', '61-90', '90+']),
+  "label": zod.string()
+})).describe('Outstanding by days past due on asOf; invoices without a due date are current'),
+  "asOf": zod.iso.date().describe('Aging and the latest basis use this date'),
+  "basis": zod.enum(['none', 'latest', 'transaction_date']),
+  "byClient": zod.array(zod.object({
+  "expenseCount": zod.int(),
+  "expenses": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "income": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "incomeCount": zod.int().describe('Payments counted'),
+  "key": zod.string(),
+  "label": zod.string(),
+  "surplus": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('income − expenses')
+})).describe('Key "none": expenses with no client'),
+  "byMonth": zod.array(zod.object({
+  "expenseCount": zod.int(),
+  "expenses": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "income": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "incomeCount": zod.int().describe('Payments counted'),
+  "key": zod.string(),
+  "label": zod.string(),
+  "surplus": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('income − expenses')
+})).describe('Every month of the period, oldest first'),
+  "byProject": zod.array(zod.object({
+  "expenseCount": zod.int(),
+  "expenses": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "income": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "incomeCount": zod.int().describe('Payments counted'),
+  "key": zod.string(),
+  "label": zod.string(),
+  "surplus": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('income − expenses')
+})).describe('Keys "none" (no project), "several" (invoices billing more than one project) and "unapplied" (payments not applied to an invoice)'),
+  "expenseCount": zod.int(),
+  "expenses": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "fees": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Fees taken out of accounts (positive amounts)'),
+  "feesByType": zod.array(zod.object({
+  "amounts": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}),
+  "count": zod.int(),
+  "key": zod.string(),
+  "label": zod.string()
+})).describe('Keys: settlement, transfer, conversion, other'),
+  "from": zod.iso.date(),
+  "fxDifferences": zod.array(zod.object({
+  "accountName": zod.string(),
+  "actualRate": zod.string(),
+  "amount": zod.string().describe('Positive gain, negative loss'),
+  "clientName": zod.string(),
+  "currency": zod.string().describe('The settlement currency'),
+  "date": zod.iso.date(),
+  "marketRate": zod.string(),
+  "marketRateDate": zod.iso.date(),
+  "marketRateSource": zod.string(),
+  "paymentAmount": zod.string(),
+  "paymentCurrency": zod.string(),
+  "paymentId": zod.string()
+})).describe('Newest first, at most 200'),
+  "fxGainLoss": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Realised FX differences: positive gain, negative loss'),
+  "income": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Payments received in the period'),
+  "incomeCount": zod.int(),
+  "operatingSurplus": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('income − expenses'),
+  "outstanding": zod.object({
+  "byCurrency": zod.array(zod.object({
+  "amount": zod.string(),
+  "converted": zod.string().optional().describe('In the reporting currency, on the chosen basis. Empty when no basis is chosen or a rate is missing.'),
+  "currency": zod.string(),
+  "share": zod.string().optional().describe('Percent of the converted total, when the total is complete')
+})),
+  "converted": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional()
+}).describe('Unpaid balances of invoices issued on or before asOf'),
+  "ratesUsed": zod.array(zod.object({
+  "base": zod.string(),
+  "date": zod.iso.date().describe('Date of the snapshot the rate comes from'),
+  "method": zod.enum(['identity', 'direct', 'inverse', 'cross']).describe('direct: stored for this pair; inverse: 1 ÷ the opposite pair; cross: through USD'),
+  "quote": zod.string(),
+  "rate": zod.string().describe('1 base = rate quote'),
+  "source": zod.string().describe('manual, the provider\'s ID, or both for a cross rate')
+})),
+  "reportingCurrency": zod.string(),
+  "to": zod.iso.date()
+})
+
+
+/**
+ * One row per group and currency, a converted total row per group when a basis is chosen, and the rates used. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download a report as CSV
+ */
+export const downloadReportCsvQueryBasisDefault = `none`;
+
+export const DownloadReportCsvQueryParams = zod.object({
+  "from": zod.string().optional().describe('Start of the period (YYYY-MM-DD); default the first of this month'),
+  "to": zod.string().optional().describe('End of the period (YYYY-MM-DD); default the end of this month'),
+  "basis": zod.enum(['none', 'latest', 'transaction_date']).default(downloadReportCsvQueryBasisDefault).describe('How to convert to the reporting currency; none shows each currency on its own'),
+  "asOf": zod.string().optional().describe('Report date for aging and the latest basis (YYYY-MM-DD, your local date); default the earlier of to and today'),
+  "report": zod.enum(['months', 'clients', 'projects', 'fx', 'fees', 'aging'])
+})
+
+export const DownloadReportCsvResponse = zod.unknown()
+
+
+/**
+ * Voids its deposit and fee transactions and its FX difference. The payment itself is unchanged.
+ * @summary Void a settlement
+ */
+export const VoidFinanceSettlementParams = zod.object({
+  "id": zod.string()
+})
+
+export const voidFinanceSettlementBodyReasonMax = 500;
+
+
+
+export const VoidFinanceSettlementBody = zod.object({
+  "reason": zod.string().max(voidFinanceSettlementBodyReasonMax).optional().describe('Why, e.g. "Entered twice"')
+})
+
+export const VoidFinanceSettlementResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "actualRate": zod.string().describe('grossAmount ÷ paymentAmount'),
+  "amountCredited": zod.string().describe('What the account gained'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "depositTransactionId": zod.string(),
+  "expectedAmount": zod.string().describe('paymentAmount at the market rate'),
+  "fee": zod.string().describe('Kept by the bank or provider; its own fee transaction'),
+  "feeTransactionId": zod.string().optional(),
+  "fxDifference": zod.string().describe('grossAmount − expectedAmount, in the settled currency: positive is a gain, negative a loss'),
+  "grossAmount": zod.string().describe('amountCredited + fee'),
+  "id": zod.string(),
+  "marketRate": zod.string().describe('Payment currency → settled currency on the payment\'s received date'),
+  "marketRateDate": zod.iso.date(),
+  "marketRateSource": zod.string(),
+  "paymentAmount": zod.string().describe('The part of the payment that landed, in the payment\'s currency'),
+  "paymentCurrency": zod.string(),
+  "paymentId": zod.string(),
+  "settledCurrency": zod.string().describe('The account\'s currency'),
+  "settledOn": zod.iso.date(),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * Money in or out of an account, entered by hand. Transfers, conversions and client payments have their own endpoints.
+ * @summary Record a transaction
+ */
+export const recordFinanceTransactionHeaderIdempotencyKeyMax = 200;
+
+
+
+export const RecordFinanceTransactionHeader = zod.object({
+  "Idempotency-Key": zod.string().max(recordFinanceTransactionHeaderIdempotencyKeyMax).optional().describe('Retrying with the same key and body returns the first response instead of recording twice')
+})
+
+export const recordFinanceTransactionBodyCategoryMax = 100;
+
+export const recordFinanceTransactionBodyCounterpartyMax = 200;
+
+export const recordFinanceTransactionBodyDescriptionMax = 500;
+
+
+
+export const RecordFinanceTransactionBody = zod.object({
+  "accountId": zod.string(),
+  "amount": zod.string().describe('Signed decimal string in the account\'s currency: deposits positive, withdrawals and fees negative, adjustments either'),
+  "category": zod.string().max(recordFinanceTransactionBodyCategoryMax).optional(),
+  "counterparty": zod.string().max(recordFinanceTransactionBodyCounterpartyMax).optional(),
+  "description": zod.string().max(recordFinanceTransactionBodyDescriptionMax).optional(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment']),
+  "occurredOn": zod.iso.date(),
+  "relatedTransactionId": zod.string().optional().describe('For a fee: the deposit, transfer or conversion transaction it was charged on (same account)')
+})
+
+export const RecordFinanceTransactionResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Get a transaction with what it is linked to
+ */
+export const GetFinanceTransactionParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetFinanceTransactionResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversion": zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "destinationAmount": zod.string(),
+  "destinationCurrency": zod.string(),
+  "fee": zod.string().describe('In the source currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().describe('Actual rate: destination ÷ source'),
+  "sourceAmount": zod.string(),
+  "sourceCurrency": zod.string(),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+}).optional(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "expenseId": zod.string().optional().describe('The expense this transaction paid, if linked'),
+  "fees": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})).describe('Fee transactions charged on this one'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedBy": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})).describe('Imported statement rows reconciled with this transaction'),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "rawRow": zod.object({
+  "headers": zod.array(zod.string()),
+  "row": zod.int().describe('Data row number in the file: 1 is the first row below the header'),
+  "values": zod.array(zod.string())
+}).optional().describe('For imported rows: the statement row exactly as it was in the file'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "settlement": zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "actualRate": zod.string().describe('grossAmount ÷ paymentAmount'),
+  "amountCredited": zod.string().describe('What the account gained'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "depositTransactionId": zod.string(),
+  "expectedAmount": zod.string().describe('paymentAmount at the market rate'),
+  "fee": zod.string().describe('Kept by the bank or provider; its own fee transaction'),
+  "feeTransactionId": zod.string().optional(),
+  "fxDifference": zod.string().describe('grossAmount − expectedAmount, in the settled currency: positive is a gain, negative a loss'),
+  "grossAmount": zod.string().describe('amountCredited + fee'),
+  "id": zod.string(),
+  "marketRate": zod.string().describe('Payment currency → settled currency on the payment\'s received date'),
+  "marketRateDate": zod.iso.date(),
+  "marketRateSource": zod.string(),
+  "paymentAmount": zod.string().describe('The part of the payment that landed, in the payment\'s currency'),
+  "paymentCurrency": zod.string(),
+  "paymentId": zod.string(),
+  "settledCurrency": zod.string().describe('The account\'s currency'),
+  "settledOn": zod.iso.date(),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+}).optional(),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transfer": zod.object({
+  "amountIn": zod.string().describe('Added to the destination account, in its currency'),
+  "amountOut": zod.string().describe('Taken from the source account, in its currency'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "fee": zod.string().describe('Charged on the source account, in its currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "fromCurrency": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().optional().describe('amountIn ÷ amountOut when the currencies differ'),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "toCurrency": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+}).optional(),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Edit a transaction entered by hand
+ */
+export const UpdateFinanceTransactionParams = zod.object({
+  "id": zod.string()
+})
+
+export const updateFinanceTransactionBodyCategoryMax = 100;
+
+export const updateFinanceTransactionBodyCounterpartyMax = 200;
+
+export const updateFinanceTransactionBodyDescriptionMax = 500;
+
+
+
+export const UpdateFinanceTransactionBody = zod.object({
+  "amount": zod.string().describe('Signed decimal string in the account\'s currency'),
+  "category": zod.string().max(updateFinanceTransactionBodyCategoryMax).optional(),
+  "counterparty": zod.string().max(updateFinanceTransactionBodyCounterpartyMax).optional(),
+  "description": zod.string().max(updateFinanceTransactionBodyDescriptionMax).optional(),
+  "occurredOn": zod.iso.date()
+})
+
+export const UpdateFinanceTransactionResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * The expense takes the transaction's date, amount and currency and is linked to it. An imported statement row used this way is reconciled.
+ * @summary Make an expense from money that left an account
+ */
+export const CreateReconExpenseParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const createReconExpenseBodyCategoryMax = 100;
+
+export const createReconExpenseBodyDescriptionMax = 500;
+
+export const createReconExpenseBodyVendorMax = 200;
+
+
+
+export const CreateReconExpenseBody = zod.object({
+  "billable": zod.boolean().optional(),
+  "category": zod.string().max(createReconExpenseBodyCategoryMax).optional(),
+  "clientId": zod.uuid().optional(),
+  "description": zod.string().max(createReconExpenseBodyDescriptionMax).optional().describe('Defaults to the transaction\'s description'),
+  "projectId": zod.uuid().optional(),
+  "vendor": zod.string().max(createReconExpenseBodyVendorMax).optional().describe('Defaults to the transaction\'s counterparty')
+})
+
+export const CreateReconExpenseResponse = zod.object({
+  "amount": zod.string(),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "billedAs": zod.union([zod.literal('line'),zod.literal('charge'),zod.literal(null)]).nullable(),
+  "category": zod.string(),
+  "clientId": zod.uuid().nullable(),
+  "clientName": zod.string().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid().nullable(),
+  "projectName": zod.string().nullable(),
+  "receipts": zod.array(zod.object({
+  "addedAt": zod.iso.datetime({"offset":true}),
+  "contentType": zod.enum(['application/pdf', 'image/png', 'image/jpeg']),
+  "filename": zod.string(),
+  "id": zod.uuid(),
+  "sizeBytes": zod.int(),
+  "url": zod.string().describe('Download link (GET /api/v1/files/{id})')
+})),
+  "transaction": zod.object({
+  "accountId": zod.uuid(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed (money out is negative), in the account\'s currency'),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "transactionId": zod.uuid(),
+  "voided": zod.boolean()
+}).optional().describe('The account transaction that paid this expense, when linked'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "vendor": zod.string()
+})
+
+
+/**
+ * For an imported row with nothing in the books, or a transaction you recorded that is on the statement.
+ * @summary Mark a transaction reconciled
+ */
+export const ConfirmReconTransactionParams = zod.object({
+  "id": zod.string()
+})
+
+export const ConfirmReconTransactionResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * For a matched pair (pass either side) the imported row is restored and the record is no longer reconciled.
+ * @summary Undo a reconciliation
+ */
+export const UndoReconTransactionParams = zod.object({
+  "id": zod.string()
+})
+
+export const UndoReconTransactionResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * Also voids fees charged on it. Transactions made by a transfer, conversion or settlement are voided through that record.
+ * @summary Void a transaction entered by hand
+ */
+export const VoidFinanceTransactionParams = zod.object({
+  "id": zod.string()
+})
+
+export const voidFinanceTransactionBodyReasonMax = 500;
+
+
+
+export const VoidFinanceTransactionBody = zod.object({
+  "reason": zod.string().max(voidFinanceTransactionBodyReasonMax).optional().describe('Why, e.g. "Entered twice"')
+})
+
+export const VoidFinanceTransactionResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Move money between two accounts
+ */
+export const recordFinanceTransferHeaderIdempotencyKeyMax = 200;
+
+
+
+export const RecordFinanceTransferHeader = zod.object({
+  "Idempotency-Key": zod.string().max(recordFinanceTransferHeaderIdempotencyKeyMax).optional().describe('Retrying with the same key and body returns the first response instead of recording twice')
+})
+
+export const recordFinanceTransferBodyDescriptionMax = 500;
+
+
+
+export const RecordFinanceTransferBody = zod.object({
+  "amountIn": zod.string().optional().describe('Decimal string in the destination account\'s currency. Required when the currencies differ; defaults to amountOut when they match.'),
+  "amountOut": zod.string().describe('Decimal string in the source account\'s currency'),
+  "description": zod.string().max(recordFinanceTransferBodyDescriptionMax).optional(),
+  "fee": zod.string().optional().describe('Decimal string in the source account\'s currency'),
+  "fromAccountId": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "toAccountId": zod.string()
+})
+
+export const RecordFinanceTransferResponse = zod.object({
+  "amountIn": zod.string().describe('Added to the destination account, in its currency'),
+  "amountOut": zod.string().describe('Taken from the source account, in its currency'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "fee": zod.string().describe('Charged on the source account, in its currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "fromCurrency": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().optional().describe('amountIn ÷ amountOut when the currencies differ'),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "toCurrency": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Get a transfer
+ */
+export const GetFinanceTransferParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetFinanceTransferResponse = zod.object({
+  "amountIn": zod.string().describe('Added to the destination account, in its currency'),
+  "amountOut": zod.string().describe('Taken from the source account, in its currency'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "fee": zod.string().describe('Charged on the source account, in its currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "fromCurrency": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().optional().describe('amountIn ÷ amountOut when the currencies differ'),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "toCurrency": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Void a transfer and its transactions
+ */
+export const VoidFinanceTransferParams = zod.object({
+  "id": zod.string()
+})
+
+export const voidFinanceTransferBodyReasonMax = 500;
+
+
+
+export const VoidFinanceTransferBody = zod.object({
+  "reason": zod.string().max(voidFinanceTransferBodyReasonMax).optional().describe('Why, e.g. "Entered twice"')
+})
+
+export const VoidFinanceTransferResponse = zod.object({
+  "amountIn": zod.string().describe('Added to the destination account, in its currency'),
+  "amountOut": zod.string().describe('Taken from the source account, in its currency'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "description": zod.string(),
+  "fee": zod.string().describe('Charged on the source account, in its currency; its own fee transaction'),
+  "fromAccountId": zod.string(),
+  "fromAccountName": zod.string(),
+  "fromCurrency": zod.string(),
+  "id": zod.string(),
+  "occurredOn": zod.iso.date(),
+  "rate": zod.string().optional().describe('amountIn ÷ amountOut when the currencies differ'),
+  "toAccountId": zod.string(),
+  "toAccountName": zod.string(),
+  "toCurrency": zod.string(),
+  "transactions": zod.array(zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "amount": zod.string().describe('Signed: money in is positive, money out negative'),
+  "balanceAfter": zod.string().optional().describe('Account balance after this transaction (account lists only; empty for voided ones)'),
+  "bankImportId": zod.string().optional(),
+  "category": zod.string(),
+  "conversionId": zod.string().optional(),
+  "counterparty": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string().describe('The account\'s currency'),
+  "description": zod.string(),
+  "editable": zod.boolean().describe('Entered by hand, so it can be edited or voided on its own'),
+  "id": zod.string(),
+  "kind": zod.enum(['deposit', 'withdrawal', 'fee', 'adjustment', 'transfer', 'conversion']),
+  "matchedTransactionId": zod.string().optional().describe('For an imported row reconciled with a record already in the books: that record\'s transaction. The imported copy is voided so the money counts once.'),
+  "occurredOn": zod.iso.date(),
+  "paymentId": zod.string().optional().describe('The client payment this deposit or fee belongs to'),
+  "reconciled": zod.boolean().describe('Checked against the bank statement'),
+  "reconciledAt": zod.iso.datetime({"offset":true}).optional(),
+  "reference": zod.string().describe('The statement\'s reference, for imported rows'),
+  "relatedTransactionId": zod.string().optional().describe('For fees: the transaction the fee was charged on'),
+  "source": zod.enum(['entered', 'import']).describe('entered: recorded in the app; import: a row of an imported bank statement'),
+  "statementBalance": zod.string().optional().describe('The running balance the statement showed after this row, when it had one'),
+  "transferId": zod.string().optional(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * Newest first, with totals per unit and currency for the whole filtered set (use from/to for a week).
+ * @summary List work logs
+ */
+export const listWorkLogsQueryLimitDefault = 100;
+export const listWorkLogsQueryLimitMin = 1;
+export const listWorkLogsQueryLimitMax = 200;
+
+
+
+export const ListWorkLogsQueryParams = zod.object({
+  "project": zod.uuid().optional(),
+  "client": zod.uuid().optional(),
+  "invoice": zod.uuid().optional().describe('Work billed to this invoice'),
+  "from": zod.iso.date().optional(),
+  "to": zod.iso.date().optional(),
+  "billed": zod.enum(['billed', 'unbilled']).optional().describe('unbilled = billable and not on an invoice yet'),
+  "cursor": zod.string().optional(),
+  "limit": zod.int().min(listWorkLogsQueryLimitMin).max(listWorkLogsQueryLimitMax).default(listWorkLogsQueryLimitDefault)
+})
+
+export const ListWorkLogsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "amount": zod.string().describe('quantity × rate, rounded to the currency'),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid(),
+  "projectName": zod.string(),
+  "quantity": zod.string(),
+  "rate": zod.string(),
+  "unit": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "nextCursor": zod.string().nullable(),
+  "totals": zod.array(zod.object({
+  "billableAmount": zod.string(),
+  "billableQuantity": zod.string(),
+  "currency": zod.string(),
+  "entries": zod.int(),
+  "quantity": zod.string(),
+  "unbilledAmount": zod.string(),
+  "unit": zod.string()
+}))
+})
+
+
+/**
+ * @summary Log work
+ */
+export const createWorkLogBodyDescriptionMax = 500;
+
+export const createWorkLogBodyUnitMax = 30;
+
+
+
+export const CreateWorkLogBody = zod.object({
+  "billable": zod.boolean().optional().describe('Defaults to true'),
+  "date": zod.iso.date(),
+  "description": zod.string().max(createWorkLogBodyDescriptionMax).optional(),
+  "projectId": zod.uuid(),
+  "quantity": zod.string().describe('Hours as a decimal (1.5) or h:mm (1:30), or a quantity of another unit'),
+  "rate": zod.string().optional().describe('Per unit, in the project currency. Defaults to the project\'s hourly rate'),
+  "unit": zod.string().max(createWorkLogBodyUnitMax).optional().describe('Defaults to hrs')
+})
+
+export const CreateWorkLogResponse = zod.object({
+  "amount": zod.string().describe('quantity × rate, rounded to the currency'),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid(),
+  "projectName": zod.string(),
+  "quantity": zod.string(),
+  "rate": zod.string(),
+  "unit": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Creates an invoice draft with the project's or client's billable, unbilled work as lines and marks the work billed. Deleting the draft unbills the work again.
+ * @summary Bill unbilled work
+ */
+export const billWorkLogsBodyCurrencyMax = 3;
+
+export const billWorkLogsBodyWorkLogIdsMax = 1000;
+
+
+
+export const BillWorkLogsBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
+  "clientId": zod.uuid().optional().describe('Bill all of this client\'s projects (when no project is given)'),
+  "currency": zod.string().max(billWorkLogsBodyCurrencyMax).optional().describe('Needed only when the work is in more than one currency'),
+  "groupBy": zod.enum(['project', 'entry']).optional().describe('project (default): one line per project, unit and rate; entry: one line per entry'),
+  "projectId": zod.uuid().optional().describe('Bill this project\'s work'),
+  "to": zod.iso.date().optional().describe('Only work logged on or before this date'),
+  "workLogIds": zod.array(zod.string()).max(billWorkLogsBodyWorkLogIdsMax).optional().describe('Only these entries; all must be billable and unbilled')
+})
+
+export const BillWorkLogsResponse = zod.object({
+  "invoice": zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "source": zod.string().optional().describe('Where the charge came from; see InvoiceChargeInput.source')
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "source": zod.string().optional().describe('Where the line came from; see InvoiceLineInput.source'),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+}),
+  "workLogIds": zod.array(zod.string()).describe('The entries now billed to the invoice')
+})
+
+
+/**
+ * Archived, not erased. Billed work can't be removed (409).
+ * @summary Remove a work log
+ */
+export const DeleteWorkLogParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteWorkLogResponse = zod.void()
+
+
+/**
+ * Billed work can't change (409) until it is unbilled.
+ * @summary Replace a work log
+ */
+export const UpdateWorkLogParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateWorkLogBodyDescriptionMax = 500;
+
+export const updateWorkLogBodyUnitMax = 30;
+
+
+
+export const UpdateWorkLogBody = zod.object({
+  "billable": zod.boolean().optional().describe('Defaults to true'),
+  "date": zod.iso.date(),
+  "description": zod.string().max(updateWorkLogBodyDescriptionMax).optional(),
+  "projectId": zod.uuid(),
+  "quantity": zod.string().describe('Hours as a decimal (1.5) or h:mm (1:30), or a quantity of another unit'),
+  "rate": zod.string().optional().describe('Per unit, in the project currency. Defaults to the project\'s hourly rate'),
+  "unit": zod.string().max(updateWorkLogBodyUnitMax).optional().describe('Defaults to hrs')
+})
+
+export const UpdateWorkLogResponse = zod.object({
+  "amount": zod.string().describe('quantity × rate, rounded to the currency'),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid(),
+  "projectName": zod.string(),
+  "quantity": zod.string(),
+  "rate": zod.string(),
+  "unit": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Only while the invoice is a draft or void. By default the entry's line is also removed from the draft (a line grouping several entries is recalculated, or removed when none are left), in the same transaction. Send removeLine: false to leave the draft's lines alone.
+ * @summary Take work off its invoice
+ */
+export const UnbillWorkLogParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const UnbillWorkLogBody = zod.object({
+  "removeLine": zod.boolean().optional().describe('Also remove (or, for a grouped line, recalculate) the line it produced on the draft. Default true. Ignored when the invoice is void')
+}).describe('Optional')
+
+export const UnbillWorkLogResponse = zod.object({
+  "invoiceId": zod.uuid(),
+  "line": zod.enum(['removed', 'updated', 'kept', 'not_found']).describe('What happened to the draft line the entry produced'),
+  "workLog": zod.object({
+  "amount": zod.string().describe('quantity × rate, rounded to the currency'),
+  "billable": zod.boolean(),
+  "billed": zod.boolean(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "date": zod.iso.date(),
+  "description": zod.string(),
+  "id": zod.uuid(),
+  "invoiceId": zod.uuid().nullable(),
+  "invoiceNumber": zod.string().nullable(),
+  "invoiceStatus": zod.union([zod.literal('draft'),zod.literal('issued'),zod.literal('void'),zod.literal(null)]).nullable(),
+  "projectId": zod.uuid(),
+  "projectName": zod.string(),
+  "quantity": zod.string(),
+  "rate": zod.string(),
+  "unit": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
 })

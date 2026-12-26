@@ -123,19 +123,226 @@ func Validate(s Spec) []Issue {
 		}
 	}
 
-	for i, d := range s.Decorations {
-		for _, col := range []string{d.Fill, d.Stroke} {
-			if col != "" && !hexRe.MatchString(col) && !slices.Contains(colorTokens, col) {
-				add(SeverityError, fmt.Sprintf("decorations[%d]", i), "%q is not a colour token or #RRGGBB", col)
+	out = append(out, checkDecorations(s)...)
+
+	palettes := []struct {
+		path   string
+		colors Colors
+	}{{"theme.colors", s.Theme.Colors}}
+	if s.Variants != nil && s.Variants.Dark != nil {
+		palettes = append(palettes, struct {
+			path   string
+			colors Colors
+		}{"variants.dark.colors", s.Variants.Dark.Colors})
+	}
+	for _, p := range palettes {
+		out = append(out, checkContrast(p.path, p.colors)...)
+	}
+
+	// Style overrides: text on its own background must stay readable in
+	// every colour variant.
+	for _, id := range sortedKeys(s.Components) {
+		st := s.Components[id].Style
+		if st == nil || (st.Color == "" && st.Fill == "") {
+			continue
+		}
+		path := "components." + id + ".style"
+		fg, bg := st.Color, st.Fill
+		if fg == "" {
+			fg = "text"
+		}
+		if bg == "" {
+			bg = "background"
+		}
+		for _, p := range palettes {
+			r, ok := ContrastRatio(p.colors.token(fg), p.colors.token(bg))
+			if !ok {
+				continue
+			}
+			where := ""
+			if p.path != "theme.colors" {
+				where = " in the dark variant"
+			}
+			switch {
+			case r < 3:
+				add(SeverityError, path, "%s text on %s is %.1f:1 contrast%s; pick colours at least 3:1 apart", fg, bg, r, where)
+			case r < 4.5:
+				add(SeverityWarning, path, "%s text on %s is %.1f:1 contrast%s; 4.5:1 or more reads better", fg, bg, r, where)
 			}
 		}
 	}
+	return out
+}
 
-	out = append(out, checkContrast("theme.colors", s.Theme.Colors)...)
-	if s.Variants != nil && s.Variants.Dark != nil {
-		out = append(out, checkContrast("variants.dark.colors", s.Variants.Dark.Colors)...)
+// token returns the hex value of a colour token name, or "" if unknown.
+func (c Colors) token(name string) string {
+	switch name {
+	case "background":
+		return c.Background
+	case "text":
+		return c.Text
+	case "muted":
+		return c.Muted
+	case "accent":
+		return c.Accent
+	case "onAccent":
+		return c.OnAccent
+	case "rule":
+		return c.Rule
+	case "surface":
+		return c.Surface
+	}
+	return ""
+}
+
+// PageSizeMM returns the page's width and height in millimetres.
+func PageSizeMM(size string) (w, h float64) {
+	if size == "letter" {
+		return 215.9, 279.4
+	}
+	return 210, 297
+}
+
+// Decorations only make sense as quiet background shapes. The checks below
+// keep them from hiding content: a shape behind the content area must leave
+// the text readable, and must not cover a large part of it at full strength.
+const (
+	decorationStrongOpacity = 0.5  // at or above this, a shape counts as full strength
+	decorationMaxCover      = 0.25 // share of the content area a strong shape may cover
+)
+
+func checkDecorations(s Spec) []Issue {
+	var out []Issue
+	add := func(sev Severity, path, format string, args ...any) {
+		out = append(out, Issue{Severity: sev, Path: path, Message: fmt.Sprintf(format, args...)})
+	}
+	pw, ph := PageSizeMM(s.Page.Size)
+	m := s.Page.Margins
+	content := rectMM{m.Left, m.Top, pw - m.Right, ph - m.Bottom}
+	palettes := []Colors{s.Theme.Colors}
+	if s.HasDark() {
+		palettes = append(palettes, s.Variants.Dark.Colors)
+	}
+
+	for i, d := range s.Decorations {
+		path := fmt.Sprintf("decorations[%d]", i)
+		name := fmt.Sprintf("Shape %d", i+1)
+		badColor := false
+		for _, col := range []string{d.Fill, d.Stroke} {
+			if col != "" && !hexRe.MatchString(col) && !slices.Contains(colorTokens, col) {
+				add(SeverityError, path, "%q is not a colour token or #RRGGBB; use a token such as accent or a hex colour like #E8EEF7", col)
+				badColor = true
+			}
+		}
+		if d.W <= 0 {
+			if d.Type == "line" {
+				add(SeverityError, path+".w", "%s has no length; give the line a length above 0 mm", name)
+			} else {
+				add(SeverityError, path+".w", "%s has no width; give it a width above 0 mm", name)
+			}
+			continue
+		}
+		if d.Type != "line" && d.H <= 0 {
+			add(SeverityError, path+".h", "%s has no height; give it a height above 0 mm", name)
+			continue
+		}
+		box := rectMM{d.X, d.Y, d.X + d.W, d.Y + d.H}
+		if d.Type == "line" {
+			// A line runs from (x, y) at its angle.
+			a := d.Angle * math.Pi / 180
+			ex, ey := d.X+d.W*math.Cos(a), d.Y+d.W*math.Sin(a)
+			box = rectMM{math.Min(d.X, ex), math.Min(d.Y, ey), math.Max(d.X, ex), math.Max(d.Y, ey)}
+			// Give horizontal and vertical lines some thickness so they overlap.
+			box.x1, box.y1 = box.x1+0.1, box.y1+0.1
+		}
+		if box.overlap(rectMM{0, 0, pw, ph}) == 0 {
+			add(SeverityWarning, path, "%s is outside the page, so it never shows; move it onto the page or remove it", name)
+			continue
+		}
+		if d.Type == "line" || badColor {
+			continue
+		}
+		if d.Fill == "" {
+			if d.Stroke == "" || d.Thickness <= 0 {
+				add(SeverityWarning, path+".fill", "%s has no fill or outline, so it is invisible; give it a colour", name)
+			}
+			continue // an outline alone is too thin to hide text
+		}
+		area := box.overlap(content)
+		if area == 0 {
+			continue // in the margins: decorative only
+		}
+		if d.Type == "circle" {
+			area *= math.Pi / 4 // roughly: the ellipse fills π/4 of its box
+		}
+		opacity := 1.0
+		if d.Opacity != nil {
+			opacity = *d.Opacity
+		}
+
+		worst, reported := 21.0, false
+		visible := false
+		for _, c := range palettes {
+			fill := d.Fill
+			if !hexRe.MatchString(fill) {
+				fill = c.token(fill)
+			}
+			shade, ok := blend(fill, c.Background, opacity)
+			if !ok {
+				continue
+			}
+			if r, ok := ContrastRatio(shade, c.Background); ok && r > 1.05 {
+				visible = true
+			}
+			for _, fg := range []struct {
+				hex  string
+				need float64
+			}{{c.Text, 4.5}, {c.Muted, 3}} {
+				if r, ok := ContrastRatio(fg.hex, shade); ok && r < fg.need && r < worst {
+					worst, reported = r, true
+				}
+			}
+		}
+		if reported {
+			add(SeverityWarning, path, "%s sits behind the content and leaves text at %.1f:1 contrast; lower its opacity, pick a lighter colour or move it into the margins", name, worst)
+		}
+		if share := area / content.area(); visible && opacity >= decorationStrongOpacity && share >= decorationMaxCover {
+			add(SeverityWarning, path, "%s covers %.0f%% of the content area at full strength; set its opacity below %.0f%% or make it smaller", name, share*100, decorationStrongOpacity*100)
+		}
 	}
 	return out
+}
+
+type rectMM struct{ x0, y0, x1, y1 float64 }
+
+func (r rectMM) area() float64 { return math.Max(0, r.x1-r.x0) * math.Max(0, r.y1-r.y0) }
+
+func (r rectMM) overlap(o rectMM) float64 {
+	return rectMM{math.Max(r.x0, o.x0), math.Max(r.y0, o.y0), math.Min(r.x1, o.x1), math.Min(r.y1, o.y1)}.area()
+}
+
+// blend mixes fg over bg at the given opacity and returns #RRGGBB.
+func blend(fg, bg string, opacity float64) (string, bool) {
+	if !hexRe.MatchString(fg) || !hexRe.MatchString(bg) {
+		return "", false
+	}
+	out := "#"
+	for i := 1; i < 7; i += 2 {
+		f, _ := strconv.ParseUint(fg[i:i+2], 16, 8)
+		b, _ := strconv.ParseUint(bg[i:i+2], 16, 8)
+		v := math.Round(float64(f)*opacity + float64(b)*(1-opacity))
+		out += fmt.Sprintf("%02X", int(v))
+	}
+	return out, true
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	return keys
 }
 
 // HasErrors reports whether any issue is an error.

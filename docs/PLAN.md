@@ -1,6 +1,6 @@
 # Invoice Studio — Engineering Plan & Tech Stack
 
-Status: **Approved, Phase 0 built** · Date: 2026-12-26
+Status: **Phases 0–2 built, Phase 3 mostly built; Phases 3–7 in progress** · Date: 2026-12-26 · See [Roadmap](#12-roadmap-revised)
 
 This document turns the product vision into engineering decisions. It records
 what was decided, why, and what is deliberately out of scope.
@@ -18,15 +18,18 @@ what was decided, why, and what is deliberately out of scope.
 | D5  | Preview         | **Server-rendered** Typst → SVG pages                                                                                                                 | Same code path as PDF, so preview always matches the download               |
 | D6  | Source of truth | Backend owns schemas, calculations, rendering                                                                                                         | Frontend displays server results; types are generated, never hand-copied    |
 | D7  | Tenancy         | **Single owner per install**                                                                                                                          | Simpler V1; business profiles give the needed separation                    |
-| D8  | Database        | PostgreSQL (17+)                                                                                                                                      | Relational financial data, NUMERIC money, transactions                      |
+| D8  | Database        | PostgreSQL 19                                                                                                                                         | Relational financial data, NUMERIC money, transactions                      |
 | D9  | Imports         | **CSV only** (+ native template JSON)                                                                                                                 | No AI parsing, no OCR, no PDF/image design import                           |
-| D10 | AI              | 2 adapters (**Anthropic**, **OpenAI-compatible**) chosen in env; 4 text-only features, each with its own switch; app-owned **skills** loaded per task | User stays in control; the app works fully with AI off                      |
+| D10 | AI              | 2 adapters (**Anthropic**, **OpenAI-compatible**) chosen in env; 6 text-only features, each with its own switch; app-owned **skills** loaded per task | User stays in control; the app works fully with AI off                      |
 | D11 | Deployment      | One app container + Postgres                                                                                                                          | Go binary embeds the web build and ships with the Typst binary and fonts    |
 
 ### Removed from the original vision
 
-- PDF/PNG/SVG/HTML design import and "design reconstruction".
-- AI document understanding (contract parsing, OCR, extraction).
+- PDF/PNG/SVG/HTML design import and "design reconstruction" (re-confirmed 2026-12-26). Only
+  Invoice Studio's own design JSON can be imported.
+- OCR and reading scanned or photographed documents. **AI document reading is text-only**
+  (decided 2026-12-26): pasted text or digital PDFs whose text the server extracts; the AI proposes
+  contract terms with source excerpts for the user to confirm.
 - Multi-user workspaces and memberships (possible later; needs a migration).
 
 ---
@@ -265,10 +268,34 @@ AI_MAX_TOKENS / AI_TIMEOUT # optional
    structs). Validated, rendered as a preview, then applied or discarded. Variations: N specs side by side.
 2. **Invoice writing**: notes → line-item descriptions. Quantities, rates and amounts are
    locked and checked after generation; any change is rejected.
-3. **Follow-up drafts**: reminder/confirmation text to copy. Nothing is ever sent.
-4. **Finance Q&A / reporting**: the model calls a fixed set of **read-only, typed tools**
-   (e.g. `sum_payments(range, currency)`). No raw SQL. Answers show date range,
-   currency and assumptions.
+   The same switch covers **"Prepare my usual invoice"**: Go copies the client's last issued
+   invoice (lines, rates, currency, taxes, terms) and the model only moves periods in the
+   wording forward; the owner reviews before a draft is created.
+3. **Invoice review**: deterministic checks in Go (missing address, tax ID, due date, vague
+   lines, payment details…) plus AI wording suggestions. Never edits the invoice.
+4. **Follow-up drafts**: reminder/thank-you/confirmation text to copy. Nothing is ever sent.
+5. **Finance Q&A / reporting**: the model calls a fixed set of **read-only, typed tools**
+   (`internal/financetools`, an extensible `ai.Registry`). No raw SQL. Answers show date
+   range, currency and assumptions; figures are marked checked only when they match a tool result.
+6. **Document understanding (text only)**: pasted text or a digital PDF (text extracted in
+   pure Go; no OCR, no images) → proposed terms, each with its source excerpt. Nothing is saved.
+
+Design generation also modifies the current design from a prompt and critiques it; results
+are validated (Huma schema + `design.Validate`, one retry with the problems listed) and
+applied only on approval. `AI_PROVIDER=mock` is a **test-only** provider with canned answers
+(used by Go tests and Playwright); the server refuses to start with it unless `AI_ALLOW_MOCK=1` is
+also set. Never use it in production.
+
+Wave 2 added: finance tools over accounts, transactions, transfers/conversions, FX gains/losses,
+fees, expenses, projects and time (per currency, client names pseudonymised including inside
+project names and free text); **expense categorization** (its own switch, off by default; suggest →
+review → apply per row or selected; only the category changes, audited as
+`expense.category_applied`); and **apply contract terms** (read the contract's PDF or pasted text →
+tick fields → save on the contract and/or a new or existing project; each field audited as
+`contract.term_applied` / `project.term_applied` with its source excerpt). Contracts gained rate,
+rate unit, currency, payment terms and billing frequency; projects gained payment terms, billing
+frequency and start/end dates (migration 10201). Billing a project's time uses its payment terms
+for the due date.
 
 ### Skills (app-owned, loaded per task)
 
@@ -324,7 +351,8 @@ cells are treated as plain text (CSV formula injection is neutralized on export)
 ## 10. Deployment
 
 - **One image** (multi-stage build): Go binary (with embedded web build + Typst library + migrations),
-  pinned `typst` binary, fonts, `pg_dump`/`pg_restore` client. Target: under 120 MB.
+  pinned `typst` binary, fonts, and only the `pg_dump`/`pg_restore` binaries of the PostgreSQL client.
+  About 159 MB on disk (Typst ~48 MB and the Go binary ~44 MB are most of it).
 - `docker-compose.yml`: `app` + `postgres`. Local mode binds to `127.0.0.1` only.
 - Backups: scheduled River job → `pg_dump` + files tarball to the backup volume, with
   retention. `invoice-studio restore <file>` restores it, and CI tests the round trip.
@@ -350,16 +378,16 @@ cells are treated as plain text (CSV formula injection is neutralized on export)
 
 ## 12. Roadmap (revised)
 
-| Phase                                | Scope                                                                                                                                                                                                                    | Est.   |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| **0 — Foundations & spikes**         | Financial rules doc · DesignSpec v1 schema · **Typst spike**: 3 templates, 30-line multi-page invoice, repeated table headers, fonts, SVG + bounding boxes via `eval` · Huma → OpenAPI → orval loop · repo, Makefile, CI | 1–2 wk |
-| **1 — Platform**                     | Setup wizard + auth · app shell/navigation · Postgres + migrations · business profiles · clients · storage · Docker image                                                                                                | 2–3 wk |
-| **2 — Invoicing**                    | Invoices + line items + calculations · multi-currency · draft/issue/void · numbering · snapshots · payments · PDF                                                                                                        | 2–3 wk |
-| **3 — Design Studio**                | Template system + versions · 6 templates · live SVG canvas · Level A controls · Level B grid editing · template JSON export/import                                                                                       | 3–5 wk |
-| **4 — AI**                           | Anthropic + OpenAI-compatible adapters · skills loader + authored skills + evals · settings status & toggles · design generation · invoice writing · follow-up drafts · finance Q&A                                      | 2–3 wk |
-| **5 — International finance (V1.5)** | Accounts · transactions · transfers · conversions · fees/FX differences · dashboard                                                                                                                                      | 3–4 wk |
-| **6 — Freelancer mgmt (V1.5)**       | Projects · contracts (attachments) · estimates · work logs · expenses · reports · CSV statement import · reconciliation                                                                                                  | 3–4 wk |
-| **7 — Release**                      | Security review · regression suites · backup/restore · docs · v1.0                                                                                                                                                       | 2–3 wk |
+| Phase                     | Built                                                                                                                                                                                                                                                                                                                                                                                   | Left (wave 2)                                                                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 — Foundations           | Typst renderer, SVG preview with element boxes, OpenAPI → client loop, CI, Docker image (only `pg_dump`/`pg_restore` from the PostgreSQL client; ~159 MB on disk, mostly the Go binary and Typst), fonts downloaded by checksum                                                                                                                                                         | —                                                                                                                                                                                             |
+| 1 — Platform              | Setup wizard, sign-in, sessions, password change, `reset-password` CLI, trusted proxies, business profiles with logo and payment details, clients with CSV import, file storage                                                                                                                                                                                                         | —                                                                                                                                                                                             |
+| 2 — Invoicing             | Drafts with autosave, taxes before/after discount, discounts, charges, issue with gap-free numbering, void and replace, PDF, payments with partial/split/over-payment, client credit                                                                                                                                                                                                    | ~~Recurring "usual monthly" drafts (never auto-issued)~~ done (wave 2)                                                                                                                        |
+| 3 — Design Studio         | 6 templates, live canvas, Level A and Level B editing, style overrides, shapes, saved designs, design file import/export, version history and restore, neutral fictional sample business in previews and goldens, header that fits from 1280 px (View and More menus)                                                                                                                   | —                                                                                                                                                                                             |
+| 4 — AI                    | Anthropic and OpenAI-compatible adapters, 9 skills, design generate/modify/critique, invoice lines, usual invoice, invoice review, follow-ups, finance Q&A, text-only contract reading, Settings → AI, request log                                                                                                                                                                      | Done in wave 2: finance tools over accounts/transactions/expenses, expense categorization, apply contract terms, mock gated by `AI_ALLOW_MOCK`. Left: converted (cross-currency) tool figures |
+| 5 — International finance | Accounts, transactions, transfers, conversions, settlements ("where it landed"), FX rates with providers and manual rates, FX gains/losses, reporting currency, dashboard with explicit conversion basis; wave 2: daily FX refresh job, payment void cascades to settlements, "Payments received" vs "Applied to invoices", dashboard expenses / operating surplus / revenue by project | —                                                                                                                                                                                             |
+| 6 — Freelancer management | Projects, contracts, estimates → invoice, time → invoice, expenses with receipts → invoice; wave 2: reports with CSV, bank-statement CSV import, reconciliation, expense ↔ transaction links                                                                                                                                                                                            | —                                                                                                                                                                                             |
+| 7 — Release               | Background jobs, cleanup jobs, backups (scheduled, download) and CLI restore, VPS compose, nginx and Cloudflare Tunnel examples, docs                                                                                                                                                                                                                                                   | ~~Full data export (CSV/JSON)~~ done (wave 2), security review, final regression pass, v1.0 docs                                                                                              |
 
 ---
 
@@ -387,5 +415,50 @@ cells are treated as plain text (CSV formula injection is neutralized on export)
 - Browser tests use Playwright with its own headless Chromium (test-only, never shipped):
   `make e2e`. Install once with `pnpm --filter web exec playwright install --only-shell chromium`.
 - Phase 1: business profiles (name, address, tax ID, payment details, logo) are edited in Settings.
-  Logo uploads go through `imageutil.TrimPNG`. Design Studio previews use the active business
-  profile in place of the sample business; client and line items stay sample data until Phase 2.
+  Logo uploads go through `imageutil.TrimPNG`. Design Studio always previews a real business
+  profile (setup creates the first one and the default can't be archived); there is no sample-business
+  fallback. Client and line items in Design Studio are sample data; real invoices show real data.
+
+## Phase 4 notes (AI)
+
+- Code: `internal/ai` (provider interface, Anthropic and OpenAI-compatible adapters, mock,
+  JSON Schema from Go structs, skills loader, tool registry and loop), `internal/assistant`
+  (features, guardrails, audit log, PDF text), `internal/financetools` (read-only tools),
+  `apps/api/ai/skills` (embedded skills), `internal/httpapi/ai.go` (endpoints under `/api/v1/ai`).
+- Design output uses a "draft" shape that fits structured-output limits (every field required,
+  sentinels for unset values, lists instead of maps) and converts losslessly to `DesignSpec`.
+- The OpenAI SDK only sends keys over HTTPS: `AI_BASE_URL` may be plain `http://` for
+  localhost, or anywhere when no key is set; a key with a remote `http://` URL is refused at start-up.
+- Evals: `AI_EVALS=1 AI_PROVIDER=… go test ./internal/assistant -run Eval` (skipped by default);
+  they cover designs, invoice lines, document terms, expense categorization and finance tools.
+- Wave 2 code: `internal/financetools/ledger.go` (9 tools), `internal/assistant/categorize.go`,
+  `internal/work/terms.go` (`ApplyContractTerms`), `internal/httpapi/ai_work.go`, and on the web
+  `features/ai/expense-categories.tsx` and `features/ai/contract-terms.tsx`. Provider docs:
+  [`ai-providers.md`](ai-providers.md).
+
+## Wave 2 notes (data export, recurring invoices)
+
+- **Full data export** (`internal/export`, Settings → Export): one streamed ZIP with
+  `json/<table>.json` and `csv/<table>.csv` for every owned table, stored files under
+  `files/`, `README.md` and `manifest.json`. Runs as the `export.run` job from one
+  REPEATABLE READ snapshot; audit-logged. Format: `docs/data-export.md`.
+  **Every new table must be added to `export.Registry` (or `export.Excluded` with a reason)**;
+  a test fails otherwise. List pages have "Export CSV" buttons that reuse the list filters.
+- **Recurring invoices** (`internal/recurring`, Invoices → Recurring): a schedule per client,
+  made from an invoice ("Make recurring") or from scratch. Weekly (start date's weekday),
+  monthly / quarterly / yearly on day N or the last day; end date or count. The
+  `recurring.create_drafts` job runs on start and hourly and **only creates drafts**.
+  Idempotency: `recurring_runs` is unique on (schedule, period start), claimed inside the
+  draft's transaction, schedules locked with `FOR UPDATE SKIP LOCKED`. A missed run (server
+  off) creates each missed period's draft once on the next run. Periods: weekly = 7 days from
+  the run date; otherwise the calendar month / quarter / year containing the run date.
+  Placeholders `{month} {year} {quarter} {period_start} {period_end} {date}` are rendered in the
+  business profile's new `locale` (Settings → Business profiles → Language for dates).
+  Drafts appear under "Drafts ready to review" on the Invoices page and in a dashboard card.
+  Editing a schedule never touches drafts already made.
+- **Per-profile estimate numbering**: `estimate_prefix` and `estimate_number_format` on
+  business profiles (defaults keep `EST-{year}-{seq:3}`), editable with a live example.
+- **Unbilling removes the line**: invoice lines and charges record their `source`
+  (`work_log:<id>`, `work_group:<project>:<unit>:<rate>`, `expense:<id>`); the editor sends it
+  back. Unbilling from a draft removes the line (default) or recalculates a grouped line, in
+  the same transaction. `POST …/unbill` now returns `{ workLog | expense, line, invoiceId }`.

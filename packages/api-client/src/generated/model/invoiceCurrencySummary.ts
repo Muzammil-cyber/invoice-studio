@@ -7,7 +7,7 @@
  */
 
 export interface InvoiceCurrencySummary {
-  /** Payments received this month and applied to invoices */
+  /** Applied to invoices: the part of payments received this month that was applied to invoices in this currency (client credit left over is not included). The finance dashboard's "Payments received" is the whole payment; see docs/financial-rules.md. */
   collectedThisMonth: string;
   currency: string;
   issuedThisMonth: string;

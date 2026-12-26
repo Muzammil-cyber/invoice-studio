@@ -15,6 +15,7 @@ import { Button, Select } from '@/components/ui/controls';
 import { FormError, FormField, TextArea, TextInput } from '@/components/ui/form';
 import { Badge, PageBody, PageHeader } from '@/components/ui/page';
 import { Table, Td, Th } from '@/components/ui/table';
+import { PaymentSettlements } from '@/features/finance/payment-settlements';
 import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import { ConfirmDialog } from './confirm-dialog';
@@ -178,6 +179,8 @@ function Loaded({ p, back }: { p: PaymentDetailData; back: React.ReactNode }) {
             </Table>
           )}
         </section>
+
+        <PaymentSettlements paymentId={p.id} voided={voided} />
       </PageBody>
 
       <VoidDialog p={p} open={dialog === 'void'} onClose={() => setDialog(null)} />

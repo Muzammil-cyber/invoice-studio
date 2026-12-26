@@ -11,6 +11,9 @@ import (
 // DefaultNumberFormat is used when a profile has no format of its own.
 const DefaultNumberFormat = "{prefix}-{year}-{seq:3}"
 
+// DefaultEstimatePrefix is the estimate prefix of a profile that never set one.
+const DefaultEstimatePrefix = "EST"
+
 var numberToken = regexp.MustCompile(`\{[^{}]*\}`)
 
 // ValidateNumberFormat checks an invoice number format. It must contain {seq}

@@ -128,19 +128,98 @@ func (q *Queries) GetTemplateForUpdate(ctx context.Context, id uuid.UUID) (Templ
 	return i, err
 }
 
+const getTemplateVersion = `-- name: GetTemplateVersion :one
+SELECT template_id, version, spec, created_at, restored_from, source FROM template_versions WHERE template_id = $1 AND version = $2
+`
+
+type GetTemplateVersionParams struct {
+	TemplateID uuid.UUID
+	Version    int32
+}
+
+func (q *Queries) GetTemplateVersion(ctx context.Context, arg GetTemplateVersionParams) (TemplateVersion, error) {
+	row := q.db.QueryRow(ctx, getTemplateVersion, arg.TemplateID, arg.Version)
+	var i TemplateVersion
+	err := row.Scan(
+		&i.TemplateID,
+		&i.Version,
+		&i.Spec,
+		&i.CreatedAt,
+		&i.RestoredFrom,
+		&i.Source,
+	)
+	return i, err
+}
+
 const insertTemplateVersion = `-- name: InsertTemplateVersion :exec
-INSERT INTO template_versions (template_id, version, spec) VALUES ($1, $2, $3)
+INSERT INTO template_versions (template_id, version, spec, source, restored_from) VALUES ($1, $2, $3, $4, $5)
 `
 
 type InsertTemplateVersionParams struct {
-	TemplateID uuid.UUID
-	Version    int32
-	Spec       json.RawMessage
+	TemplateID   uuid.UUID
+	Version      int32
+	Spec         json.RawMessage
+	Source       string
+	RestoredFrom *int32
 }
 
 func (q *Queries) InsertTemplateVersion(ctx context.Context, arg InsertTemplateVersionParams) error {
-	_, err := q.db.Exec(ctx, insertTemplateVersion, arg.TemplateID, arg.Version, arg.Spec)
+	_, err := q.db.Exec(ctx, insertTemplateVersion,
+		arg.TemplateID,
+		arg.Version,
+		arg.Spec,
+		arg.Source,
+		arg.RestoredFrom,
+	)
 	return err
+}
+
+const listTemplateVersions = `-- name: ListTemplateVersions :many
+SELECT version, source, restored_from, created_at
+FROM template_versions
+WHERE template_id = $1
+  AND ($2::integer = 0 OR version < $2::integer)
+ORDER BY version DESC
+LIMIT $3
+`
+
+type ListTemplateVersionsParams struct {
+	TemplateID uuid.UUID
+	Before     int32
+	PageSize   int32
+}
+
+type ListTemplateVersionsRow struct {
+	Version      int32
+	Source       string
+	RestoredFrom *int32
+	CreatedAt    time.Time
+}
+
+// Newest first. Pass before = 0 for the first page.
+func (q *Queries) ListTemplateVersions(ctx context.Context, arg ListTemplateVersionsParams) ([]ListTemplateVersionsRow, error) {
+	rows, err := q.db.Query(ctx, listTemplateVersions, arg.TemplateID, arg.Before, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListTemplateVersionsRow{}
+	for rows.Next() {
+		var i ListTemplateVersionsRow
+		if err := rows.Scan(
+			&i.Version,
+			&i.Source,
+			&i.RestoredFrom,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listTemplatesCurrent = `-- name: ListTemplatesCurrent :many

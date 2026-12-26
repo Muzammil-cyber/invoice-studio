@@ -15,7 +15,7 @@ import (
 const archiveBusinessProfile = `-- name: ArchiveBusinessProfile :one
 UPDATE business_profiles SET archived_at = COALESCE(archived_at, now()), updated_at = now()
 WHERE id = $1 AND NOT is_default
-RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at
+RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale
 `
 
 // The default profile can't be archived: no row is returned for it.
@@ -47,6 +47,9 @@ func (q *Queries) ArchiveBusinessProfile(ctx context.Context, id uuid.UUID) (Bus
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
@@ -67,35 +70,38 @@ INSERT INTO business_profiles (
     name, legal_name, tagline, email, phone, website, address, country,
     tax_id_label, tax_id, default_currency, default_payment_terms,
     default_template_id, default_notes, default_footer, payment_details,
-    invoice_prefix, invoice_number_format, is_default
+    invoice_prefix, invoice_number_format, estimate_prefix, estimate_number_format, locale, is_default
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7, $8,
     $9, $10, $11, $12,
     $13, $14, $15, $16,
-    $17, $18, NOT EXISTS (SELECT 1 FROM business_profiles WHERE is_default)
+    $17, $18, $19, $20, $21, NOT EXISTS (SELECT 1 FROM business_profiles WHERE is_default)
 )
-RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at
+RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale
 `
 
 type CreateBusinessProfileParams struct {
-	Name                string
-	LegalName           string
-	Tagline             string
-	Email               string
-	Phone               string
-	Website             string
-	Address             string
-	Country             *string
-	TaxIDLabel          string
-	TaxID               string
-	DefaultCurrency     string
-	DefaultPaymentTerms int32
-	DefaultTemplateID   string
-	DefaultNotes        string
-	DefaultFooter       string
-	PaymentDetails      json.RawMessage
-	InvoicePrefix       string
-	InvoiceNumberFormat string
+	Name                 string
+	LegalName            string
+	Tagline              string
+	Email                string
+	Phone                string
+	Website              string
+	Address              string
+	Country              *string
+	TaxIDLabel           string
+	TaxID                string
+	DefaultCurrency      string
+	DefaultPaymentTerms  int32
+	DefaultTemplateID    string
+	DefaultNotes         string
+	DefaultFooter        string
+	PaymentDetails       json.RawMessage
+	InvoicePrefix        string
+	InvoiceNumberFormat  string
+	EstimatePrefix       string
+	EstimateNumberFormat string
+	Locale               string
 }
 
 // The first profile becomes the default.
@@ -119,6 +125,9 @@ func (q *Queries) CreateBusinessProfile(ctx context.Context, arg CreateBusinessP
 		arg.PaymentDetails,
 		arg.InvoicePrefix,
 		arg.InvoiceNumberFormat,
+		arg.EstimatePrefix,
+		arg.EstimateNumberFormat,
+		arg.Locale,
 	)
 	var i BusinessProfile
 	err := row.Scan(
@@ -146,12 +155,15 @@ func (q *Queries) CreateBusinessProfile(ctx context.Context, arg CreateBusinessP
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
 
 const getBusinessProfile = `-- name: GetBusinessProfile :one
-SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at FROM business_profiles WHERE id = $1
+SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale FROM business_profiles WHERE id = $1
 `
 
 func (q *Queries) GetBusinessProfile(ctx context.Context, id uuid.UUID) (BusinessProfile, error) {
@@ -182,12 +194,15 @@ func (q *Queries) GetBusinessProfile(ctx context.Context, id uuid.UUID) (Busines
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
 
 const getDefaultBusinessProfile = `-- name: GetDefaultBusinessProfile :one
-SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at FROM business_profiles WHERE is_default AND archived_at IS NULL
+SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale FROM business_profiles WHERE is_default AND archived_at IS NULL
 `
 
 func (q *Queries) GetDefaultBusinessProfile(ctx context.Context) (BusinessProfile, error) {
@@ -218,13 +233,16 @@ func (q *Queries) GetDefaultBusinessProfile(ctx context.Context) (BusinessProfil
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
 
 const listBusinessProfiles = `-- name: ListBusinessProfiles :many
 
-SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at FROM business_profiles
+SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale FROM business_profiles
 WHERE $1::boolean OR archived_at IS NULL
 ORDER BY is_default DESC, archived_at IS NOT NULL, lower(name), created_at
 `
@@ -264,6 +282,9 @@ func (q *Queries) ListBusinessProfiles(ctx context.Context, includeArchived bool
 			&i.ArchivedAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.EstimatePrefix,
+			&i.EstimateNumberFormat,
+			&i.Locale,
 		); err != nil {
 			return nil, err
 		}
@@ -299,7 +320,7 @@ func (q *Queries) PeekBusinessInvoiceSequence(ctx context.Context, arg PeekBusin
 const setBusinessProfileLogo = `-- name: SetBusinessProfileLogo :one
 UPDATE business_profiles SET logo_file_id = $2, updated_at = now()
 WHERE id = $1
-RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at
+RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale
 `
 
 type SetBusinessProfileLogoParams struct {
@@ -335,6 +356,9 @@ func (q *Queries) SetBusinessProfileLogo(ctx context.Context, arg SetBusinessPro
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
@@ -342,7 +366,7 @@ func (q *Queries) SetBusinessProfileLogo(ctx context.Context, arg SetBusinessPro
 const setDefaultBusinessProfile = `-- name: SetDefaultBusinessProfile :one
 UPDATE business_profiles SET is_default = true, updated_at = now()
 WHERE id = $1 AND archived_at IS NULL
-RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at
+RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale
 `
 
 // Archived profiles can't become the default: no row is returned for them.
@@ -374,6 +398,9 @@ func (q *Queries) SetDefaultBusinessProfile(ctx context.Context, id uuid.UUID) (
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
@@ -381,7 +408,7 @@ func (q *Queries) SetDefaultBusinessProfile(ctx context.Context, id uuid.UUID) (
 const unarchiveBusinessProfile = `-- name: UnarchiveBusinessProfile :one
 UPDATE business_profiles SET archived_at = NULL, updated_at = now()
 WHERE id = $1
-RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at
+RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale
 `
 
 func (q *Queries) UnarchiveBusinessProfile(ctx context.Context, id uuid.UUID) (BusinessProfile, error) {
@@ -412,6 +439,9 @@ func (q *Queries) UnarchiveBusinessProfile(ctx context.Context, id uuid.UUID) (B
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }
@@ -422,31 +452,35 @@ UPDATE business_profiles SET
     website = $7, address = $8, country = $9, tax_id_label = $10, tax_id = $11,
     default_currency = $12, default_payment_terms = $13, default_template_id = $14,
     default_notes = $15, default_footer = $16, payment_details = $17,
-    invoice_prefix = $18, invoice_number_format = $19, updated_at = now()
+    invoice_prefix = $18, invoice_number_format = $19, estimate_prefix = $20,
+    estimate_number_format = $21, locale = $22, updated_at = now()
 WHERE id = $1
-RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at
+RETURNING id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale
 `
 
 type UpdateBusinessProfileParams struct {
-	ID                  uuid.UUID
-	Name                string
-	LegalName           string
-	Tagline             string
-	Email               string
-	Phone               string
-	Website             string
-	Address             string
-	Country             *string
-	TaxIDLabel          string
-	TaxID               string
-	DefaultCurrency     string
-	DefaultPaymentTerms int32
-	DefaultTemplateID   string
-	DefaultNotes        string
-	DefaultFooter       string
-	PaymentDetails      json.RawMessage
-	InvoicePrefix       string
-	InvoiceNumberFormat string
+	ID                   uuid.UUID
+	Name                 string
+	LegalName            string
+	Tagline              string
+	Email                string
+	Phone                string
+	Website              string
+	Address              string
+	Country              *string
+	TaxIDLabel           string
+	TaxID                string
+	DefaultCurrency      string
+	DefaultPaymentTerms  int32
+	DefaultTemplateID    string
+	DefaultNotes         string
+	DefaultFooter        string
+	PaymentDetails       json.RawMessage
+	InvoicePrefix        string
+	InvoiceNumberFormat  string
+	EstimatePrefix       string
+	EstimateNumberFormat string
+	Locale               string
 }
 
 func (q *Queries) UpdateBusinessProfile(ctx context.Context, arg UpdateBusinessProfileParams) (BusinessProfile, error) {
@@ -470,6 +504,9 @@ func (q *Queries) UpdateBusinessProfile(ctx context.Context, arg UpdateBusinessP
 		arg.PaymentDetails,
 		arg.InvoicePrefix,
 		arg.InvoiceNumberFormat,
+		arg.EstimatePrefix,
+		arg.EstimateNumberFormat,
+		arg.Locale,
 	)
 	var i BusinessProfile
 	err := row.Scan(
@@ -497,6 +534,9 @@ func (q *Queries) UpdateBusinessProfile(ctx context.Context, arg UpdateBusinessP
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.EstimatePrefix,
+		&i.EstimateNumberFormat,
+		&i.Locale,
 	)
 	return i, err
 }

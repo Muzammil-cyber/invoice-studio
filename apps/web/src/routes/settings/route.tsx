@@ -3,13 +3,20 @@ import { PageHeader } from '@/components/ui/page';
 
 // Settings layout. Each section is its own route file:
 //   business.tsx  business profiles and logo
+//   finance.tsx   reporting currency, exchange-rate provider and rates
 //   account.tsx   owner account and password
-// Phase 4 adds ai.tsx (AI status and feature switches).
+//   backups.tsx   backup history, back up now, downloads
+//   export.tsx    full data export (CSV + JSON + files in one ZIP)
+//   ai.tsx        AI status, feature switches and request log
 export const Route = createFileRoute('/settings')({ component: SettingsLayout });
 
 const sections = [
   { to: '/settings/business', label: 'Business profiles' },
+  { to: '/settings/finance', label: 'Finance' },
   { to: '/settings/account', label: 'Account' },
+  { to: '/settings/backups', label: 'Backups' },
+  { to: '/settings/export', label: 'Export' },
+  { to: '/settings/ai', label: 'AI' },
 ] as const;
 
 function SettingsLayout() {

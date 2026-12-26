@@ -17,11 +17,11 @@
   "pageOf": "Page {n} of {total}"
  },
  "business": {
-  "name": "Muzammil Loya",
+  "name": "Northwind Studio",
   "lines": [
-   "Lahore, Pakistan"
+   "Sampletown, Exampleland"
   ],
-  "email": "muzammil@example.com",
+  "email": "hello@example.com",
   "logo": null
  },
  "client": {

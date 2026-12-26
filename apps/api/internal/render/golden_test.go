@@ -3,6 +3,7 @@ package render
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"image"
@@ -63,7 +64,38 @@ func goldenCases(t *testing.T) []goldenCase {
 	if len(out) == 0 {
 		t.Fatal("no built-in templates")
 	}
+	// Level B edits (rearranged rows, spans, style overrides, decorations) on
+	// both page sizes, with a one-page and a two-page invoice.
+	lb := levelBSpec(t)
+	for _, sample := range []string{"short", "long"} {
+		for _, size := range []string{"a4", "letter"} {
+			s := lb
+			s.Page.Size = size
+			out = append(out, goldenCase{fmt.Sprintf("levelb-%s-%s", sample, size), s, sample})
+		}
+	}
 	return out
+}
+
+// levelBSpec is the Grid template after Level B editing: see testdata/levelb.json.
+func levelBSpec(t *testing.T) design.Spec {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/levelb.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s design.Spec
+	if err := json.Unmarshal(raw, &s); err != nil {
+		t.Fatal(err)
+	}
+	for _, size := range []string{"a4", "letter"} {
+		s.Page.Size = size
+		for _, is := range design.Validate(s) {
+			t.Errorf("levelb (%s): %s %s: %s", size, is.Severity, is.Path, is.Message)
+		}
+	}
+	s.Page.Size = "a4"
+	return s
 }
 
 func TestGolden(t *testing.T) {

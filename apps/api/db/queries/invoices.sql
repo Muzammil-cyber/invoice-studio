@@ -50,16 +50,16 @@ DELETE FROM invoice_taxes WHERE invoice_id = $1;
 DELETE FROM invoice_charges WHERE invoice_id = $1;
 
 -- name: CreateInvoiceLineItem :exec
-INSERT INTO invoice_line_items (invoice_id, position, description, details, quantity, unit, unit_price, amount)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+INSERT INTO invoice_line_items (invoice_id, position, description, details, quantity, unit, unit_price, amount, source)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
 
 -- name: CreateInvoiceTax :exec
 INSERT INTO invoice_taxes (invoice_id, position, name, rate, amount)
 VALUES ($1, $2, $3, $4, $5);
 
 -- name: CreateInvoiceCharge :exec
-INSERT INTO invoice_charges (invoice_id, position, name, amount)
-VALUES ($1, $2, $3, $4);
+INSERT INTO invoice_charges (invoice_id, position, name, amount, source)
+VALUES ($1, $2, $3, $4, $5);
 
 -- name: EnsureInvoiceNumberSequence :exec
 INSERT INTO invoice_number_sequences (business_profile_id, period)

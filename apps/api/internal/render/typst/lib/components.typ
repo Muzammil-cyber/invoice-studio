@@ -6,15 +6,20 @@
 
 #let _props(cfg) = get(cfg, "props", default: (:))
 #let _variant(cfg, default) = get(cfg, "variant", default: default)
+// The alignment a style override asks for ("left", "center", "right"), or default.
+#let _style-align(cfg, default) = get(get(cfg, "style", default: (:)), "align", default: default)
+#let _side(name) = if name == "right" { right } else if name == "center" { center } else { left }
 
 // ── Title ────────────────────────────────────────────────────────────────────
-// plain:   "Invoice" heading with the number underneath.
+// plain:   the document title ("Invoice", "Estimate"; set by the backend from
+//          document.kind) with the number underneath. All wording comes from the
+//          data, so estimates print "Valid until" and "Estimate total".
 // display: very large heading set as the page's main graphic element.
 #let title(t, d, cfg) = {
   let kind = _variant(cfg, "plain")
   let doc = d.document
-  let side = if get(_props(cfg), "align", default: "left") == "right" { right } else { left }
-  set align(side)
+  // The title's own align prop wins; otherwise a style override applies.
+  set align(_side(get(_props(cfg), "align", default: _style-align(cfg, "left"))))
   if kind == "display" {
     block(text(font: t.fonts.heading, size: t.size.display, weight: t.heading-weight, tracking: -0.035em, top-edge: "bounds", bottom-edge: "baseline", fill: t.colors.text, doc.title))
     block(above: 5mm, text(size: t.size.h3, fill: t.colors.muted, num(t, doc.number)))
@@ -419,7 +424,8 @@
     v(0.6em)
     total-row(t.colors.text)
   }
-  align(right, block(width: w, align(left, body)))
+  // The totals block sits at the right of its cell unless a style override moves it.
+  align(_side(_style-align(cfg, "right")), block(width: w, align(left, body)))
 }
 
 // ── Payment instructions ────────────────────────────────────────────────────

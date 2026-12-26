@@ -25,11 +25,46 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AIApplyCategoriesInput,
+  AIApplyCategoriesResult,
+  AIApplyTermsInput,
+  AIApplyTermsResult,
+  AICategorizeInput,
+  AICategorizeResult,
+  AIContractTerms,
+  AIContractTermsInput,
+  AIDesignCritiqueResult,
+  AIDesignGenerateInput,
+  AIDesignGenerateOutputBody,
+  AIDesignModifyInput,
+  AIDesignPreview,
+  AIDocumentTerms,
+  AIDocumentText,
+  AIFeatureStatus,
+  AIFeatureUpdate,
+  AIFinanceAnswer,
+  AIFinanceQuestion,
+  AIFollowUpDraft,
+  AIFollowUpInput,
+  AIGenerationPage,
+  AIInvoiceReview,
+  AIStatus,
+  AITestOutputBody,
+  AIUsualInvoiceProposal,
+  AIWriteLinesInput,
+  AIWriteLinesResult,
+  AddContractFileBody,
+  AddExpenseReceiptBody,
   AllocatePaymentInputBody,
   ApplyCreditInputBody,
   ApplyCreditResult,
   AuthOwner,
   AuthStatusOutputBody,
+  BackupListBody,
+  BackupRun,
+  BankImportHistory,
+  BankImportPreview,
+  BankImportResult,
   BusinessProfile,
   BusinessProfileInput,
   ChangePasswordInputBody,
@@ -39,11 +74,68 @@ import type {
   ClientImportCommitOutputBody,
   ClientImportPreviewOutputBody,
   ClientListOutputBody,
+  CommitBankImportBody,
   CommitClientImportBody,
+  Contract,
+  ContractInput,
+  ContractListResult,
   Country,
+  CritiqueAIDesignRequest,
   Currency,
+  DownloadReportCsvParams,
   ErrorModel,
+  Estimate,
+  EstimateConvertResult,
+  EstimateInput,
+  EstimateListResult,
+  EstimatePDFParams,
+  EstimatePreviewOutputBody,
   ExampleInvoiceNumberParams,
+  Expense,
+  ExpenseBillInput,
+  ExpenseBillResult,
+  ExpenseFromTransactionInput,
+  ExpenseInput,
+  ExpenseLinkInput,
+  ExpenseListResult,
+  ExpenseUnbillResult,
+  ExportBankImportTransactionsParams,
+  ExportClientsCsvParams,
+  ExportExpensesCsvParams,
+  ExportInvoicesCsvParams,
+  ExportListBody,
+  ExportPaymentsCsvParams,
+  ExportRun,
+  ExportWorkLogsCsvParams,
+  ExtractAIDocumentTermsFromPDFBody,
+  FinanceAccount,
+  FinanceAccountInput,
+  FinanceAccountPage,
+  FinanceConversion,
+  FinanceConversionInput,
+  FinanceOverview,
+  FinancePaymentSettlements,
+  FinanceSettings,
+  FinanceSettingsInput,
+  FinanceSettlement,
+  FinanceSettlementInput,
+  FinanceTransaction,
+  FinanceTransactionDetail,
+  FinanceTransactionInput,
+  FinanceTransactionPage,
+  FinanceTransactionUpdate,
+  FinanceTransfer,
+  FinanceTransferInput,
+  FinanceUnsettledPayment,
+  FinanceVoidInput,
+  FxManualRateInput,
+  FxRatePage,
+  FxRateSnapshot,
+  FxRateUsed,
+  FxRefreshResult,
+  GetFinanceOverviewParams,
+  GetReconOverviewParams,
+  GetReportFinanceParams,
   HealthOutputBody,
   Invoice,
   InvoiceDraftInput,
@@ -52,14 +144,27 @@ import type {
   InvoicePDFParams,
   InvoicePayments,
   InvoicePreviewOutputBody,
+  InvoiceSources,
   InvoiceSummary,
   InvoiceVoidInput,
   InvoiceVoidOutputBody,
+  ListAIGenerationsParams,
   ListBusinessProfilesParams,
   ListClientsParams,
+  ListContractsParams,
+  ListEstimatesParams,
+  ListExpensesParams,
+  ListFinanceAccountTransactionsParams,
+  ListFinanceAccountsParams,
+  ListFxRatesParams,
   ListInvoicesParams,
   ListOpenInvoicesParams,
   ListPaymentsParams,
+  ListProjectsParams,
+  ListRecurringSchedulesParams,
+  ListTemplateVersionsParams,
+  ListWorkLogsParams,
+  Locale,
   LoginInputBody,
   NumberExampleOutputBody,
   OpenInvoice,
@@ -67,19 +172,42 @@ import type {
   PaymentInput,
   PaymentPage,
   PaymentUpdate,
+  PreviewBankImportBody,
   PreviewClientImportBody,
   PreviewOutputBody,
+  Project,
+  ProjectInput,
+  ProjectListResult,
+  ProjectSummary,
+  ReconMatchInput,
+  ReconOverview,
+  RecurringDraft,
+  RecurringFromInvoiceInput,
+  RecurringRunResult,
+  RecurringSchedule,
+  RecurringScheduleInput,
   RegistryOutputBody,
   RenderRequest,
+  ReportFinance,
+  ResolveFxRateParams,
   SaveTemplateRequest,
   SetupInputBody,
   Spec,
+  TemplateImportInputBody,
   TemplateSaveInputBody,
   TemplateSummary,
+  TemplateVersionListOutputBody,
+  UnbillInput,
   UploadBusinessLogoBody,
   ValidateInputBody,
   ValidateOutputBody,
-  VoidPaymentInputBody
+  VoidPaymentInputBody,
+  WorkBillInput,
+  WorkBillResult,
+  WorkLog,
+  WorkLogInput,
+  WorkLogListResult,
+  WorkLogUnbillResult
 } from './model';
 
 import { apiFetch } from '../fetcher';
@@ -129,6 +257,3637 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export type listFinanceAccountsResponse200 = {
+  data: FinanceAccountPage
+  status: 200
+}
+
+export type listFinanceAccountsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listFinanceAccountsResponseSuccess = (listFinanceAccountsResponse200) & {
+  headers: Headers;
+};
+export type listFinanceAccountsResponseError = (listFinanceAccountsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listFinanceAccountsResponse = (listFinanceAccountsResponseSuccess | listFinanceAccountsResponseError)
+
+export const getListFinanceAccountsUrl = (params?: ListFinanceAccountsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/accounts?${stringifiedParams}` : `/api/v1/accounts`
+}
+
+/**
+ * @summary List accounts with balances
+ */
+export const listFinanceAccounts = async (params?: ListFinanceAccountsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listFinanceAccountsResponse> => {
+
+  return apiFetch<listFinanceAccountsResponse>(getListFinanceAccountsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFinanceAccountsQueryKey = (params?: ListFinanceAccountsParams,) => {
+    const queryKey = [
+    `/api/v1/accounts`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listFinanceAccounts>>, ErrorModel>;
+    }
+
+
+export const getListFinanceAccountsQueryOptions = <TData = Awaited<ReturnType<typeof listFinanceAccounts>>, TError = ErrorModel>(params?: ListFinanceAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccounts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFinanceAccountsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFinanceAccounts>>> = ({ signal }) => listFinanceAccounts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccounts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccounts>>, TError> }
+}
+
+export type ListFinanceAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof listFinanceAccounts>>>
+export type ListFinanceAccountsQueryError = ErrorModel
+
+
+/** @summary List accounts with balances */
+export function useListFinanceAccounts<TData = Awaited<ReturnType<typeof listFinanceAccounts>>, TError = ErrorModel>(
+ params: undefined |  ListFinanceAccountsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccounts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinanceAccounts>>,
+          TError,
+          Awaited<ReturnType<typeof listFinanceAccounts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccounts>>, TError> }
+/** @summary List accounts with balances */
+export function useListFinanceAccounts<TData = Awaited<ReturnType<typeof listFinanceAccounts>>, TError = ErrorModel>(
+ params?: ListFinanceAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccounts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinanceAccounts>>,
+          TError,
+          Awaited<ReturnType<typeof listFinanceAccounts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccounts>>, TError> }
+/** @summary List accounts with balances */
+export function useListFinanceAccounts<TData = Awaited<ReturnType<typeof listFinanceAccounts>>, TError = ErrorModel>(
+ params?: ListFinanceAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccounts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccounts>>, TError> }
+/** @summary List accounts with balances */
+export function useListFinanceAccounts<TData = Awaited<ReturnType<typeof listFinanceAccounts>>, TError = ErrorModel>(
+ params?: ListFinanceAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccounts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccounts>>, TError> } {
+
+  const queryOptions = getListFinanceAccountsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccounts>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createFinanceAccountResponse201 = {
+  data: FinanceAccount
+  status: 201
+}
+
+export type createFinanceAccountResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createFinanceAccountResponseSuccess = (createFinanceAccountResponse201) & {
+  headers: Headers;
+};
+export type createFinanceAccountResponseError = (createFinanceAccountResponseDefault) & {
+  headers: Headers;
+};
+
+export type createFinanceAccountResponse = (createFinanceAccountResponseSuccess | createFinanceAccountResponseError)
+
+export const getCreateFinanceAccountUrl = () => {
+
+
+
+
+  return `/api/v1/accounts`
+}
+
+/**
+ * @summary Add an account
+ */
+export const createFinanceAccount = async (financeAccountInput: FinanceAccountInput, options?: Parameters<typeof apiFetch>[1]): Promise<createFinanceAccountResponse> => {
+
+  return apiFetch<createFinanceAccountResponse>(getCreateFinanceAccountUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeAccountInput)
+  }
+);}
+
+
+
+
+
+export const getCreateFinanceAccountMutationKey = () => ['createFinanceAccount'] as const;
+
+export const getCreateFinanceAccountMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFinanceAccount>>, TError,CreateFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createFinanceAccount>>, TError,CreateFinanceAccountMutationVariables, TContext> => {
+
+const mutationKey = getCreateFinanceAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFinanceAccount>>, CreateFinanceAccountMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFinanceAccount(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFinanceAccountMutationResult = NonNullable<Awaited<ReturnType<typeof createFinanceAccount>>>
+    export type CreateFinanceAccountMutationBody = FinanceAccountInput
+    export type CreateFinanceAccountMutationError = ErrorModel
+    export type CreateFinanceAccountMutationVariables = {data: FinanceAccountInput}
+
+    /** @summary Add an account */
+export const useCreateFinanceAccount = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFinanceAccount>>, TError,CreateFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createFinanceAccount>>,
+        TError,
+        CreateFinanceAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateFinanceAccountMutationOptions(options), queryClient);
+    }
+
+export type getFinanceAccountResponse200 = {
+  data: FinanceAccount
+  status: 200
+}
+
+export type getFinanceAccountResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getFinanceAccountResponseSuccess = (getFinanceAccountResponse200) & {
+  headers: Headers;
+};
+export type getFinanceAccountResponseError = (getFinanceAccountResponseDefault) & {
+  headers: Headers;
+};
+
+export type getFinanceAccountResponse = (getFinanceAccountResponseSuccess | getFinanceAccountResponseError)
+
+export const getGetFinanceAccountUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}`
+}
+
+/**
+ * @summary Get an account with its balance
+ */
+export const getFinanceAccount = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getFinanceAccountResponse> => {
+
+  return apiFetch<getFinanceAccountResponse>(getGetFinanceAccountUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFinanceAccountQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/accounts/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getFinanceAccount>>, ErrorModel>;
+    }
+
+
+export const getGetFinanceAccountQueryOptions = <TData = Awaited<ReturnType<typeof getFinanceAccount>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceAccount>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFinanceAccountQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFinanceAccount>>> = ({ signal }) => getFinanceAccount(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFinanceAccount>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceAccount>>, TError> }
+}
+
+export type GetFinanceAccountQueryResult = NonNullable<Awaited<ReturnType<typeof getFinanceAccount>>>
+export type GetFinanceAccountQueryError = ErrorModel
+
+
+/** @summary Get an account with its balance */
+export function useGetFinanceAccount<TData = Awaited<ReturnType<typeof getFinanceAccount>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceAccount>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceAccount>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceAccount>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceAccount>>, TError> }
+/** @summary Get an account with its balance */
+export function useGetFinanceAccount<TData = Awaited<ReturnType<typeof getFinanceAccount>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceAccount>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceAccount>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceAccount>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceAccount>>, TError> }
+/** @summary Get an account with its balance */
+export function useGetFinanceAccount<TData = Awaited<ReturnType<typeof getFinanceAccount>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceAccount>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceAccount>>, TError> }
+/** @summary Get an account with its balance */
+export function useGetFinanceAccount<TData = Awaited<ReturnType<typeof getFinanceAccount>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceAccount>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceAccount>>, TError> } {
+
+  const queryOptions = getGetFinanceAccountQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceAccount>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateFinanceAccountResponse200 = {
+  data: FinanceAccount
+  status: 200
+}
+
+export type updateFinanceAccountResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateFinanceAccountResponseSuccess = (updateFinanceAccountResponse200) & {
+  headers: Headers;
+};
+export type updateFinanceAccountResponseError = (updateFinanceAccountResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateFinanceAccountResponse = (updateFinanceAccountResponseSuccess | updateFinanceAccountResponseError)
+
+export const getUpdateFinanceAccountUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}`
+}
+
+/**
+ * The currency can change only while the account has no transactions; the opening date can't move past the first transaction. Changes are written to the audit log.
+ * @summary Edit an account
+ */
+export const updateFinanceAccount = async (id: string,
+    financeAccountInput: FinanceAccountInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateFinanceAccountResponse> => {
+
+  return apiFetch<updateFinanceAccountResponse>(getUpdateFinanceAccountUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeAccountInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateFinanceAccountMutationKey = () => ['updateFinanceAccount'] as const;
+
+export const getUpdateFinanceAccountMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFinanceAccount>>, TError,UpdateFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFinanceAccount>>, TError,UpdateFinanceAccountMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFinanceAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFinanceAccount>>, UpdateFinanceAccountMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateFinanceAccount(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFinanceAccountMutationResult = NonNullable<Awaited<ReturnType<typeof updateFinanceAccount>>>
+    export type UpdateFinanceAccountMutationBody = FinanceAccountInput
+    export type UpdateFinanceAccountMutationError = ErrorModel
+    export type UpdateFinanceAccountMutationVariables = {id: string;data: FinanceAccountInput}
+
+    /**
+ * The currency can change only while the account has no transactions; the opening date can't move past the first transaction. Changes are written to the audit log.
+ * @summary Edit an account
+ */
+export const useUpdateFinanceAccount = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFinanceAccount>>, TError,UpdateFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFinanceAccount>>,
+        TError,
+        UpdateFinanceAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFinanceAccountMutationOptions(options), queryClient);
+    }
+
+export type archiveFinanceAccountResponse200 = {
+  data: FinanceAccount
+  status: 200
+}
+
+export type archiveFinanceAccountResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type archiveFinanceAccountResponseSuccess = (archiveFinanceAccountResponse200) & {
+  headers: Headers;
+};
+export type archiveFinanceAccountResponseError = (archiveFinanceAccountResponseDefault) & {
+  headers: Headers;
+};
+
+export type archiveFinanceAccountResponse = (archiveFinanceAccountResponseSuccess | archiveFinanceAccountResponseError)
+
+export const getArchiveFinanceAccountUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}/archive`
+}
+
+/**
+ * @summary Archive an account
+ */
+export const archiveFinanceAccount = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<archiveFinanceAccountResponse> => {
+
+  return apiFetch<archiveFinanceAccountResponse>(getArchiveFinanceAccountUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getArchiveFinanceAccountMutationKey = () => ['archiveFinanceAccount'] as const;
+
+export const getArchiveFinanceAccountMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveFinanceAccount>>, TError,ArchiveFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveFinanceAccount>>, TError,ArchiveFinanceAccountMutationVariables, TContext> => {
+
+const mutationKey = getArchiveFinanceAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveFinanceAccount>>, ArchiveFinanceAccountMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveFinanceAccount(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveFinanceAccountMutationResult = NonNullable<Awaited<ReturnType<typeof archiveFinanceAccount>>>
+
+    export type ArchiveFinanceAccountMutationError = ErrorModel
+    export type ArchiveFinanceAccountMutationVariables = {id: string}
+
+    /** @summary Archive an account */
+export const useArchiveFinanceAccount = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveFinanceAccount>>, TError,ArchiveFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof archiveFinanceAccount>>,
+        TError,
+        ArchiveFinanceAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveFinanceAccountMutationOptions(options), queryClient);
+    }
+
+export type exportBankImportTransactionsResponseDefault = {
+  data: ErrorModel
+  status: number
+}
+
+;
+export type exportBankImportTransactionsResponseError = (exportBankImportTransactionsResponseDefault) & {
+  headers: Headers;
+};
+
+export type exportBankImportTransactionsResponse = (exportBankImportTransactionsResponseError)
+
+export const getExportBankImportTransactionsUrl = (id: string,
+    params?: ExportBankImportTransactionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/accounts/${id}/export?${stringifiedParams}` : `/api/v1/accounts/${id}/export`
+}
+
+/**
+ * Oldest first. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download an account's transactions as CSV
+ */
+export const exportBankImportTransactions = async (id: string,
+    params?: ExportBankImportTransactionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<exportBankImportTransactionsResponse> => {
+
+  return apiFetch<exportBankImportTransactionsResponse>(getExportBankImportTransactionsUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportBankImportTransactionsQueryKey = (id: string,
+    params?: ExportBankImportTransactionsParams,) => {
+    const queryKey = [
+    `/api/v1/accounts/${id}/export`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportBankImportTransactions>>, ErrorModel>;
+    }
+
+
+export const getExportBankImportTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof exportBankImportTransactions>>, TError = ErrorModel>(id: string,
+    params?: ExportBankImportTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBankImportTransactions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportBankImportTransactionsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportBankImportTransactions>>> = ({ signal }) => exportBankImportTransactions(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportBankImportTransactions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportBankImportTransactions>>, TError> }
+}
+
+export type ExportBankImportTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof exportBankImportTransactions>>>
+export type ExportBankImportTransactionsQueryError = ErrorModel
+
+
+/**
+ * Oldest first. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download an account's transactions as CSV
+ */
+export function useExportBankImportTransactions<TData = Awaited<ReturnType<typeof exportBankImportTransactions>>, TError = ErrorModel>(
+ id: string,
+    params: undefined |  ExportBankImportTransactionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBankImportTransactions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportBankImportTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof exportBankImportTransactions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportBankImportTransactions>>, TError> }
+/**
+ * Oldest first. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download an account's transactions as CSV
+ */
+export function useExportBankImportTransactions<TData = Awaited<ReturnType<typeof exportBankImportTransactions>>, TError = ErrorModel>(
+ id: string,
+    params?: ExportBankImportTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBankImportTransactions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportBankImportTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof exportBankImportTransactions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportBankImportTransactions>>, TError> }
+/**
+ * Oldest first. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download an account's transactions as CSV
+ */
+export function useExportBankImportTransactions<TData = Awaited<ReturnType<typeof exportBankImportTransactions>>, TError = ErrorModel>(
+ id: string,
+    params?: ExportBankImportTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBankImportTransactions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportBankImportTransactions>>, TError> }
+/**
+ * Oldest first. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download an account's transactions as CSV
+ */
+export function useExportBankImportTransactions<TData = Awaited<ReturnType<typeof exportBankImportTransactions>>, TError = ErrorModel>(
+ id: string,
+    params?: ExportBankImportTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBankImportTransactions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportBankImportTransactions>>, TError> } {
+
+  const queryOptions = getExportBankImportTransactionsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportBankImportTransactions>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getReconOverviewResponse200 = {
+  data: ReconOverview
+  status: 200
+}
+
+export type getReconOverviewResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getReconOverviewResponseSuccess = (getReconOverviewResponse200) & {
+  headers: Headers;
+};
+export type getReconOverviewResponseError = (getReconOverviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type getReconOverviewResponse = (getReconOverviewResponseSuccess | getReconOverviewResponseError)
+
+export const getGetReconOverviewUrl = (id: string,
+    params?: GetReconOverviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/accounts/${id}/reconciliation?${stringifiedParams}` : `/api/v1/accounts/${id}/reconciliation`
+}
+
+/**
+ * Transactions not reconciled yet, with suggested matches for imported statement rows (same amount within the tolerance, or the amount after fees; within 5 days; reference), and the statement balance vs the book balance on a date. Suggestions are never applied without confirmation.
+ * @summary Reconcile an account with its bank statement
+ */
+export const getReconOverview = async (id: string,
+    params?: GetReconOverviewParams, options?: Parameters<typeof apiFetch>[1]): Promise<getReconOverviewResponse> => {
+
+  return apiFetch<getReconOverviewResponse>(getGetReconOverviewUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReconOverviewQueryKey = (id: string,
+    params?: GetReconOverviewParams,) => {
+    const queryKey = [
+    `/api/v1/accounts/${id}/reconciliation`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReconOverview>>, ErrorModel>;
+    }
+
+
+export const getGetReconOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getReconOverview>>, TError = ErrorModel>(id: string,
+    params?: GetReconOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReconOverview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReconOverviewQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReconOverview>>> = ({ signal }) => getReconOverview(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReconOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReconOverview>>, TError> }
+}
+
+export type GetReconOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getReconOverview>>>
+export type GetReconOverviewQueryError = ErrorModel
+
+
+/**
+ * Transactions not reconciled yet, with suggested matches for imported statement rows (same amount within the tolerance, or the amount after fees; within 5 days; reference), and the statement balance vs the book balance on a date. Suggestions are never applied without confirmation.
+ * @summary Reconcile an account with its bank statement
+ */
+export function useGetReconOverview<TData = Awaited<ReturnType<typeof getReconOverview>>, TError = ErrorModel>(
+ id: string,
+    params: undefined |  GetReconOverviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReconOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReconOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getReconOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReconOverview>>, TError> }
+/**
+ * Transactions not reconciled yet, with suggested matches for imported statement rows (same amount within the tolerance, or the amount after fees; within 5 days; reference), and the statement balance vs the book balance on a date. Suggestions are never applied without confirmation.
+ * @summary Reconcile an account with its bank statement
+ */
+export function useGetReconOverview<TData = Awaited<ReturnType<typeof getReconOverview>>, TError = ErrorModel>(
+ id: string,
+    params?: GetReconOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReconOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReconOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getReconOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReconOverview>>, TError> }
+/**
+ * Transactions not reconciled yet, with suggested matches for imported statement rows (same amount within the tolerance, or the amount after fees; within 5 days; reference), and the statement balance vs the book balance on a date. Suggestions are never applied without confirmation.
+ * @summary Reconcile an account with its bank statement
+ */
+export function useGetReconOverview<TData = Awaited<ReturnType<typeof getReconOverview>>, TError = ErrorModel>(
+ id: string,
+    params?: GetReconOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReconOverview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReconOverview>>, TError> }
+/**
+ * Transactions not reconciled yet, with suggested matches for imported statement rows (same amount within the tolerance, or the amount after fees; within 5 days; reference), and the statement balance vs the book balance on a date. Suggestions are never applied without confirmation.
+ * @summary Reconcile an account with its bank statement
+ */
+export function useGetReconOverview<TData = Awaited<ReturnType<typeof getReconOverview>>, TError = ErrorModel>(
+ id: string,
+    params?: GetReconOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReconOverview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReconOverview>>, TError> } {
+
+  const queryOptions = getGetReconOverviewQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReconOverview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type commitBankImportResponse200 = {
+  data: BankImportResult
+  status: 200
+}
+
+export type commitBankImportResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type commitBankImportResponse413 = {
+  data: ErrorModel
+  status: 413
+}
+
+export type commitBankImportResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type commitBankImportResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type commitBankImportResponseSuccess = (commitBankImportResponse200) & {
+  headers: Headers;
+};
+export type commitBankImportResponseError = (commitBankImportResponse404 | commitBankImportResponse413 | commitBankImportResponse422 | commitBankImportResponse500) & {
+  headers: Headers;
+};
+
+export type commitBankImportResponse = (commitBankImportResponseSuccess | commitBankImportResponseError)
+
+export const getCommitBankImportUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}/statement-import/commit`
+}
+
+/**
+ * Checks the file again with the chosen mapping and adds every row that is not a duplicate or invalid as a transaction (source import, with the raw row kept), in one transaction. The mapping is remembered for the account.
+ * @summary Import a CSV bank statement
+ */
+export const commitBankImport = async (id: string,
+    commitBankImportBody?: CommitBankImportBody, options?: Parameters<typeof apiFetch>[1]): Promise<commitBankImportResponse> => {
+    const formData = commitBankImportBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(commitBankImportBody?.file !== undefined) {
+ formData.append(`file`, commitBankImportBody.file);
+ }
+if(commitBankImportBody?.mapping !== undefined) {
+ formData.append(`mapping`, commitBankImportBody.mapping instanceof Blob ? commitBankImportBody.mapping : new Blob([commitBankImportBody.mapping], { type: 'text/plain' }));
+ }
+if(commitBankImportBody?.saveMapping !== undefined) {
+ formData.append(`saveMapping`, commitBankImportBody.saveMapping instanceof Blob ? commitBankImportBody.saveMapping : new Blob([commitBankImportBody.saveMapping], { type: 'text/plain' }));
+ }
+return formData;
+})();
+
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof apiFetch>[1]> = {
+    ...options,
+    method: 'POST'
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
+  }
+  return apiFetch<commitBankImportResponse>(getCommitBankImportUrl(id),
+  requestInit
+);}
+
+
+
+
+
+export const getCommitBankImportMutationKey = () => ['commitBankImport'] as const;
+
+export const getCommitBankImportMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitBankImport>>, TError,CommitBankImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commitBankImport>>, TError,CommitBankImportMutationVariables, TContext> => {
+
+const mutationKey = getCommitBankImportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commitBankImport>>, CommitBankImportMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  commitBankImport(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommitBankImportMutationResult = NonNullable<Awaited<ReturnType<typeof commitBankImport>>>
+    export type CommitBankImportMutationBody = CommitBankImportBody | undefined
+    export type CommitBankImportMutationError = ErrorModel
+    export type CommitBankImportMutationVariables = {id: string;data?: CommitBankImportBody}
+
+    /**
+ * Checks the file again with the chosen mapping and adds every row that is not a duplicate or invalid as a transaction (source import, with the raw row kept), in one transaction. The mapping is remembered for the account.
+ * @summary Import a CSV bank statement
+ */
+export const useCommitBankImport = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitBankImport>>, TError,CommitBankImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof commitBankImport>>,
+        TError,
+        CommitBankImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommitBankImportMutationOptions(options), queryClient);
+    }
+
+export type previewBankImportResponse200 = {
+  data: BankImportPreview
+  status: 200
+}
+
+export type previewBankImportResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type previewBankImportResponse413 = {
+  data: ErrorModel
+  status: 413
+}
+
+export type previewBankImportResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type previewBankImportResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type previewBankImportResponseSuccess = (previewBankImportResponse200) & {
+  headers: Headers;
+};
+export type previewBankImportResponseError = (previewBankImportResponse404 | previewBankImportResponse413 | previewBankImportResponse422 | previewBankImportResponse500) & {
+  headers: Headers;
+};
+
+export type previewBankImportResponse = (previewBankImportResponseSuccess | previewBankImportResponseError)
+
+export const getPreviewBankImportUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}/statement-import/preview`
+}
+
+/**
+ * Reads the file, suggests which column holds each field (or uses the given or saved mapping), and checks every row, including duplicates of transactions already on the account. Nothing is saved.
+ * @summary Check a CSV bank statement before importing
+ */
+export const previewBankImport = async (id: string,
+    previewBankImportBody?: PreviewBankImportBody, options?: Parameters<typeof apiFetch>[1]): Promise<previewBankImportResponse> => {
+    const formData = previewBankImportBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(previewBankImportBody?.file !== undefined) {
+ formData.append(`file`, previewBankImportBody.file);
+ }
+if(previewBankImportBody?.mapping !== undefined) {
+ formData.append(`mapping`, previewBankImportBody.mapping instanceof Blob ? previewBankImportBody.mapping : new Blob([previewBankImportBody.mapping], { type: 'text/plain' }));
+ }
+if(previewBankImportBody?.saveMapping !== undefined) {
+ formData.append(`saveMapping`, previewBankImportBody.saveMapping instanceof Blob ? previewBankImportBody.saveMapping : new Blob([previewBankImportBody.saveMapping], { type: 'text/plain' }));
+ }
+return formData;
+})();
+
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof apiFetch>[1]> = {
+    ...options,
+    method: 'POST'
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
+  }
+  return apiFetch<previewBankImportResponse>(getPreviewBankImportUrl(id),
+  requestInit
+);}
+
+
+
+
+
+export const getPreviewBankImportMutationKey = () => ['previewBankImport'] as const;
+
+export const getPreviewBankImportMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewBankImport>>, TError,PreviewBankImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewBankImport>>, TError,PreviewBankImportMutationVariables, TContext> => {
+
+const mutationKey = getPreviewBankImportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewBankImport>>, PreviewBankImportMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  previewBankImport(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewBankImportMutationResult = NonNullable<Awaited<ReturnType<typeof previewBankImport>>>
+    export type PreviewBankImportMutationBody = PreviewBankImportBody | undefined
+    export type PreviewBankImportMutationError = ErrorModel
+    export type PreviewBankImportMutationVariables = {id: string;data?: PreviewBankImportBody}
+
+    /**
+ * Reads the file, suggests which column holds each field (or uses the given or saved mapping), and checks every row, including duplicates of transactions already on the account. Nothing is saved.
+ * @summary Check a CSV bank statement before importing
+ */
+export const usePreviewBankImport = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewBankImport>>, TError,PreviewBankImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewBankImport>>,
+        TError,
+        PreviewBankImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewBankImportMutationOptions(options), queryClient);
+    }
+
+export type listBankImportsResponse200 = {
+  data: BankImportHistory
+  status: 200
+}
+
+export type listBankImportsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listBankImportsResponseSuccess = (listBankImportsResponse200) & {
+  headers: Headers;
+};
+export type listBankImportsResponseError = (listBankImportsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listBankImportsResponse = (listBankImportsResponseSuccess | listBankImportsResponseError)
+
+export const getListBankImportsUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}/statement-imports`
+}
+
+/**
+ * @summary Saved column mapping and recent statement imports
+ */
+export const listBankImports = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<listBankImportsResponse> => {
+
+  return apiFetch<listBankImportsResponse>(getListBankImportsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBankImportsQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/accounts/${id}/statement-imports`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listBankImports>>, ErrorModel>;
+    }
+
+
+export const getListBankImportsQueryOptions = <TData = Awaited<ReturnType<typeof listBankImports>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBankImports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBankImportsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBankImports>>> = ({ signal }) => listBankImports(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBankImports>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBankImports>>, TError> }
+}
+
+export type ListBankImportsQueryResult = NonNullable<Awaited<ReturnType<typeof listBankImports>>>
+export type ListBankImportsQueryError = ErrorModel
+
+
+/** @summary Saved column mapping and recent statement imports */
+export function useListBankImports<TData = Awaited<ReturnType<typeof listBankImports>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBankImports>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBankImports>>,
+          TError,
+          Awaited<ReturnType<typeof listBankImports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBankImports>>, TError> }
+/** @summary Saved column mapping and recent statement imports */
+export function useListBankImports<TData = Awaited<ReturnType<typeof listBankImports>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBankImports>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBankImports>>,
+          TError,
+          Awaited<ReturnType<typeof listBankImports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBankImports>>, TError> }
+/** @summary Saved column mapping and recent statement imports */
+export function useListBankImports<TData = Awaited<ReturnType<typeof listBankImports>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBankImports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBankImports>>, TError> }
+/** @summary Saved column mapping and recent statement imports */
+export function useListBankImports<TData = Awaited<ReturnType<typeof listBankImports>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBankImports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBankImports>>, TError> } {
+
+  const queryOptions = getListBankImportsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBankImports>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type listFinanceAccountTransactionsResponse200 = {
+  data: FinanceTransactionPage
+  status: 200
+}
+
+export type listFinanceAccountTransactionsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listFinanceAccountTransactionsResponseSuccess = (listFinanceAccountTransactionsResponse200) & {
+  headers: Headers;
+};
+export type listFinanceAccountTransactionsResponseError = (listFinanceAccountTransactionsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listFinanceAccountTransactionsResponse = (listFinanceAccountTransactionsResponseSuccess | listFinanceAccountTransactionsResponseError)
+
+export const getListFinanceAccountTransactionsUrl = (id: string,
+    params?: ListFinanceAccountTransactionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/accounts/${id}/transactions?${stringifiedParams}` : `/api/v1/accounts/${id}/transactions`
+}
+
+/**
+ * Newest first, each with the balance after it.
+ * @summary An account's transactions
+ */
+export const listFinanceAccountTransactions = async (id: string,
+    params?: ListFinanceAccountTransactionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listFinanceAccountTransactionsResponse> => {
+
+  return apiFetch<listFinanceAccountTransactionsResponse>(getListFinanceAccountTransactionsUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFinanceAccountTransactionsQueryKey = (id: string,
+    params?: ListFinanceAccountTransactionsParams,) => {
+    const queryKey = [
+    `/api/v1/accounts/${id}/transactions`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listFinanceAccountTransactions>>, ErrorModel>;
+    }
+
+
+export const getListFinanceAccountTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError = ErrorModel>(id: string,
+    params?: ListFinanceAccountTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFinanceAccountTransactionsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFinanceAccountTransactions>>> = ({ signal }) => listFinanceAccountTransactions(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError> }
+}
+
+export type ListFinanceAccountTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof listFinanceAccountTransactions>>>
+export type ListFinanceAccountTransactionsQueryError = ErrorModel
+
+
+/**
+ * Newest first, each with the balance after it.
+ * @summary An account's transactions
+ */
+export function useListFinanceAccountTransactions<TData = Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError = ErrorModel>(
+ id: string,
+    params: undefined |  ListFinanceAccountTransactionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinanceAccountTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof listFinanceAccountTransactions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError> }
+/**
+ * Newest first, each with the balance after it.
+ * @summary An account's transactions
+ */
+export function useListFinanceAccountTransactions<TData = Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError = ErrorModel>(
+ id: string,
+    params?: ListFinanceAccountTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinanceAccountTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof listFinanceAccountTransactions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError> }
+/**
+ * Newest first, each with the balance after it.
+ * @summary An account's transactions
+ */
+export function useListFinanceAccountTransactions<TData = Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError = ErrorModel>(
+ id: string,
+    params?: ListFinanceAccountTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError> }
+/**
+ * Newest first, each with the balance after it.
+ * @summary An account's transactions
+ */
+export function useListFinanceAccountTransactions<TData = Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError = ErrorModel>(
+ id: string,
+    params?: ListFinanceAccountTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError> } {
+
+  const queryOptions = getListFinanceAccountTransactionsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceAccountTransactions>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type unarchiveFinanceAccountResponse200 = {
+  data: FinanceAccount
+  status: 200
+}
+
+export type unarchiveFinanceAccountResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type unarchiveFinanceAccountResponseSuccess = (unarchiveFinanceAccountResponse200) & {
+  headers: Headers;
+};
+export type unarchiveFinanceAccountResponseError = (unarchiveFinanceAccountResponseDefault) & {
+  headers: Headers;
+};
+
+export type unarchiveFinanceAccountResponse = (unarchiveFinanceAccountResponseSuccess | unarchiveFinanceAccountResponseError)
+
+export const getUnarchiveFinanceAccountUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}/unarchive`
+}
+
+/**
+ * @summary Unarchive an account
+ */
+export const unarchiveFinanceAccount = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<unarchiveFinanceAccountResponse> => {
+
+  return apiFetch<unarchiveFinanceAccountResponse>(getUnarchiveFinanceAccountUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnarchiveFinanceAccountMutationKey = () => ['unarchiveFinanceAccount'] as const;
+
+export const getUnarchiveFinanceAccountMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveFinanceAccount>>, TError,UnarchiveFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unarchiveFinanceAccount>>, TError,UnarchiveFinanceAccountMutationVariables, TContext> => {
+
+const mutationKey = getUnarchiveFinanceAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unarchiveFinanceAccount>>, UnarchiveFinanceAccountMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  unarchiveFinanceAccount(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnarchiveFinanceAccountMutationResult = NonNullable<Awaited<ReturnType<typeof unarchiveFinanceAccount>>>
+
+    export type UnarchiveFinanceAccountMutationError = ErrorModel
+    export type UnarchiveFinanceAccountMutationVariables = {id: string}
+
+    /** @summary Unarchive an account */
+export const useUnarchiveFinanceAccount = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveFinanceAccount>>, TError,UnarchiveFinanceAccountMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unarchiveFinanceAccount>>,
+        TError,
+        UnarchiveFinanceAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnarchiveFinanceAccountMutationOptions(options), queryClient);
+    }
+
+export type prepareAIUsualInvoiceResponse200 = {
+  data: AIUsualInvoiceProposal
+  status: 200
+}
+
+export type prepareAIUsualInvoiceResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type prepareAIUsualInvoiceResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type prepareAIUsualInvoiceResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type prepareAIUsualInvoiceResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type prepareAIUsualInvoiceResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type prepareAIUsualInvoiceResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type prepareAIUsualInvoiceResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type prepareAIUsualInvoiceResponseSuccess = (prepareAIUsualInvoiceResponse200) & {
+  headers: Headers;
+};
+export type prepareAIUsualInvoiceResponseError = (prepareAIUsualInvoiceResponse403 | prepareAIUsualInvoiceResponse404 | prepareAIUsualInvoiceResponse409 | prepareAIUsualInvoiceResponse422 | prepareAIUsualInvoiceResponse500 | prepareAIUsualInvoiceResponse502 | prepareAIUsualInvoiceResponse504) & {
+  headers: Headers;
+};
+
+export type prepareAIUsualInvoiceResponse = (prepareAIUsualInvoiceResponseSuccess | prepareAIUsualInvoiceResponseError)
+
+export const getPrepareAIUsualInvoiceUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/ai/clients/${id}/usual-invoice`
+}
+
+/**
+ * Proposes a new draft from the client's most recent issued invoice: same lines, rates, currency, taxes and terms, with periods in descriptions moved forward. Nothing is saved: create the draft with createInvoice after review.
+ * @summary Prepare the client's usual invoice
+ */
+export const prepareAIUsualInvoice = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<prepareAIUsualInvoiceResponse> => {
+
+  return apiFetch<prepareAIUsualInvoiceResponse>(getPrepareAIUsualInvoiceUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPrepareAIUsualInvoiceMutationKey = () => ['prepareAIUsualInvoice'] as const;
+
+export const getPrepareAIUsualInvoiceMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareAIUsualInvoice>>, TError,PrepareAIUsualInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof prepareAIUsualInvoice>>, TError,PrepareAIUsualInvoiceMutationVariables, TContext> => {
+
+const mutationKey = getPrepareAIUsualInvoiceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof prepareAIUsualInvoice>>, PrepareAIUsualInvoiceMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  prepareAIUsualInvoice(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PrepareAIUsualInvoiceMutationResult = NonNullable<Awaited<ReturnType<typeof prepareAIUsualInvoice>>>
+
+    export type PrepareAIUsualInvoiceMutationError = ErrorModel
+    export type PrepareAIUsualInvoiceMutationVariables = {id: string}
+
+    /**
+ * Proposes a new draft from the client's most recent issued invoice: same lines, rates, currency, taxes and terms, with periods in descriptions moved forward. Nothing is saved: create the draft with createInvoice after review.
+ * @summary Prepare the client's usual invoice
+ */
+export const usePrepareAIUsualInvoice = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareAIUsualInvoice>>, TError,PrepareAIUsualInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof prepareAIUsualInvoice>>,
+        TError,
+        PrepareAIUsualInvoiceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPrepareAIUsualInvoiceMutationOptions(options), queryClient);
+    }
+
+export type applyAIContractTermsResponse200 = {
+  data: AIApplyTermsResult
+  status: 200
+}
+
+export type applyAIContractTermsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type applyAIContractTermsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type applyAIContractTermsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type applyAIContractTermsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type applyAIContractTermsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type applyAIContractTermsResponseSuccess = (applyAIContractTermsResponse200) & {
+  headers: Headers;
+};
+export type applyAIContractTermsResponseError = (applyAIContractTermsResponse403 | applyAIContractTermsResponse404 | applyAIContractTermsResponse409 | applyAIContractTermsResponse422 | applyAIContractTermsResponse500) & {
+  headers: Headers;
+};
+
+export type applyAIContractTermsResponse = (applyAIContractTermsResponseSuccess | applyAIContractTermsResponseError)
+
+export const getApplyAIContractTermsUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/ai/contracts/${id}/apply-terms`
+}
+
+/**
+ * Saves only the terms you chose, onto the contract and optionally a new or existing project of the same client, in one transaction. Each applied field is written to the audit log with the excerpt it came from. Notes are added to existing notes, never replace them.
+ * @summary Apply confirmed terms to a contract and project
+ */
+export const applyAIContractTerms = async (id: string,
+    aIApplyTermsInput: AIApplyTermsInput, options?: Parameters<typeof apiFetch>[1]): Promise<applyAIContractTermsResponse> => {
+
+  return apiFetch<applyAIContractTermsResponse>(getApplyAIContractTermsUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIApplyTermsInput)
+  }
+);}
+
+
+
+
+
+export const getApplyAIContractTermsMutationKey = () => ['applyAIContractTerms'] as const;
+
+export const getApplyAIContractTermsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyAIContractTerms>>, TError,ApplyAIContractTermsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applyAIContractTerms>>, TError,ApplyAIContractTermsMutationVariables, TContext> => {
+
+const mutationKey = getApplyAIContractTermsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applyAIContractTerms>>, ApplyAIContractTermsMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  applyAIContractTerms(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplyAIContractTermsMutationResult = NonNullable<Awaited<ReturnType<typeof applyAIContractTerms>>>
+    export type ApplyAIContractTermsMutationBody = AIApplyTermsInput
+    export type ApplyAIContractTermsMutationError = ErrorModel
+    export type ApplyAIContractTermsMutationVariables = {id: string;data: AIApplyTermsInput}
+
+    /**
+ * Saves only the terms you chose, onto the contract and optionally a new or existing project of the same client, in one transaction. Each applied field is written to the audit log with the excerpt it came from. Notes are added to existing notes, never replace them.
+ * @summary Apply confirmed terms to a contract and project
+ */
+export const useApplyAIContractTerms = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyAIContractTerms>>, TError,ApplyAIContractTermsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof applyAIContractTerms>>,
+        TError,
+        ApplyAIContractTermsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplyAIContractTermsMutationOptions(options), queryClient);
+    }
+
+export type readAIContractTermsResponse200 = {
+  data: AIContractTerms
+  status: 200
+}
+
+export type readAIContractTermsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type readAIContractTermsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type readAIContractTermsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type readAIContractTermsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type readAIContractTermsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type readAIContractTermsResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type readAIContractTermsResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type readAIContractTermsResponseSuccess = (readAIContractTermsResponse200) & {
+  headers: Headers;
+};
+export type readAIContractTermsResponseError = (readAIContractTermsResponse403 | readAIContractTermsResponse404 | readAIContractTermsResponse409 | readAIContractTermsResponse422 | readAIContractTermsResponse500 | readAIContractTermsResponse502 | readAIContractTermsResponse504) & {
+  headers: Headers;
+};
+
+export type readAIContractTermsResponse = (readAIContractTermsResponseSuccess | readAIContractTermsResponseError)
+
+export const getReadAIContractTermsUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/ai/contracts/${id}/terms`
+}
+
+/**
+ * Proposes rate, currency, payment terms, dates, billing frequency and notes from pasted text or the contract's attached PDF (text PDFs only; scanned documents aren't supported), each with its excerpt. Nothing is saved.
+ * @summary Read a contract's terms with AI
+ */
+export const readAIContractTerms = async (id: string,
+    aIContractTermsInput: AIContractTermsInput, options?: Parameters<typeof apiFetch>[1]): Promise<readAIContractTermsResponse> => {
+
+  return apiFetch<readAIContractTermsResponse>(getReadAIContractTermsUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIContractTermsInput)
+  }
+);}
+
+
+
+
+
+export const getReadAIContractTermsMutationKey = () => ['readAIContractTerms'] as const;
+
+export const getReadAIContractTermsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readAIContractTerms>>, TError,ReadAIContractTermsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof readAIContractTerms>>, TError,ReadAIContractTermsMutationVariables, TContext> => {
+
+const mutationKey = getReadAIContractTermsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof readAIContractTerms>>, ReadAIContractTermsMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  readAIContractTerms(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReadAIContractTermsMutationResult = NonNullable<Awaited<ReturnType<typeof readAIContractTerms>>>
+    export type ReadAIContractTermsMutationBody = AIContractTermsInput
+    export type ReadAIContractTermsMutationError = ErrorModel
+    export type ReadAIContractTermsMutationVariables = {id: string;data: AIContractTermsInput}
+
+    /**
+ * Proposes rate, currency, payment terms, dates, billing frequency and notes from pasted text or the contract's attached PDF (text PDFs only; scanned documents aren't supported), each with its excerpt. Nothing is saved.
+ * @summary Read a contract's terms with AI
+ */
+export const useReadAIContractTerms = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof readAIContractTerms>>, TError,ReadAIContractTermsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof readAIContractTerms>>,
+        TError,
+        ReadAIContractTermsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReadAIContractTermsMutationOptions(options), queryClient);
+    }
+
+export type critiqueAIDesignResponse200 = {
+  data: AIDesignCritiqueResult
+  status: 200
+}
+
+export type critiqueAIDesignResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type critiqueAIDesignResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type critiqueAIDesignResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type critiqueAIDesignResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type critiqueAIDesignResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type critiqueAIDesignResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type critiqueAIDesignResponseSuccess = (critiqueAIDesignResponse200) & {
+  headers: Headers;
+};
+export type critiqueAIDesignResponseError = (critiqueAIDesignResponse403 | critiqueAIDesignResponse409 | critiqueAIDesignResponse422 | critiqueAIDesignResponse500 | critiqueAIDesignResponse502 | critiqueAIDesignResponse504) & {
+  headers: Headers;
+};
+
+export type critiqueAIDesignResponse = (critiqueAIDesignResponseSuccess | critiqueAIDesignResponseError)
+
+export const getCritiqueAIDesignUrl = () => {
+
+
+
+
+  return `/api/v1/ai/design/critique`
+}
+
+/**
+ * @summary Critique the current design
+ */
+export const critiqueAIDesign = async (critiqueAIDesignRequest: CritiqueAIDesignRequest, options?: Parameters<typeof apiFetch>[1]): Promise<critiqueAIDesignResponse> => {
+
+  return apiFetch<critiqueAIDesignResponse>(getCritiqueAIDesignUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(critiqueAIDesignRequest)
+  }
+);}
+
+
+
+
+
+export const getCritiqueAIDesignMutationKey = () => ['critiqueAIDesign'] as const;
+
+export const getCritiqueAIDesignMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof critiqueAIDesign>>, TError,CritiqueAIDesignMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof critiqueAIDesign>>, TError,CritiqueAIDesignMutationVariables, TContext> => {
+
+const mutationKey = getCritiqueAIDesignMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof critiqueAIDesign>>, CritiqueAIDesignMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  critiqueAIDesign(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CritiqueAIDesignMutationResult = NonNullable<Awaited<ReturnType<typeof critiqueAIDesign>>>
+    export type CritiqueAIDesignMutationBody = CritiqueAIDesignRequest
+    export type CritiqueAIDesignMutationError = ErrorModel
+    export type CritiqueAIDesignMutationVariables = {data: CritiqueAIDesignRequest}
+
+    /** @summary Critique the current design */
+export const useCritiqueAIDesign = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof critiqueAIDesign>>, TError,CritiqueAIDesignMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof critiqueAIDesign>>,
+        TError,
+        CritiqueAIDesignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCritiqueAIDesignMutationOptions(options), queryClient);
+    }
+
+export type generateAIDesignsResponse200 = {
+  data: AIDesignGenerateOutputBody
+  status: 200
+}
+
+export type generateAIDesignsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type generateAIDesignsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type generateAIDesignsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type generateAIDesignsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type generateAIDesignsResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type generateAIDesignsResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type generateAIDesignsResponseSuccess = (generateAIDesignsResponse200) & {
+  headers: Headers;
+};
+export type generateAIDesignsResponseError = (generateAIDesignsResponse403 | generateAIDesignsResponse409 | generateAIDesignsResponse422 | generateAIDesignsResponse500 | generateAIDesignsResponse502 | generateAIDesignsResponse504) & {
+  headers: Headers;
+};
+
+export type generateAIDesignsResponse = (generateAIDesignsResponseSuccess | generateAIDesignsResponseError)
+
+export const getGenerateAIDesignsUrl = () => {
+
+
+
+
+  return `/api/v1/ai/design/generate`
+}
+
+/**
+ * Returns 1–3 validated designs with SVG previews. Nothing is saved: load one into Design Studio and save it there.
+ * @summary Generate invoice designs from a description
+ */
+export const generateAIDesigns = async (aIDesignGenerateInput: AIDesignGenerateInput, options?: Parameters<typeof apiFetch>[1]): Promise<generateAIDesignsResponse> => {
+
+  return apiFetch<generateAIDesignsResponse>(getGenerateAIDesignsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIDesignGenerateInput)
+  }
+);}
+
+
+
+
+
+export const getGenerateAIDesignsMutationKey = () => ['generateAIDesigns'] as const;
+
+export const getGenerateAIDesignsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAIDesigns>>, TError,GenerateAIDesignsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateAIDesigns>>, TError,GenerateAIDesignsMutationVariables, TContext> => {
+
+const mutationKey = getGenerateAIDesignsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateAIDesigns>>, GenerateAIDesignsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateAIDesigns(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateAIDesignsMutationResult = NonNullable<Awaited<ReturnType<typeof generateAIDesigns>>>
+    export type GenerateAIDesignsMutationBody = AIDesignGenerateInput
+    export type GenerateAIDesignsMutationError = ErrorModel
+    export type GenerateAIDesignsMutationVariables = {data: AIDesignGenerateInput}
+
+    /**
+ * Returns 1–3 validated designs with SVG previews. Nothing is saved: load one into Design Studio and save it there.
+ * @summary Generate invoice designs from a description
+ */
+export const useGenerateAIDesigns = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateAIDesigns>>, TError,GenerateAIDesignsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof generateAIDesigns>>,
+        TError,
+        GenerateAIDesignsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGenerateAIDesignsMutationOptions(options), queryClient);
+    }
+
+export type modifyAIDesignResponse200 = {
+  data: AIDesignPreview
+  status: 200
+}
+
+export type modifyAIDesignResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type modifyAIDesignResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type modifyAIDesignResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type modifyAIDesignResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type modifyAIDesignResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type modifyAIDesignResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type modifyAIDesignResponseSuccess = (modifyAIDesignResponse200) & {
+  headers: Headers;
+};
+export type modifyAIDesignResponseError = (modifyAIDesignResponse403 | modifyAIDesignResponse409 | modifyAIDesignResponse422 | modifyAIDesignResponse500 | modifyAIDesignResponse502 | modifyAIDesignResponse504) & {
+  headers: Headers;
+};
+
+export type modifyAIDesignResponse = (modifyAIDesignResponseSuccess | modifyAIDesignResponseError)
+
+export const getModifyAIDesignUrl = () => {
+
+
+
+
+  return `/api/v1/ai/design/modify`
+}
+
+/**
+ * Returns the whole changed design, validated, with a preview. Apply it in Design Studio only if you like it.
+ * @summary Change the current design from an instruction
+ */
+export const modifyAIDesign = async (aIDesignModifyInput: AIDesignModifyInput, options?: Parameters<typeof apiFetch>[1]): Promise<modifyAIDesignResponse> => {
+
+  return apiFetch<modifyAIDesignResponse>(getModifyAIDesignUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIDesignModifyInput)
+  }
+);}
+
+
+
+
+
+export const getModifyAIDesignMutationKey = () => ['modifyAIDesign'] as const;
+
+export const getModifyAIDesignMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof modifyAIDesign>>, TError,ModifyAIDesignMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof modifyAIDesign>>, TError,ModifyAIDesignMutationVariables, TContext> => {
+
+const mutationKey = getModifyAIDesignMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof modifyAIDesign>>, ModifyAIDesignMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  modifyAIDesign(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ModifyAIDesignMutationResult = NonNullable<Awaited<ReturnType<typeof modifyAIDesign>>>
+    export type ModifyAIDesignMutationBody = AIDesignModifyInput
+    export type ModifyAIDesignMutationError = ErrorModel
+    export type ModifyAIDesignMutationVariables = {data: AIDesignModifyInput}
+
+    /**
+ * Returns the whole changed design, validated, with a preview. Apply it in Design Studio only if you like it.
+ * @summary Change the current design from an instruction
+ */
+export const useModifyAIDesign = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof modifyAIDesign>>, TError,ModifyAIDesignMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof modifyAIDesign>>,
+        TError,
+        ModifyAIDesignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getModifyAIDesignMutationOptions(options), queryClient);
+    }
+
+export type extractAIDocumentTermsResponse200 = {
+  data: AIDocumentTerms
+  status: 200
+}
+
+export type extractAIDocumentTermsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type extractAIDocumentTermsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type extractAIDocumentTermsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type extractAIDocumentTermsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type extractAIDocumentTermsResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type extractAIDocumentTermsResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type extractAIDocumentTermsResponseSuccess = (extractAIDocumentTermsResponse200) & {
+  headers: Headers;
+};
+export type extractAIDocumentTermsResponseError = (extractAIDocumentTermsResponse403 | extractAIDocumentTermsResponse409 | extractAIDocumentTermsResponse422 | extractAIDocumentTermsResponse500 | extractAIDocumentTermsResponse502 | extractAIDocumentTermsResponse504) & {
+  headers: Headers;
+};
+
+export type extractAIDocumentTermsResponse = (extractAIDocumentTermsResponseSuccess | extractAIDocumentTermsResponseError)
+
+export const getExtractAIDocumentTermsUrl = () => {
+
+
+
+
+  return `/api/v1/ai/documents/extract`
+}
+
+/**
+ * Returns proposed parties, rate, currency, payment terms, dates and billing frequency, each with the excerpt it came from. Nothing is saved.
+ * @summary Propose terms from pasted document text
+ */
+export const extractAIDocumentTerms = async (aIDocumentText: AIDocumentText, options?: Parameters<typeof apiFetch>[1]): Promise<extractAIDocumentTermsResponse> => {
+
+  return apiFetch<extractAIDocumentTermsResponse>(getExtractAIDocumentTermsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIDocumentText)
+  }
+);}
+
+
+
+
+
+export const getExtractAIDocumentTermsMutationKey = () => ['extractAIDocumentTerms'] as const;
+
+export const getExtractAIDocumentTermsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractAIDocumentTerms>>, TError,ExtractAIDocumentTermsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof extractAIDocumentTerms>>, TError,ExtractAIDocumentTermsMutationVariables, TContext> => {
+
+const mutationKey = getExtractAIDocumentTermsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extractAIDocumentTerms>>, ExtractAIDocumentTermsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  extractAIDocumentTerms(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExtractAIDocumentTermsMutationResult = NonNullable<Awaited<ReturnType<typeof extractAIDocumentTerms>>>
+    export type ExtractAIDocumentTermsMutationBody = AIDocumentText
+    export type ExtractAIDocumentTermsMutationError = ErrorModel
+    export type ExtractAIDocumentTermsMutationVariables = {data: AIDocumentText}
+
+    /**
+ * Returns proposed parties, rate, currency, payment terms, dates and billing frequency, each with the excerpt it came from. Nothing is saved.
+ * @summary Propose terms from pasted document text
+ */
+export const useExtractAIDocumentTerms = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractAIDocumentTerms>>, TError,ExtractAIDocumentTermsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof extractAIDocumentTerms>>,
+        TError,
+        ExtractAIDocumentTermsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExtractAIDocumentTermsMutationOptions(options), queryClient);
+    }
+
+export type extractAIDocumentTermsFromPDFResponse200 = {
+  data: AIDocumentTerms
+  status: 200
+}
+
+export type extractAIDocumentTermsFromPDFResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type extractAIDocumentTermsFromPDFResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type extractAIDocumentTermsFromPDFResponse413 = {
+  data: ErrorModel
+  status: 413
+}
+
+export type extractAIDocumentTermsFromPDFResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type extractAIDocumentTermsFromPDFResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type extractAIDocumentTermsFromPDFResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type extractAIDocumentTermsFromPDFResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type extractAIDocumentTermsFromPDFResponseSuccess = (extractAIDocumentTermsFromPDFResponse200) & {
+  headers: Headers;
+};
+export type extractAIDocumentTermsFromPDFResponseError = (extractAIDocumentTermsFromPDFResponse403 | extractAIDocumentTermsFromPDFResponse409 | extractAIDocumentTermsFromPDFResponse413 | extractAIDocumentTermsFromPDFResponse422 | extractAIDocumentTermsFromPDFResponse500 | extractAIDocumentTermsFromPDFResponse502 | extractAIDocumentTermsFromPDFResponse504) & {
+  headers: Headers;
+};
+
+export type extractAIDocumentTermsFromPDFResponse = (extractAIDocumentTermsFromPDFResponseSuccess | extractAIDocumentTermsFromPDFResponseError)
+
+export const getExtractAIDocumentTermsFromPDFUrl = () => {
+
+
+
+
+  return `/api/v1/ai/documents/extract-pdf`
+}
+
+/**
+ * Reads the PDF's text (no OCR: scanned documents aren't supported), then proposes terms like the text endpoint. At most 10 MB and 50 pages.
+ * @summary Propose terms from a text PDF
+ */
+export const extractAIDocumentTermsFromPDF = async (extractAIDocumentTermsFromPDFBody: ExtractAIDocumentTermsFromPDFBody, options?: Parameters<typeof apiFetch>[1]): Promise<extractAIDocumentTermsFromPDFResponse> => {
+    const formData = new FormData();
+formData.append(`file`, extractAIDocumentTermsFromPDFBody.file instanceof Blob ? extractAIDocumentTermsFromPDFBody.file : new Blob([extractAIDocumentTermsFromPDFBody.file], { type: 'application/pdf,application/octet-stream' }));
+
+  return apiFetch<extractAIDocumentTermsFromPDFResponse>(getExtractAIDocumentTermsFromPDFUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getExtractAIDocumentTermsFromPDFMutationKey = () => ['extractAIDocumentTermsFromPDF'] as const;
+
+export const getExtractAIDocumentTermsFromPDFMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractAIDocumentTermsFromPDF>>, TError,ExtractAIDocumentTermsFromPDFMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof extractAIDocumentTermsFromPDF>>, TError,ExtractAIDocumentTermsFromPDFMutationVariables, TContext> => {
+
+const mutationKey = getExtractAIDocumentTermsFromPDFMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extractAIDocumentTermsFromPDF>>, ExtractAIDocumentTermsFromPDFMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  extractAIDocumentTermsFromPDF(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExtractAIDocumentTermsFromPDFMutationResult = NonNullable<Awaited<ReturnType<typeof extractAIDocumentTermsFromPDF>>>
+    export type ExtractAIDocumentTermsFromPDFMutationBody = ExtractAIDocumentTermsFromPDFBody
+    export type ExtractAIDocumentTermsFromPDFMutationError = ErrorModel
+    export type ExtractAIDocumentTermsFromPDFMutationVariables = {data: ExtractAIDocumentTermsFromPDFBody}
+
+    /**
+ * Reads the PDF's text (no OCR: scanned documents aren't supported), then proposes terms like the text endpoint. At most 10 MB and 50 pages.
+ * @summary Propose terms from a text PDF
+ */
+export const useExtractAIDocumentTermsFromPDF = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractAIDocumentTermsFromPDF>>, TError,ExtractAIDocumentTermsFromPDFMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof extractAIDocumentTermsFromPDF>>,
+        TError,
+        ExtractAIDocumentTermsFromPDFMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExtractAIDocumentTermsFromPDFMutationOptions(options), queryClient);
+    }
+
+export type applyAIExpenseCategoriesResponse200 = {
+  data: AIApplyCategoriesResult
+  status: 200
+}
+
+export type applyAIExpenseCategoriesResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type applyAIExpenseCategoriesResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type applyAIExpenseCategoriesResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type applyAIExpenseCategoriesResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type applyAIExpenseCategoriesResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type applyAIExpenseCategoriesResponseSuccess = (applyAIExpenseCategoriesResponse200) & {
+  headers: Headers;
+};
+export type applyAIExpenseCategoriesResponseError = (applyAIExpenseCategoriesResponse403 | applyAIExpenseCategoriesResponse404 | applyAIExpenseCategoriesResponse409 | applyAIExpenseCategoriesResponse422 | applyAIExpenseCategoriesResponse500) & {
+  headers: Headers;
+};
+
+export type applyAIExpenseCategoriesResponse = (applyAIExpenseCategoriesResponseSuccess | applyAIExpenseCategoriesResponseError)
+
+export const getApplyAIExpenseCategoriesUrl = () => {
+
+
+
+
+  return `/api/v1/ai/expenses/categories/apply`
+}
+
+/**
+ * Saves the categories you confirmed. Only the category changes: amounts, dates, currencies and billing are never touched. Each change is written to the audit log.
+ * @summary Apply confirmed expense categories
+ */
+export const applyAIExpenseCategories = async (aIApplyCategoriesInput: AIApplyCategoriesInput, options?: Parameters<typeof apiFetch>[1]): Promise<applyAIExpenseCategoriesResponse> => {
+
+  return apiFetch<applyAIExpenseCategoriesResponse>(getApplyAIExpenseCategoriesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIApplyCategoriesInput)
+  }
+);}
+
+
+
+
+
+export const getApplyAIExpenseCategoriesMutationKey = () => ['applyAIExpenseCategories'] as const;
+
+export const getApplyAIExpenseCategoriesMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyAIExpenseCategories>>, TError,ApplyAIExpenseCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applyAIExpenseCategories>>, TError,ApplyAIExpenseCategoriesMutationVariables, TContext> => {
+
+const mutationKey = getApplyAIExpenseCategoriesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applyAIExpenseCategories>>, ApplyAIExpenseCategoriesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  applyAIExpenseCategories(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplyAIExpenseCategoriesMutationResult = NonNullable<Awaited<ReturnType<typeof applyAIExpenseCategories>>>
+    export type ApplyAIExpenseCategoriesMutationBody = AIApplyCategoriesInput
+    export type ApplyAIExpenseCategoriesMutationError = ErrorModel
+    export type ApplyAIExpenseCategoriesMutationVariables = {data: AIApplyCategoriesInput}
+
+    /**
+ * Saves the categories you confirmed. Only the category changes: amounts, dates, currencies and billing are never touched. Each change is written to the audit log.
+ * @summary Apply confirmed expense categories
+ */
+export const useApplyAIExpenseCategories = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyAIExpenseCategories>>, TError,ApplyAIExpenseCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof applyAIExpenseCategories>>,
+        TError,
+        ApplyAIExpenseCategoriesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApplyAIExpenseCategoriesMutationOptions(options), queryClient);
+    }
+
+export type suggestAIExpenseCategoriesResponse200 = {
+  data: AICategorizeResult
+  status: 200
+}
+
+export type suggestAIExpenseCategoriesResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type suggestAIExpenseCategoriesResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type suggestAIExpenseCategoriesResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type suggestAIExpenseCategoriesResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type suggestAIExpenseCategoriesResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type suggestAIExpenseCategoriesResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type suggestAIExpenseCategoriesResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type suggestAIExpenseCategoriesResponseSuccess = (suggestAIExpenseCategoriesResponse200) & {
+  headers: Headers;
+};
+export type suggestAIExpenseCategoriesResponseError = (suggestAIExpenseCategoriesResponse403 | suggestAIExpenseCategoriesResponse404 | suggestAIExpenseCategoriesResponse409 | suggestAIExpenseCategoriesResponse422 | suggestAIExpenseCategoriesResponse500 | suggestAIExpenseCategoriesResponse502 | suggestAIExpenseCategoriesResponse504) & {
+  headers: Headers;
+};
+
+export type suggestAIExpenseCategoriesResponse = (suggestAIExpenseCategoriesResponseSuccess | suggestAIExpenseCategoriesResponseError)
+
+export const getSuggestAIExpenseCategoriesUrl = () => {
+
+
+
+
+  return `/api/v1/ai/expenses/categorize`
+}
+
+/**
+ * Suggests a category for each expense (the given ones, or the newest uncategorized ones), preferring your existing categories; new ones are marked isNew. Nothing is saved: apply the rows you confirm with applyAIExpenseCategories.
+ * @summary Suggest categories for expenses
+ */
+export const suggestAIExpenseCategories = async (aICategorizeInput: AICategorizeInput, options?: Parameters<typeof apiFetch>[1]): Promise<suggestAIExpenseCategoriesResponse> => {
+
+  return apiFetch<suggestAIExpenseCategoriesResponse>(getSuggestAIExpenseCategoriesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aICategorizeInput)
+  }
+);}
+
+
+
+
+
+export const getSuggestAIExpenseCategoriesMutationKey = () => ['suggestAIExpenseCategories'] as const;
+
+export const getSuggestAIExpenseCategoriesMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestAIExpenseCategories>>, TError,SuggestAIExpenseCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof suggestAIExpenseCategories>>, TError,SuggestAIExpenseCategoriesMutationVariables, TContext> => {
+
+const mutationKey = getSuggestAIExpenseCategoriesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suggestAIExpenseCategories>>, SuggestAIExpenseCategoriesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  suggestAIExpenseCategories(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuggestAIExpenseCategoriesMutationResult = NonNullable<Awaited<ReturnType<typeof suggestAIExpenseCategories>>>
+    export type SuggestAIExpenseCategoriesMutationBody = AICategorizeInput
+    export type SuggestAIExpenseCategoriesMutationError = ErrorModel
+    export type SuggestAIExpenseCategoriesMutationVariables = {data: AICategorizeInput}
+
+    /**
+ * Suggests a category for each expense (the given ones, or the newest uncategorized ones), preferring your existing categories; new ones are marked isNew. Nothing is saved: apply the rows you confirm with applyAIExpenseCategories.
+ * @summary Suggest categories for expenses
+ */
+export const useSuggestAIExpenseCategories = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestAIExpenseCategories>>, TError,SuggestAIExpenseCategoriesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof suggestAIExpenseCategories>>,
+        TError,
+        SuggestAIExpenseCategoriesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuggestAIExpenseCategoriesMutationOptions(options), queryClient);
+    }
+
+export type updateAIFeatureResponse200 = {
+  data: AIFeatureStatus
+  status: 200
+}
+
+export type updateAIFeatureResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type updateAIFeatureResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type updateAIFeatureResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type updateAIFeatureResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type updateAIFeatureResponseSuccess = (updateAIFeatureResponse200) & {
+  headers: Headers;
+};
+export type updateAIFeatureResponseError = (updateAIFeatureResponse404 | updateAIFeatureResponse409 | updateAIFeatureResponse422 | updateAIFeatureResponse500) & {
+  headers: Headers;
+};
+
+export type updateAIFeatureResponse = (updateAIFeatureResponseSuccess | updateAIFeatureResponseError)
+
+export const getUpdateAIFeatureUrl = (id: 'design' | 'invoice_writing' | 'invoice_review' | 'follow_ups' | 'finance_qa' | 'documents' | 'expense_categorization',) => {
+
+
+
+
+  return `/api/v1/ai/features/${id}`
+}
+
+/**
+ * Turning a feature on needs AI to be configured (409 otherwise).
+ * @summary Turn an AI feature on or off and set its context controls
+ */
+export const updateAIFeature = async (id: 'design' | 'invoice_writing' | 'invoice_review' | 'follow_ups' | 'finance_qa' | 'documents' | 'expense_categorization',
+    aIFeatureUpdate: AIFeatureUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<updateAIFeatureResponse> => {
+
+  return apiFetch<updateAIFeatureResponse>(getUpdateAIFeatureUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIFeatureUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAIFeatureMutationKey = () => ['updateAIFeature'] as const;
+
+export const getUpdateAIFeatureMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAIFeature>>, TError,UpdateAIFeatureMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAIFeature>>, TError,UpdateAIFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAIFeatureMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAIFeature>>, UpdateAIFeatureMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAIFeature(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAIFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof updateAIFeature>>>
+    export type UpdateAIFeatureMutationBody = AIFeatureUpdate
+    export type UpdateAIFeatureMutationError = ErrorModel
+    export type UpdateAIFeatureMutationVariables = {id: 'design' | 'invoice_writing' | 'invoice_review' | 'follow_ups' | 'finance_qa' | 'documents' | 'expense_categorization';data: AIFeatureUpdate}
+
+    /**
+ * Turning a feature on needs AI to be configured (409 otherwise).
+ * @summary Turn an AI feature on or off and set its context controls
+ */
+export const useUpdateAIFeature = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAIFeature>>, TError,UpdateAIFeatureMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAIFeature>>,
+        TError,
+        UpdateAIFeatureMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAIFeatureMutationOptions(options), queryClient);
+    }
+
+export type askAIFinanceResponse200 = {
+  data: AIFinanceAnswer
+  status: 200
+}
+
+export type askAIFinanceResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type askAIFinanceResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type askAIFinanceResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type askAIFinanceResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type askAIFinanceResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type askAIFinanceResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type askAIFinanceResponseSuccess = (askAIFinanceResponse200) & {
+  headers: Headers;
+};
+export type askAIFinanceResponseError = (askAIFinanceResponse403 | askAIFinanceResponse409 | askAIFinanceResponse422 | askAIFinanceResponse500 | askAIFinanceResponse502 | askAIFinanceResponse504) & {
+  headers: Headers;
+};
+
+export type askAIFinanceResponse = (askAIFinanceResponseSuccess | askAIFinanceResponseError)
+
+export const getAskAIFinanceUrl = () => {
+
+
+
+
+  return `/api/v1/ai/finance/ask`
+}
+
+/**
+ * Answered with fixed read-only lookups; amounts in different currencies are never added together. Figures are marked verified when they match a lookup result exactly.
+ * @summary Ask a question about your invoices, payments, accounts, expenses, projects and time
+ */
+export const askAIFinance = async (aIFinanceQuestion: AIFinanceQuestion, options?: Parameters<typeof apiFetch>[1]): Promise<askAIFinanceResponse> => {
+
+  return apiFetch<askAIFinanceResponse>(getAskAIFinanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIFinanceQuestion)
+  }
+);}
+
+
+
+
+
+export const getAskAIFinanceMutationKey = () => ['askAIFinance'] as const;
+
+export const getAskAIFinanceMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAIFinance>>, TError,AskAIFinanceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askAIFinance>>, TError,AskAIFinanceMutationVariables, TContext> => {
+
+const mutationKey = getAskAIFinanceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askAIFinance>>, AskAIFinanceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  askAIFinance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskAIFinanceMutationResult = NonNullable<Awaited<ReturnType<typeof askAIFinance>>>
+    export type AskAIFinanceMutationBody = AIFinanceQuestion
+    export type AskAIFinanceMutationError = ErrorModel
+    export type AskAIFinanceMutationVariables = {data: AIFinanceQuestion}
+
+    /**
+ * Answered with fixed read-only lookups; amounts in different currencies are never added together. Figures are marked verified when they match a lookup result exactly.
+ * @summary Ask a question about your invoices, payments, accounts, expenses, projects and time
+ */
+export const useAskAIFinance = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAIFinance>>, TError,AskAIFinanceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof askAIFinance>>,
+        TError,
+        AskAIFinanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAskAIFinanceMutationOptions(options), queryClient);
+    }
+
+export type listAIGenerationsResponse200 = {
+  data: AIGenerationPage
+  status: 200
+}
+
+export type listAIGenerationsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listAIGenerationsResponseSuccess = (listAIGenerationsResponse200) & {
+  headers: Headers;
+};
+export type listAIGenerationsResponseError = (listAIGenerationsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listAIGenerationsResponse = (listAIGenerationsResponseSuccess | listAIGenerationsResponseError)
+
+export const getListAIGenerationsUrl = (params?: ListAIGenerationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/ai/generations?${stringifiedParams}` : `/api/v1/ai/generations`
+}
+
+/**
+ * Every request sent to the AI provider, newest first: what was sent (no secrets), what came back, tokens, outcome and timing.
+ * @summary Recent AI requests
+ */
+export const listAIGenerations = async (params?: ListAIGenerationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listAIGenerationsResponse> => {
+
+  return apiFetch<listAIGenerationsResponse>(getListAIGenerationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAIGenerationsQueryKey = (params?: ListAIGenerationsParams,) => {
+    const queryKey = [
+    `/api/v1/ai/generations`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listAIGenerations>>, ErrorModel>;
+    }
+
+
+export const getListAIGenerationsQueryOptions = <TData = Awaited<ReturnType<typeof listAIGenerations>>, TError = ErrorModel>(params?: ListAIGenerationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAIGenerations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAIGenerationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAIGenerations>>> = ({ signal }) => listAIGenerations(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAIGenerations>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAIGenerations>>, TError> }
+}
+
+export type ListAIGenerationsQueryResult = NonNullable<Awaited<ReturnType<typeof listAIGenerations>>>
+export type ListAIGenerationsQueryError = ErrorModel
+
+
+/**
+ * Every request sent to the AI provider, newest first: what was sent (no secrets), what came back, tokens, outcome and timing.
+ * @summary Recent AI requests
+ */
+export function useListAIGenerations<TData = Awaited<ReturnType<typeof listAIGenerations>>, TError = ErrorModel>(
+ params: undefined |  ListAIGenerationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAIGenerations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAIGenerations>>,
+          TError,
+          Awaited<ReturnType<typeof listAIGenerations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAIGenerations>>, TError> }
+/**
+ * Every request sent to the AI provider, newest first: what was sent (no secrets), what came back, tokens, outcome and timing.
+ * @summary Recent AI requests
+ */
+export function useListAIGenerations<TData = Awaited<ReturnType<typeof listAIGenerations>>, TError = ErrorModel>(
+ params?: ListAIGenerationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAIGenerations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAIGenerations>>,
+          TError,
+          Awaited<ReturnType<typeof listAIGenerations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAIGenerations>>, TError> }
+/**
+ * Every request sent to the AI provider, newest first: what was sent (no secrets), what came back, tokens, outcome and timing.
+ * @summary Recent AI requests
+ */
+export function useListAIGenerations<TData = Awaited<ReturnType<typeof listAIGenerations>>, TError = ErrorModel>(
+ params?: ListAIGenerationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAIGenerations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAIGenerations>>, TError> }
+/**
+ * Every request sent to the AI provider, newest first: what was sent (no secrets), what came back, tokens, outcome and timing.
+ * @summary Recent AI requests
+ */
+export function useListAIGenerations<TData = Awaited<ReturnType<typeof listAIGenerations>>, TError = ErrorModel>(
+ params?: ListAIGenerationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAIGenerations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAIGenerations>>, TError> } {
+
+  const queryOptions = getListAIGenerationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAIGenerations>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type writeAIInvoiceLinesResponse200 = {
+  data: AIWriteLinesResult
+  status: 200
+}
+
+export type writeAIInvoiceLinesResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type writeAIInvoiceLinesResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type writeAIInvoiceLinesResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type writeAIInvoiceLinesResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type writeAIInvoiceLinesResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type writeAIInvoiceLinesResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type writeAIInvoiceLinesResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type writeAIInvoiceLinesResponseSuccess = (writeAIInvoiceLinesResponse200) & {
+  headers: Headers;
+};
+export type writeAIInvoiceLinesResponseError = (writeAIInvoiceLinesResponse403 | writeAIInvoiceLinesResponse404 | writeAIInvoiceLinesResponse409 | writeAIInvoiceLinesResponse422 | writeAIInvoiceLinesResponse500 | writeAIInvoiceLinesResponse502 | writeAIInvoiceLinesResponse504) & {
+  headers: Headers;
+};
+
+export type writeAIInvoiceLinesResponse = (writeAIInvoiceLinesResponseSuccess | writeAIInvoiceLinesResponseError)
+
+export const getWriteAIInvoiceLinesUrl = () => {
+
+
+
+
+  return `/api/v1/ai/invoice-lines`
+}
+
+/**
+ * Proposes descriptions and details for the given lines. Quantities, units and prices are locked: a result that changes them is rejected (422).
+ * @summary Write line descriptions from notes
+ */
+export const writeAIInvoiceLines = async (aIWriteLinesInput: AIWriteLinesInput, options?: Parameters<typeof apiFetch>[1]): Promise<writeAIInvoiceLinesResponse> => {
+
+  return apiFetch<writeAIInvoiceLinesResponse>(getWriteAIInvoiceLinesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIWriteLinesInput)
+  }
+);}
+
+
+
+
+
+export const getWriteAIInvoiceLinesMutationKey = () => ['writeAIInvoiceLines'] as const;
+
+export const getWriteAIInvoiceLinesMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof writeAIInvoiceLines>>, TError,WriteAIInvoiceLinesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof writeAIInvoiceLines>>, TError,WriteAIInvoiceLinesMutationVariables, TContext> => {
+
+const mutationKey = getWriteAIInvoiceLinesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof writeAIInvoiceLines>>, WriteAIInvoiceLinesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  writeAIInvoiceLines(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WriteAIInvoiceLinesMutationResult = NonNullable<Awaited<ReturnType<typeof writeAIInvoiceLines>>>
+    export type WriteAIInvoiceLinesMutationBody = AIWriteLinesInput
+    export type WriteAIInvoiceLinesMutationError = ErrorModel
+    export type WriteAIInvoiceLinesMutationVariables = {data: AIWriteLinesInput}
+
+    /**
+ * Proposes descriptions and details for the given lines. Quantities, units and prices are locked: a result that changes them is rejected (422).
+ * @summary Write line descriptions from notes
+ */
+export const useWriteAIInvoiceLines = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof writeAIInvoiceLines>>, TError,WriteAIInvoiceLinesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof writeAIInvoiceLines>>,
+        TError,
+        WriteAIInvoiceLinesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWriteAIInvoiceLinesMutationOptions(options), queryClient);
+    }
+
+export type draftAIFollowUpResponse200 = {
+  data: AIFollowUpDraft
+  status: 200
+}
+
+export type draftAIFollowUpResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type draftAIFollowUpResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type draftAIFollowUpResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type draftAIFollowUpResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type draftAIFollowUpResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type draftAIFollowUpResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type draftAIFollowUpResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type draftAIFollowUpResponseSuccess = (draftAIFollowUpResponse200) & {
+  headers: Headers;
+};
+export type draftAIFollowUpResponseError = (draftAIFollowUpResponse403 | draftAIFollowUpResponse404 | draftAIFollowUpResponse409 | draftAIFollowUpResponse422 | draftAIFollowUpResponse500 | draftAIFollowUpResponse502 | draftAIFollowUpResponse504) & {
+  headers: Headers;
+};
+
+export type draftAIFollowUpResponse = (draftAIFollowUpResponseSuccess | draftAIFollowUpResponseError)
+
+export const getDraftAIFollowUpUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/ai/invoices/${id}/follow-up`
+}
+
+/**
+ * Returns text to copy. Nothing is sent.
+ * @summary Draft a reminder, thank-you or confirmation
+ */
+export const draftAIFollowUp = async (id: string,
+    aIFollowUpInput: AIFollowUpInput, options?: Parameters<typeof apiFetch>[1]): Promise<draftAIFollowUpResponse> => {
+
+  return apiFetch<draftAIFollowUpResponse>(getDraftAIFollowUpUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(aIFollowUpInput)
+  }
+);}
+
+
+
+
+
+export const getDraftAIFollowUpMutationKey = () => ['draftAIFollowUp'] as const;
+
+export const getDraftAIFollowUpMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof draftAIFollowUp>>, TError,DraftAIFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof draftAIFollowUp>>, TError,DraftAIFollowUpMutationVariables, TContext> => {
+
+const mutationKey = getDraftAIFollowUpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof draftAIFollowUp>>, DraftAIFollowUpMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  draftAIFollowUp(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DraftAIFollowUpMutationResult = NonNullable<Awaited<ReturnType<typeof draftAIFollowUp>>>
+    export type DraftAIFollowUpMutationBody = AIFollowUpInput
+    export type DraftAIFollowUpMutationError = ErrorModel
+    export type DraftAIFollowUpMutationVariables = {id: string;data: AIFollowUpInput}
+
+    /**
+ * Returns text to copy. Nothing is sent.
+ * @summary Draft a reminder, thank-you or confirmation
+ */
+export const useDraftAIFollowUp = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof draftAIFollowUp>>, TError,DraftAIFollowUpMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof draftAIFollowUp>>,
+        TError,
+        DraftAIFollowUpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDraftAIFollowUpMutationOptions(options), queryClient);
+    }
+
+export type reviewAIInvoiceResponse200 = {
+  data: AIInvoiceReview
+  status: 200
+}
+
+export type reviewAIInvoiceResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type reviewAIInvoiceResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type reviewAIInvoiceResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type reviewAIInvoiceResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type reviewAIInvoiceResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type reviewAIInvoiceResponse502 = {
+  data: ErrorModel
+  status: 502
+}
+
+export type reviewAIInvoiceResponse504 = {
+  data: ErrorModel
+  status: 504
+}
+
+export type reviewAIInvoiceResponseSuccess = (reviewAIInvoiceResponse200) & {
+  headers: Headers;
+};
+export type reviewAIInvoiceResponseError = (reviewAIInvoiceResponse403 | reviewAIInvoiceResponse404 | reviewAIInvoiceResponse409 | reviewAIInvoiceResponse422 | reviewAIInvoiceResponse500 | reviewAIInvoiceResponse502 | reviewAIInvoiceResponse504) & {
+  headers: Headers;
+};
+
+export type reviewAIInvoiceResponse = (reviewAIInvoiceResponseSuccess | reviewAIInvoiceResponseError)
+
+export const getReviewAIInvoiceUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/ai/invoices/${id}/review`
+}
+
+/**
+ * The app's own checks plus AI wording suggestions. Never edits the invoice.
+ * @summary Review a draft for missing or unclear information
+ */
+export const reviewAIInvoice = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<reviewAIInvoiceResponse> => {
+
+  return apiFetch<reviewAIInvoiceResponse>(getReviewAIInvoiceUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReviewAIInvoiceMutationKey = () => ['reviewAIInvoice'] as const;
+
+export const getReviewAIInvoiceMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAIInvoice>>, TError,ReviewAIInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewAIInvoice>>, TError,ReviewAIInvoiceMutationVariables, TContext> => {
+
+const mutationKey = getReviewAIInvoiceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewAIInvoice>>, ReviewAIInvoiceMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  reviewAIInvoice(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewAIInvoiceMutationResult = NonNullable<Awaited<ReturnType<typeof reviewAIInvoice>>>
+
+    export type ReviewAIInvoiceMutationError = ErrorModel
+    export type ReviewAIInvoiceMutationVariables = {id: string}
+
+    /**
+ * The app's own checks plus AI wording suggestions. Never edits the invoice.
+ * @summary Review a draft for missing or unclear information
+ */
+export const useReviewAIInvoice = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAIInvoice>>, TError,ReviewAIInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewAIInvoice>>,
+        TError,
+        ReviewAIInvoiceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewAIInvoiceMutationOptions(options), queryClient);
+    }
+
+export type getAIStatusResponse200 = {
+  data: AIStatus
+  status: 200
+}
+
+export type getAIStatusResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getAIStatusResponseSuccess = (getAIStatusResponse200) & {
+  headers: Headers;
+};
+export type getAIStatusResponseError = (getAIStatusResponseDefault) & {
+  headers: Headers;
+};
+
+export type getAIStatusResponse = (getAIStatusResponseSuccess | getAIStatusResponseError)
+
+export const getGetAIStatusUrl = () => {
+
+
+
+
+  return `/api/v1/ai/status`
+}
+
+/**
+ * Read-only provider details (never the key) and each feature's switch, skills and context controls.
+ * @summary AI configuration and feature switches
+ */
+export const getAIStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getAIStatusResponse> => {
+
+  return apiFetch<getAIStatusResponse>(getGetAIStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAIStatusQueryKey = () => {
+    const queryKey = [
+    `/api/v1/ai/status`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAIStatus>>, ErrorModel>;
+    }
+
+
+export const getGetAIStatusQueryOptions = <TData = Awaited<ReturnType<typeof getAIStatus>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAIStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAIStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAIStatus>>> = ({ signal }) => getAIStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAIStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAIStatus>>, TError> }
+}
+
+export type GetAIStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getAIStatus>>>
+export type GetAIStatusQueryError = ErrorModel
+
+
+/**
+ * Read-only provider details (never the key) and each feature's switch, skills and context controls.
+ * @summary AI configuration and feature switches
+ */
+export function useGetAIStatus<TData = Awaited<ReturnType<typeof getAIStatus>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAIStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAIStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getAIStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAIStatus>>, TError> }
+/**
+ * Read-only provider details (never the key) and each feature's switch, skills and context controls.
+ * @summary AI configuration and feature switches
+ */
+export function useGetAIStatus<TData = Awaited<ReturnType<typeof getAIStatus>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAIStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAIStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getAIStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAIStatus>>, TError> }
+/**
+ * Read-only provider details (never the key) and each feature's switch, skills and context controls.
+ * @summary AI configuration and feature switches
+ */
+export function useGetAIStatus<TData = Awaited<ReturnType<typeof getAIStatus>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAIStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAIStatus>>, TError> }
+/**
+ * Read-only provider details (never the key) and each feature's switch, skills and context controls.
+ * @summary AI configuration and feature switches
+ */
+export function useGetAIStatus<TData = Awaited<ReturnType<typeof getAIStatus>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAIStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAIStatus>>, TError> } {
+
+  const queryOptions = getGetAIStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAIStatus>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type testAIConnectionResponse200 = {
+  data: AITestOutputBody
+  status: 200
+}
+
+export type testAIConnectionResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type testAIConnectionResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type testAIConnectionResponseSuccess = (testAIConnectionResponse200) & {
+  headers: Headers;
+};
+export type testAIConnectionResponseError = (testAIConnectionResponse409 | testAIConnectionResponse500) & {
+  headers: Headers;
+};
+
+export type testAIConnectionResponse = (testAIConnectionResponseSuccess | testAIConnectionResponseError)
+
+export const getTestAIConnectionUrl = () => {
+
+
+
+
+  return `/api/v1/ai/test`
+}
+
+/**
+ * Always returns 200 with ok and a message; 409 when AI isn't configured.
+ * @summary Send a tiny request to check the AI provider works
+ */
+export const testAIConnection = async ( options?: Parameters<typeof apiFetch>[1]): Promise<testAIConnectionResponse> => {
+
+  return apiFetch<testAIConnectionResponse>(getTestAIConnectionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getTestAIConnectionMutationKey = () => ['testAIConnection'] as const;
+
+export const getTestAIConnectionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testAIConnection>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof testAIConnection>>, TError,void, TContext> => {
+
+const mutationKey = getTestAIConnectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof testAIConnection>>, void> = () => {
+
+
+          return  testAIConnection(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TestAIConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof testAIConnection>>>
+
+    export type TestAIConnectionMutationError = ErrorModel
+
+
+    /**
+ * Always returns 200 with ok and a message; 409 when AI isn't configured.
+ * @summary Send a tiny request to check the AI provider works
+ */
+export const useTestAIConnection = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testAIConnection>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof testAIConnection>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getTestAIConnectionMutationOptions(options), queryClient);
+    }
 
 export type loginResponse200 = {
   data: AuthOwner
@@ -783,6 +4542,384 @@ export function useGetAuthStatus<TData = Awaited<ReturnType<typeof getAuthStatus
 
 
 
+export type listBackupsResponse200 = {
+  data: BackupListBody
+  status: 200
+}
+
+export type listBackupsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listBackupsResponseSuccess = (listBackupsResponse200) & {
+  headers: Headers;
+};
+export type listBackupsResponseError = (listBackupsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listBackupsResponse = (listBackupsResponseSuccess | listBackupsResponseError)
+
+export const getListBackupsUrl = () => {
+
+
+
+
+  return `/api/v1/backups`
+}
+
+/**
+ * Recent backup runs, newest first, with the backup settings.
+ * @summary List backups
+ */
+export const listBackups = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listBackupsResponse> => {
+
+  return apiFetch<listBackupsResponse>(getListBackupsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBackupsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/backups`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listBackups>>, ErrorModel>;
+    }
+
+
+export const getListBackupsQueryOptions = <TData = Awaited<ReturnType<typeof listBackups>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBackups>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBackupsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBackups>>> = ({ signal }) => listBackups({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBackups>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBackups>>, TError> }
+}
+
+export type ListBackupsQueryResult = NonNullable<Awaited<ReturnType<typeof listBackups>>>
+export type ListBackupsQueryError = ErrorModel
+
+
+/**
+ * Recent backup runs, newest first, with the backup settings.
+ * @summary List backups
+ */
+export function useListBackups<TData = Awaited<ReturnType<typeof listBackups>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBackups>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBackups>>,
+          TError,
+          Awaited<ReturnType<typeof listBackups>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBackups>>, TError> }
+/**
+ * Recent backup runs, newest first, with the backup settings.
+ * @summary List backups
+ */
+export function useListBackups<TData = Awaited<ReturnType<typeof listBackups>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBackups>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBackups>>,
+          TError,
+          Awaited<ReturnType<typeof listBackups>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBackups>>, TError> }
+/**
+ * Recent backup runs, newest first, with the backup settings.
+ * @summary List backups
+ */
+export function useListBackups<TData = Awaited<ReturnType<typeof listBackups>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBackups>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBackups>>, TError> }
+/**
+ * Recent backup runs, newest first, with the backup settings.
+ * @summary List backups
+ */
+export function useListBackups<TData = Awaited<ReturnType<typeof listBackups>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBackups>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBackups>>, TError> } {
+
+  const queryOptions = getListBackupsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBackups>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createBackupResponse202 = {
+  data: BackupRun
+  status: 202
+}
+
+export type createBackupResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type createBackupResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type createBackupResponseSuccess = (createBackupResponse202) & {
+  headers: Headers;
+};
+export type createBackupResponseError = (createBackupResponse409 | createBackupResponse500) & {
+  headers: Headers;
+};
+
+export type createBackupResponse = (createBackupResponseSuccess | createBackupResponseError)
+
+export const getCreateBackupUrl = () => {
+
+
+
+
+  return `/api/v1/backups`
+}
+
+/**
+ * Queues a backup of the database and uploaded files. It runs in the background: poll the list for the result.
+ * @summary Back up now
+ */
+export const createBackup = async ( options?: Parameters<typeof apiFetch>[1]): Promise<createBackupResponse> => {
+
+  return apiFetch<createBackupResponse>(getCreateBackupUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateBackupMutationKey = () => ['createBackup'] as const;
+
+export const getCreateBackupMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBackup>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createBackup>>, TError,void, TContext> => {
+
+const mutationKey = getCreateBackupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBackup>>, void> = () => {
+
+
+          return  createBackup(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateBackupMutationResult = NonNullable<Awaited<ReturnType<typeof createBackup>>>
+
+    export type CreateBackupMutationError = ErrorModel
+
+
+    /**
+ * Queues a backup of the database and uploaded files. It runs in the background: poll the list for the result.
+ * @summary Back up now
+ */
+export const useCreateBackup = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBackup>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createBackup>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCreateBackupMutationOptions(options), queryClient);
+    }
+
+export type downloadBackupResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type downloadBackupResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type downloadBackupResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type downloadBackupResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type downloadBackupResponseSuccess = (downloadBackupResponse200) & {
+  headers: Headers;
+};
+export type downloadBackupResponseError = (downloadBackupResponse404 | downloadBackupResponse422 | downloadBackupResponse500) & {
+  headers: Headers;
+};
+
+export type downloadBackupResponse = (downloadBackupResponseSuccess | downloadBackupResponseError)
+
+export const getDownloadBackupUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/backups/${id}/download`
+}
+
+/**
+ * The backup archive (a tar file). It contains all business data, so treat it like a password.
+ * @summary Download a backup
+ */
+export const downloadBackup = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<downloadBackupResponse> => {
+
+  return apiFetch<downloadBackupResponse>(getDownloadBackupUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadBackupQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/backups/${id}/download`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof downloadBackup>>, ErrorModel>;
+    }
+
+
+export const getDownloadBackupQueryOptions = <TData = Awaited<ReturnType<typeof downloadBackup>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadBackup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadBackupQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadBackup>>> = ({ signal }) => downloadBackup(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadBackup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError> }
+}
+
+export type DownloadBackupQueryResult = NonNullable<Awaited<ReturnType<typeof downloadBackup>>>
+export type DownloadBackupQueryError = ErrorModel
+
+
+/**
+ * The backup archive (a tar file). It contains all business data, so treat it like a password.
+ * @summary Download a backup
+ */
+export function useDownloadBackup<TData = Awaited<ReturnType<typeof downloadBackup>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadBackup>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadBackup>>,
+          TError,
+          Awaited<ReturnType<typeof downloadBackup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError> }
+/**
+ * The backup archive (a tar file). It contains all business data, so treat it like a password.
+ * @summary Download a backup
+ */
+export function useDownloadBackup<TData = Awaited<ReturnType<typeof downloadBackup>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadBackup>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadBackup>>,
+          TError,
+          Awaited<ReturnType<typeof downloadBackup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError> }
+/**
+ * The backup archive (a tar file). It contains all business data, so treat it like a password.
+ * @summary Download a backup
+ */
+export function useDownloadBackup<TData = Awaited<ReturnType<typeof downloadBackup>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadBackup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError> }
+/**
+ * The backup archive (a tar file). It contains all business data, so treat it like a password.
+ * @summary Download a backup
+ */
+export function useDownloadBackup<TData = Awaited<ReturnType<typeof downloadBackup>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadBackup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError> } {
+
+  const queryOptions = getDownloadBackupQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadBackup>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export type listBusinessProfilesResponse200 = {
   data: BusinessProfile[]
   status: 200
@@ -1054,8 +5191,8 @@ export const getExampleInvoiceNumberUrl = (params?: ExampleInvoiceNumberParams,)
 }
 
 /**
- * Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
- * @summary Preview an invoice number format
+ * Shows the number the next invoice issued (or estimate created) this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
+ * @summary Preview an invoice or estimate number format
  */
 export const exampleInvoiceNumber = async (params?: ExampleInvoiceNumberParams, options?: Parameters<typeof apiFetch>[1]): Promise<exampleInvoiceNumberResponse> => {
 
@@ -1103,8 +5240,8 @@ export type ExampleInvoiceNumberQueryError = ErrorModel
 
 
 /**
- * Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
- * @summary Preview an invoice number format
+ * Shows the number the next invoice issued (or estimate created) this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
+ * @summary Preview an invoice or estimate number format
  */
 export function useExampleInvoiceNumber<TData = Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError = ErrorModel>(
  params: undefined |  ExampleInvoiceNumberParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError, TData>> & Pick<
@@ -1117,8 +5254,8 @@ export function useExampleInvoiceNumber<TData = Awaited<ReturnType<typeof exampl
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError> }
 /**
- * Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
- * @summary Preview an invoice number format
+ * Shows the number the next invoice issued (or estimate created) this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
+ * @summary Preview an invoice or estimate number format
  */
 export function useExampleInvoiceNumber<TData = Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError = ErrorModel>(
  params?: ExampleInvoiceNumberParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError, TData>> & Pick<
@@ -1131,16 +5268,16 @@ export function useExampleInvoiceNumber<TData = Awaited<ReturnType<typeof exampl
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError> }
 /**
- * Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
- * @summary Preview an invoice number format
+ * Shows the number the next invoice issued (or estimate created) this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
+ * @summary Preview an invoice or estimate number format
  */
 export function useExampleInvoiceNumber<TData = Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError = ErrorModel>(
  params?: ExampleInvoiceNumberParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError> }
 /**
- * Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
- * @summary Preview an invoice number format
+ * Shows the number the next invoice issued (or estimate created) this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
+ * @summary Preview an invoice or estimate number format
  */
 export function useExampleInvoiceNumber<TData = Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError = ErrorModel>(
  params?: ExampleInvoiceNumberParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exampleInvoiceNumber>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
@@ -3068,6 +7205,1160 @@ export const useUnarchiveClient = <TError = ErrorModel,
       return useMutation(getUnarchiveClientMutationOptions(options), queryClient);
     }
 
+export type listContractsResponse200 = {
+  data: ContractListResult
+  status: 200
+}
+
+export type listContractsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listContractsResponseSuccess = (listContractsResponse200) & {
+  headers: Headers;
+};
+export type listContractsResponseError = (listContractsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listContractsResponse = (listContractsResponseSuccess | listContractsResponseError)
+
+export const getListContractsUrl = (params?: ListContractsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/contracts?${stringifiedParams}` : `/api/v1/contracts`
+}
+
+/**
+ * Newest first. expiring=true keeps contracts ending within 30 days.
+ * @summary List contracts
+ */
+export const listContracts = async (params?: ListContractsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listContractsResponse> => {
+
+  return apiFetch<listContractsResponse>(getListContractsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListContractsQueryKey = (params?: ListContractsParams,) => {
+    const queryKey = [
+    `/api/v1/contracts`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listContracts>>, ErrorModel>;
+    }
+
+
+export const getListContractsQueryOptions = <TData = Awaited<ReturnType<typeof listContracts>>, TError = ErrorModel>(params?: ListContractsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContracts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListContractsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listContracts>>> = ({ signal }) => listContracts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listContracts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listContracts>>, TError> }
+}
+
+export type ListContractsQueryResult = NonNullable<Awaited<ReturnType<typeof listContracts>>>
+export type ListContractsQueryError = ErrorModel
+
+
+/**
+ * Newest first. expiring=true keeps contracts ending within 30 days.
+ * @summary List contracts
+ */
+export function useListContracts<TData = Awaited<ReturnType<typeof listContracts>>, TError = ErrorModel>(
+ params: undefined |  ListContractsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContracts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listContracts>>,
+          TError,
+          Awaited<ReturnType<typeof listContracts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listContracts>>, TError> }
+/**
+ * Newest first. expiring=true keeps contracts ending within 30 days.
+ * @summary List contracts
+ */
+export function useListContracts<TData = Awaited<ReturnType<typeof listContracts>>, TError = ErrorModel>(
+ params?: ListContractsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContracts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listContracts>>,
+          TError,
+          Awaited<ReturnType<typeof listContracts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listContracts>>, TError> }
+/**
+ * Newest first. expiring=true keeps contracts ending within 30 days.
+ * @summary List contracts
+ */
+export function useListContracts<TData = Awaited<ReturnType<typeof listContracts>>, TError = ErrorModel>(
+ params?: ListContractsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContracts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listContracts>>, TError> }
+/**
+ * Newest first. expiring=true keeps contracts ending within 30 days.
+ * @summary List contracts
+ */
+export function useListContracts<TData = Awaited<ReturnType<typeof listContracts>>, TError = ErrorModel>(
+ params?: ListContractsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContracts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listContracts>>, TError> } {
+
+  const queryOptions = getListContractsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listContracts>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createContractResponse201 = {
+  data: Contract
+  status: 201
+}
+
+export type createContractResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createContractResponseSuccess = (createContractResponse201) & {
+  headers: Headers;
+};
+export type createContractResponseError = (createContractResponseDefault) & {
+  headers: Headers;
+};
+
+export type createContractResponse = (createContractResponseSuccess | createContractResponseError)
+
+export const getCreateContractUrl = () => {
+
+
+
+
+  return `/api/v1/contracts`
+}
+
+/**
+ * Attach signed files afterwards with POST /api/v1/contracts/{id}/files.
+ * @summary Create a contract
+ */
+export const createContract = async (contractInput: ContractInput, options?: Parameters<typeof apiFetch>[1]): Promise<createContractResponse> => {
+
+  return apiFetch<createContractResponse>(getCreateContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(contractInput)
+  }
+);}
+
+
+
+
+
+export const getCreateContractMutationKey = () => ['createContract'] as const;
+
+export const getCreateContractMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContract>>, TError,CreateContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createContract>>, TError,CreateContractMutationVariables, TContext> => {
+
+const mutationKey = getCreateContractMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createContract>>, CreateContractMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateContractMutationResult = NonNullable<Awaited<ReturnType<typeof createContract>>>
+    export type CreateContractMutationBody = ContractInput
+    export type CreateContractMutationError = ErrorModel
+    export type CreateContractMutationVariables = {data: ContractInput}
+
+    /**
+ * Attach signed files afterwards with POST /api/v1/contracts/{id}/files.
+ * @summary Create a contract
+ */
+export const useCreateContract = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContract>>, TError,CreateContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createContract>>,
+        TError,
+        CreateContractMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateContractMutationOptions(options), queryClient);
+    }
+
+export type getContractResponse200 = {
+  data: Contract
+  status: 200
+}
+
+export type getContractResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getContractResponseSuccess = (getContractResponse200) & {
+  headers: Headers;
+};
+export type getContractResponseError = (getContractResponseDefault) & {
+  headers: Headers;
+};
+
+export type getContractResponse = (getContractResponseSuccess | getContractResponseError)
+
+export const getGetContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/contracts/${id}`
+}
+
+/**
+ * @summary Get a contract
+ */
+export const getContract = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getContractResponse> => {
+
+  return apiFetch<getContractResponse>(getGetContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetContractQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/contracts/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getContract>>, ErrorModel>;
+    }
+
+
+export const getGetContractQueryOptions = <TData = Awaited<ReturnType<typeof getContract>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getContract>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getContract>>> = ({ signal }) => getContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContract>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getContract>>, TError> }
+}
+
+export type GetContractQueryResult = NonNullable<Awaited<ReturnType<typeof getContract>>>
+export type GetContractQueryError = ErrorModel
+
+
+/** @summary Get a contract */
+export function useGetContract<TData = Awaited<ReturnType<typeof getContract>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getContract>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getContract>>,
+          TError,
+          Awaited<ReturnType<typeof getContract>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getContract>>, TError> }
+/** @summary Get a contract */
+export function useGetContract<TData = Awaited<ReturnType<typeof getContract>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getContract>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getContract>>,
+          TError,
+          Awaited<ReturnType<typeof getContract>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getContract>>, TError> }
+/** @summary Get a contract */
+export function useGetContract<TData = Awaited<ReturnType<typeof getContract>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getContract>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getContract>>, TError> }
+/** @summary Get a contract */
+export function useGetContract<TData = Awaited<ReturnType<typeof getContract>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getContract>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getContract>>, TError> } {
+
+  const queryOptions = getGetContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getContract>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateContractResponse200 = {
+  data: Contract
+  status: 200
+}
+
+export type updateContractResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateContractResponseSuccess = (updateContractResponse200) & {
+  headers: Headers;
+};
+export type updateContractResponseError = (updateContractResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateContractResponse = (updateContractResponseSuccess | updateContractResponseError)
+
+export const getUpdateContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/contracts/${id}`
+}
+
+/**
+ * @summary Replace a contract
+ */
+export const updateContract = async (id: string,
+    contractInput: ContractInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateContractResponse> => {
+
+  return apiFetch<updateContractResponse>(getUpdateContractUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(contractInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateContractMutationKey = () => ['updateContract'] as const;
+
+export const getUpdateContractMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateContract>>, TError,UpdateContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateContract>>, TError,UpdateContractMutationVariables, TContext> => {
+
+const mutationKey = getUpdateContractMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateContract>>, UpdateContractMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateContractMutationResult = NonNullable<Awaited<ReturnType<typeof updateContract>>>
+    export type UpdateContractMutationBody = ContractInput
+    export type UpdateContractMutationError = ErrorModel
+    export type UpdateContractMutationVariables = {id: string;data: ContractInput}
+
+    /** @summary Replace a contract */
+export const useUpdateContract = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateContract>>, TError,UpdateContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateContract>>,
+        TError,
+        UpdateContractMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateContractMutationOptions(options), queryClient);
+    }
+
+export type archiveContractResponse200 = {
+  data: Contract
+  status: 200
+}
+
+export type archiveContractResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type archiveContractResponseSuccess = (archiveContractResponse200) & {
+  headers: Headers;
+};
+export type archiveContractResponseError = (archiveContractResponseDefault) & {
+  headers: Headers;
+};
+
+export type archiveContractResponse = (archiveContractResponseSuccess | archiveContractResponseError)
+
+export const getArchiveContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/contracts/${id}/archive`
+}
+
+/**
+ * @summary Archive a contract
+ */
+export const archiveContract = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<archiveContractResponse> => {
+
+  return apiFetch<archiveContractResponse>(getArchiveContractUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getArchiveContractMutationKey = () => ['archiveContract'] as const;
+
+export const getArchiveContractMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveContract>>, TError,ArchiveContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveContract>>, TError,ArchiveContractMutationVariables, TContext> => {
+
+const mutationKey = getArchiveContractMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveContract>>, ArchiveContractMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveContract(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveContractMutationResult = NonNullable<Awaited<ReturnType<typeof archiveContract>>>
+
+    export type ArchiveContractMutationError = ErrorModel
+    export type ArchiveContractMutationVariables = {id: string}
+
+    /** @summary Archive a contract */
+export const useArchiveContract = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveContract>>, TError,ArchiveContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof archiveContract>>,
+        TError,
+        ArchiveContractMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveContractMutationOptions(options), queryClient);
+    }
+
+export type addContractFileResponse200 = {
+  data: Contract
+  status: 200
+}
+
+export type addContractFileResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type addContractFileResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type addContractFileResponse413 = {
+  data: ErrorModel
+  status: 413
+}
+
+export type addContractFileResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type addContractFileResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type addContractFileResponseSuccess = (addContractFileResponse200) & {
+  headers: Headers;
+};
+export type addContractFileResponseError = (addContractFileResponse404 | addContractFileResponse409 | addContractFileResponse413 | addContractFileResponse422 | addContractFileResponse500) & {
+  headers: Headers;
+};
+
+export type addContractFileResponse = (addContractFileResponseSuccess | addContractFileResponseError)
+
+export const getAddContractFileUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/contracts/${id}/files`
+}
+
+/**
+ * PDF, PNG or JPEG only, checked by content; at most 10 MB. SVG and HTML are refused.
+ * @summary Attach a file to a contract
+ */
+export const addContractFile = async (id: string,
+    addContractFileBody: AddContractFileBody, options?: Parameters<typeof apiFetch>[1]): Promise<addContractFileResponse> => {
+    const formData = new FormData();
+formData.append(`file`, addContractFileBody.file);
+
+  return apiFetch<addContractFileResponse>(getAddContractFileUrl(id),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getAddContractFileMutationKey = () => ['addContractFile'] as const;
+
+export const getAddContractFileMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContractFile>>, TError,AddContractFileMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addContractFile>>, TError,AddContractFileMutationVariables, TContext> => {
+
+const mutationKey = getAddContractFileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addContractFile>>, AddContractFileMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addContractFile(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddContractFileMutationResult = NonNullable<Awaited<ReturnType<typeof addContractFile>>>
+    export type AddContractFileMutationBody = AddContractFileBody
+    export type AddContractFileMutationError = ErrorModel
+    export type AddContractFileMutationVariables = {id: string;data: AddContractFileBody}
+
+    /**
+ * PDF, PNG or JPEG only, checked by content; at most 10 MB. SVG and HTML are refused.
+ * @summary Attach a file to a contract
+ */
+export const useAddContractFile = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addContractFile>>, TError,AddContractFileMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addContractFile>>,
+        TError,
+        AddContractFileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddContractFileMutationOptions(options), queryClient);
+    }
+
+export type removeContractFileResponse200 = {
+  data: Contract
+  status: 200
+}
+
+export type removeContractFileResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type removeContractFileResponseSuccess = (removeContractFileResponse200) & {
+  headers: Headers;
+};
+export type removeContractFileResponseError = (removeContractFileResponseDefault) & {
+  headers: Headers;
+};
+
+export type removeContractFileResponse = (removeContractFileResponseSuccess | removeContractFileResponseError)
+
+export const getRemoveContractFileUrl = (id: string,
+    fileId: string,) => {
+
+
+
+
+  return `/api/v1/contracts/${id}/files/${fileId}`
+}
+
+/**
+ * The stored file is kept for the record.
+ * @summary Remove a file from a contract
+ */
+export const removeContractFile = async (id: string,
+    fileId: string, options?: Parameters<typeof apiFetch>[1]): Promise<removeContractFileResponse> => {
+
+  return apiFetch<removeContractFileResponse>(getRemoveContractFileUrl(id,fileId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveContractFileMutationKey = () => ['removeContractFile'] as const;
+
+export const getRemoveContractFileMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContractFile>>, TError,RemoveContractFileMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeContractFile>>, TError,RemoveContractFileMutationVariables, TContext> => {
+
+const mutationKey = getRemoveContractFileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeContractFile>>, RemoveContractFileMutationVariables> = (props) => {
+          const {id,fileId} = props ?? {};
+
+          return  removeContractFile(id,fileId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveContractFileMutationResult = NonNullable<Awaited<ReturnType<typeof removeContractFile>>>
+
+    export type RemoveContractFileMutationError = ErrorModel
+    export type RemoveContractFileMutationVariables = {id: string;fileId: string}
+
+    /**
+ * The stored file is kept for the record.
+ * @summary Remove a file from a contract
+ */
+export const useRemoveContractFile = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeContractFile>>, TError,RemoveContractFileMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeContractFile>>,
+        TError,
+        RemoveContractFileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveContractFileMutationOptions(options), queryClient);
+    }
+
+export type restoreContractResponse200 = {
+  data: Contract
+  status: 200
+}
+
+export type restoreContractResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type restoreContractResponseSuccess = (restoreContractResponse200) & {
+  headers: Headers;
+};
+export type restoreContractResponseError = (restoreContractResponseDefault) & {
+  headers: Headers;
+};
+
+export type restoreContractResponse = (restoreContractResponseSuccess | restoreContractResponseError)
+
+export const getRestoreContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/contracts/${id}/restore`
+}
+
+/**
+ * @summary Restore an archived contract
+ */
+export const restoreContract = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<restoreContractResponse> => {
+
+  return apiFetch<restoreContractResponse>(getRestoreContractUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRestoreContractMutationKey = () => ['restoreContract'] as const;
+
+export const getRestoreContractMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreContract>>, TError,RestoreContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restoreContract>>, TError,RestoreContractMutationVariables, TContext> => {
+
+const mutationKey = getRestoreContractMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreContract>>, RestoreContractMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  restoreContract(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestoreContractMutationResult = NonNullable<Awaited<ReturnType<typeof restoreContract>>>
+
+    export type RestoreContractMutationError = ErrorModel
+    export type RestoreContractMutationVariables = {id: string}
+
+    /** @summary Restore an archived contract */
+export const useRestoreContract = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreContract>>, TError,RestoreContractMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof restoreContract>>,
+        TError,
+        RestoreContractMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRestoreContractMutationOptions(options), queryClient);
+    }
+
+export type recordFinanceConversionResponse201 = {
+  data: FinanceConversion
+  status: 201
+}
+
+export type recordFinanceConversionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type recordFinanceConversionResponseSuccess = (recordFinanceConversionResponse201) & {
+  headers: Headers;
+};
+export type recordFinanceConversionResponseError = (recordFinanceConversionResponseDefault) & {
+  headers: Headers;
+};
+
+export type recordFinanceConversionResponse = (recordFinanceConversionResponseSuccess | recordFinanceConversionResponseError)
+
+export const getRecordFinanceConversionUrl = () => {
+
+
+
+
+  return `/api/v1/conversions`
+}
+
+/**
+ * Give the amount received or the rate. Send dryRun to work it out without saving.
+ * @summary Convert currency between two accounts
+ */
+export const recordFinanceConversion = async (financeConversionInput: FinanceConversionInput, options?: Parameters<typeof apiFetch>[1]): Promise<recordFinanceConversionResponse> => {
+
+  return apiFetch<recordFinanceConversionResponse>(getRecordFinanceConversionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeConversionInput)
+  }
+);}
+
+
+
+
+
+export const getRecordFinanceConversionMutationKey = () => ['recordFinanceConversion'] as const;
+
+export const getRecordFinanceConversionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordFinanceConversion>>, TError,RecordFinanceConversionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordFinanceConversion>>, TError,RecordFinanceConversionMutationVariables, TContext> => {
+
+const mutationKey = getRecordFinanceConversionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordFinanceConversion>>, RecordFinanceConversionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordFinanceConversion(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordFinanceConversionMutationResult = NonNullable<Awaited<ReturnType<typeof recordFinanceConversion>>>
+    export type RecordFinanceConversionMutationBody = FinanceConversionInput
+    export type RecordFinanceConversionMutationError = ErrorModel
+    export type RecordFinanceConversionMutationVariables = {data: FinanceConversionInput}
+
+    /**
+ * Give the amount received or the rate. Send dryRun to work it out without saving.
+ * @summary Convert currency between two accounts
+ */
+export const useRecordFinanceConversion = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordFinanceConversion>>, TError,RecordFinanceConversionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordFinanceConversion>>,
+        TError,
+        RecordFinanceConversionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordFinanceConversionMutationOptions(options), queryClient);
+    }
+
+export type getFinanceConversionResponse200 = {
+  data: FinanceConversion
+  status: 200
+}
+
+export type getFinanceConversionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getFinanceConversionResponseSuccess = (getFinanceConversionResponse200) & {
+  headers: Headers;
+};
+export type getFinanceConversionResponseError = (getFinanceConversionResponseDefault) & {
+  headers: Headers;
+};
+
+export type getFinanceConversionResponse = (getFinanceConversionResponseSuccess | getFinanceConversionResponseError)
+
+export const getGetFinanceConversionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/conversions/${id}`
+}
+
+/**
+ * @summary Get a conversion
+ */
+export const getFinanceConversion = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getFinanceConversionResponse> => {
+
+  return apiFetch<getFinanceConversionResponse>(getGetFinanceConversionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFinanceConversionQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/conversions/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getFinanceConversion>>, ErrorModel>;
+    }
+
+
+export const getGetFinanceConversionQueryOptions = <TData = Awaited<ReturnType<typeof getFinanceConversion>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceConversion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFinanceConversionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFinanceConversion>>> = ({ signal }) => getFinanceConversion(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFinanceConversion>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceConversion>>, TError> }
+}
+
+export type GetFinanceConversionQueryResult = NonNullable<Awaited<ReturnType<typeof getFinanceConversion>>>
+export type GetFinanceConversionQueryError = ErrorModel
+
+
+/** @summary Get a conversion */
+export function useGetFinanceConversion<TData = Awaited<ReturnType<typeof getFinanceConversion>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceConversion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceConversion>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceConversion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceConversion>>, TError> }
+/** @summary Get a conversion */
+export function useGetFinanceConversion<TData = Awaited<ReturnType<typeof getFinanceConversion>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceConversion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceConversion>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceConversion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceConversion>>, TError> }
+/** @summary Get a conversion */
+export function useGetFinanceConversion<TData = Awaited<ReturnType<typeof getFinanceConversion>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceConversion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceConversion>>, TError> }
+/** @summary Get a conversion */
+export function useGetFinanceConversion<TData = Awaited<ReturnType<typeof getFinanceConversion>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceConversion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceConversion>>, TError> } {
+
+  const queryOptions = getGetFinanceConversionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceConversion>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type voidFinanceConversionResponse200 = {
+  data: FinanceConversion
+  status: 200
+}
+
+export type voidFinanceConversionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type voidFinanceConversionResponseSuccess = (voidFinanceConversionResponse200) & {
+  headers: Headers;
+};
+export type voidFinanceConversionResponseError = (voidFinanceConversionResponseDefault) & {
+  headers: Headers;
+};
+
+export type voidFinanceConversionResponse = (voidFinanceConversionResponseSuccess | voidFinanceConversionResponseError)
+
+export const getVoidFinanceConversionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/conversions/${id}/void`
+}
+
+/**
+ * @summary Void a conversion and its transactions
+ */
+export const voidFinanceConversion = async (id: string,
+    financeVoidInput: FinanceVoidInput, options?: Parameters<typeof apiFetch>[1]): Promise<voidFinanceConversionResponse> => {
+
+  return apiFetch<voidFinanceConversionResponse>(getVoidFinanceConversionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeVoidInput)
+  }
+);}
+
+
+
+
+
+export const getVoidFinanceConversionMutationKey = () => ['voidFinanceConversion'] as const;
+
+export const getVoidFinanceConversionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceConversion>>, TError,VoidFinanceConversionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof voidFinanceConversion>>, TError,VoidFinanceConversionMutationVariables, TContext> => {
+
+const mutationKey = getVoidFinanceConversionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof voidFinanceConversion>>, VoidFinanceConversionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  voidFinanceConversion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VoidFinanceConversionMutationResult = NonNullable<Awaited<ReturnType<typeof voidFinanceConversion>>>
+    export type VoidFinanceConversionMutationBody = FinanceVoidInput
+    export type VoidFinanceConversionMutationError = ErrorModel
+    export type VoidFinanceConversionMutationVariables = {id: string;data: FinanceVoidInput}
+
+    /** @summary Void a conversion and its transactions */
+export const useVoidFinanceConversion = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceConversion>>, TError,VoidFinanceConversionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof voidFinanceConversion>>,
+        TError,
+        VoidFinanceConversionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVoidFinanceConversionMutationOptions(options), queryClient);
+    }
+
 export type listCountriesResponse200 = {
   data: Country[]
   status: 200
@@ -3838,6 +9129,106 @@ export const useCreateTemplate = <TError = ErrorModel,
       return useMutation(getCreateTemplateMutationOptions(options), queryClient);
     }
 
+export type importTemplateResponse201 = {
+  data: TemplateSummary
+  status: 201
+}
+
+export type importTemplateResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type importTemplateResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type importTemplateResponseSuccess = (importTemplateResponse201) & {
+  headers: Headers;
+};
+export type importTemplateResponseError = (importTemplateResponse422 | importTemplateResponse500) & {
+  headers: Headers;
+};
+
+export type importTemplateResponse = (importTemplateResponseSuccess | importTemplateResponseError)
+
+export const getImportTemplateUrl = () => {
+
+
+
+
+  return `/api/v1/design/templates/import`
+}
+
+/**
+ * Accepts a file made by exporting a design. It must use a spec version this app reads, match the design schema and pass the design checks. Designs are data only: nothing in the file is run.
+ * @summary Import a design file as a new template
+ */
+export const importTemplate = async (templateImportInputBody: TemplateImportInputBody, options?: Parameters<typeof apiFetch>[1]): Promise<importTemplateResponse> => {
+
+  return apiFetch<importTemplateResponse>(getImportTemplateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(templateImportInputBody)
+  }
+);}
+
+
+
+
+
+export const getImportTemplateMutationKey = () => ['importTemplate'] as const;
+
+export const getImportTemplateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importTemplate>>, TError,ImportTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importTemplate>>, TError,ImportTemplateMutationVariables, TContext> => {
+
+const mutationKey = getImportTemplateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importTemplate>>, ImportTemplateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importTemplate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof importTemplate>>>
+    export type ImportTemplateMutationBody = TemplateImportInputBody
+    export type ImportTemplateMutationError = ErrorModel
+    export type ImportTemplateMutationVariables = {data: TemplateImportInputBody}
+
+    /**
+ * Accepts a file made by exporting a design. It must use a spec version this app reads, match the design schema and pass the design checks. Designs are data only: nothing in the file is run.
+ * @summary Import a design file as a new template
+ */
+export const useImportTemplate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importTemplate>>, TError,ImportTemplateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof importTemplate>>,
+        TError,
+        ImportTemplateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportTemplateMutationOptions(options), queryClient);
+    }
+
 export type deleteTemplateResponse204 = {
   data: void
   status: 204
@@ -4180,6 +9571,413 @@ export const useSaveTemplate = <TError = ErrorModel,
       return useMutation(getSaveTemplateMutationOptions(options), queryClient);
     }
 
+export type listTemplateVersionsResponse200 = {
+  data: TemplateVersionListOutputBody
+  status: 200
+}
+
+export type listTemplateVersionsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listTemplateVersionsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listTemplateVersionsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listTemplateVersionsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listTemplateVersionsResponseSuccess = (listTemplateVersionsResponse200) & {
+  headers: Headers;
+};
+export type listTemplateVersionsResponseError = (listTemplateVersionsResponse404 | listTemplateVersionsResponse409 | listTemplateVersionsResponse422 | listTemplateVersionsResponse500) & {
+  headers: Headers;
+};
+
+export type listTemplateVersionsResponse = (listTemplateVersionsResponseSuccess | listTemplateVersionsResponseError)
+
+export const getListTemplateVersionsUrl = (id: string,
+    params?: ListTemplateVersionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/design/templates/${id}/versions?${stringifiedParams}` : `/api/v1/design/templates/${id}/versions`
+}
+
+/**
+ * @summary List a saved template's versions, newest first
+ */
+export const listTemplateVersions = async (id: string,
+    params?: ListTemplateVersionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listTemplateVersionsResponse> => {
+
+  return apiFetch<listTemplateVersionsResponse>(getListTemplateVersionsUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTemplateVersionsQueryKey = (id: string,
+    params?: ListTemplateVersionsParams,) => {
+    const queryKey = [
+    `/api/v1/design/templates/${id}/versions`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listTemplateVersions>>, ErrorModel>;
+    }
+
+
+export const getListTemplateVersionsQueryOptions = <TData = Awaited<ReturnType<typeof listTemplateVersions>>, TError = ErrorModel>(id: string,
+    params?: ListTemplateVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateVersions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTemplateVersionsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTemplateVersions>>> = ({ signal }) => listTemplateVersions(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTemplateVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateVersions>>, TError> }
+}
+
+export type ListTemplateVersionsQueryResult = NonNullable<Awaited<ReturnType<typeof listTemplateVersions>>>
+export type ListTemplateVersionsQueryError = ErrorModel
+
+
+/** @summary List a saved template's versions, newest first */
+export function useListTemplateVersions<TData = Awaited<ReturnType<typeof listTemplateVersions>>, TError = ErrorModel>(
+ id: string,
+    params: undefined |  ListTemplateVersionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateVersions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTemplateVersions>>,
+          TError,
+          Awaited<ReturnType<typeof listTemplateVersions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateVersions>>, TError> }
+/** @summary List a saved template's versions, newest first */
+export function useListTemplateVersions<TData = Awaited<ReturnType<typeof listTemplateVersions>>, TError = ErrorModel>(
+ id: string,
+    params?: ListTemplateVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateVersions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTemplateVersions>>,
+          TError,
+          Awaited<ReturnType<typeof listTemplateVersions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateVersions>>, TError> }
+/** @summary List a saved template's versions, newest first */
+export function useListTemplateVersions<TData = Awaited<ReturnType<typeof listTemplateVersions>>, TError = ErrorModel>(
+ id: string,
+    params?: ListTemplateVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateVersions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateVersions>>, TError> }
+/** @summary List a saved template's versions, newest first */
+export function useListTemplateVersions<TData = Awaited<ReturnType<typeof listTemplateVersions>>, TError = ErrorModel>(
+ id: string,
+    params?: ListTemplateVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateVersions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateVersions>>, TError> } {
+
+  const queryOptions = getListTemplateVersionsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateVersions>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getTemplateVersionResponse200 = {
+  data: Spec
+  status: 200
+}
+
+export type getTemplateVersionResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getTemplateVersionResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getTemplateVersionResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getTemplateVersionResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getTemplateVersionResponseSuccess = (getTemplateVersionResponse200) & {
+  headers: Headers;
+};
+export type getTemplateVersionResponseError = (getTemplateVersionResponse404 | getTemplateVersionResponse409 | getTemplateVersionResponse422 | getTemplateVersionResponse500) & {
+  headers: Headers;
+};
+
+export type getTemplateVersionResponse = (getTemplateVersionResponseSuccess | getTemplateVersionResponseError)
+
+export const getGetTemplateVersionUrl = (id: string,
+    version: number,) => {
+
+
+
+
+  return `/api/v1/design/templates/${id}/versions/${version}`
+}
+
+/**
+ * @summary Get the design saved as one version of a template
+ */
+export const getTemplateVersion = async (id: string,
+    version: number, options?: Parameters<typeof apiFetch>[1]): Promise<getTemplateVersionResponse> => {
+
+  return apiFetch<getTemplateVersionResponse>(getGetTemplateVersionUrl(id,version),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTemplateVersionQueryKey = (id: string,
+    version: number,) => {
+    const queryKey = [
+    `/api/v1/design/templates/${id}/versions/${version}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTemplateVersion>>, ErrorModel>;
+    }
+
+
+export const getGetTemplateVersionQueryOptions = <TData = Awaited<ReturnType<typeof getTemplateVersion>>, TError = ErrorModel>(id: string,
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplateVersion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTemplateVersionQueryKey(id,version);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTemplateVersion>>> = ({ signal }) => getTemplateVersion(id,version, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && version !== null && version !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTemplateVersion>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplateVersion>>, TError> }
+}
+
+export type GetTemplateVersionQueryResult = NonNullable<Awaited<ReturnType<typeof getTemplateVersion>>>
+export type GetTemplateVersionQueryError = ErrorModel
+
+
+/** @summary Get the design saved as one version of a template */
+export function useGetTemplateVersion<TData = Awaited<ReturnType<typeof getTemplateVersion>>, TError = ErrorModel>(
+ id: string,
+    version: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplateVersion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTemplateVersion>>,
+          TError,
+          Awaited<ReturnType<typeof getTemplateVersion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplateVersion>>, TError> }
+/** @summary Get the design saved as one version of a template */
+export function useGetTemplateVersion<TData = Awaited<ReturnType<typeof getTemplateVersion>>, TError = ErrorModel>(
+ id: string,
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplateVersion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTemplateVersion>>,
+          TError,
+          Awaited<ReturnType<typeof getTemplateVersion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplateVersion>>, TError> }
+/** @summary Get the design saved as one version of a template */
+export function useGetTemplateVersion<TData = Awaited<ReturnType<typeof getTemplateVersion>>, TError = ErrorModel>(
+ id: string,
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplateVersion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplateVersion>>, TError> }
+/** @summary Get the design saved as one version of a template */
+export function useGetTemplateVersion<TData = Awaited<ReturnType<typeof getTemplateVersion>>, TError = ErrorModel>(
+ id: string,
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplateVersion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplateVersion>>, TError> } {
+
+  const queryOptions = getGetTemplateVersionQueryOptions(id,version,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTemplateVersion>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type restoreTemplateVersionResponse200 = {
+  data: TemplateSummary
+  status: 200
+}
+
+export type restoreTemplateVersionResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type restoreTemplateVersionResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type restoreTemplateVersionResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type restoreTemplateVersionResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type restoreTemplateVersionResponseSuccess = (restoreTemplateVersionResponse200) & {
+  headers: Headers;
+};
+export type restoreTemplateVersionResponseError = (restoreTemplateVersionResponse404 | restoreTemplateVersionResponse409 | restoreTemplateVersionResponse422 | restoreTemplateVersionResponse500) & {
+  headers: Headers;
+};
+
+export type restoreTemplateVersionResponse = (restoreTemplateVersionResponseSuccess | restoreTemplateVersionResponseError)
+
+export const getRestoreTemplateVersionUrl = (id: string,
+    version: number,) => {
+
+
+
+
+  return `/api/v1/design/templates/${id}/versions/${version}/restore`
+}
+
+/**
+ * Saves the old version's design as a new version. The versions in between are kept.
+ * @summary Make an old version current again
+ */
+export const restoreTemplateVersion = async (id: string,
+    version: number, options?: Parameters<typeof apiFetch>[1]): Promise<restoreTemplateVersionResponse> => {
+
+  return apiFetch<restoreTemplateVersionResponse>(getRestoreTemplateVersionUrl(id,version),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRestoreTemplateVersionMutationKey = () => ['restoreTemplateVersion'] as const;
+
+export const getRestoreTemplateVersionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreTemplateVersion>>, TError,RestoreTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restoreTemplateVersion>>, TError,RestoreTemplateVersionMutationVariables, TContext> => {
+
+const mutationKey = getRestoreTemplateVersionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreTemplateVersion>>, RestoreTemplateVersionMutationVariables> = (props) => {
+          const {id,version} = props ?? {};
+
+          return  restoreTemplateVersion(id,version,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestoreTemplateVersionMutationResult = NonNullable<Awaited<ReturnType<typeof restoreTemplateVersion>>>
+
+    export type RestoreTemplateVersionMutationError = ErrorModel
+    export type RestoreTemplateVersionMutationVariables = {id: string;version: number}
+
+    /**
+ * Saves the old version's design as a new version. The versions in between are kept.
+ * @summary Make an old version current again
+ */
+export const useRestoreTemplateVersion = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreTemplateVersion>>, TError,RestoreTemplateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof restoreTemplateVersion>>,
+        TError,
+        RestoreTemplateVersionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRestoreTemplateVersionMutationOptions(options), queryClient);
+    }
+
 export type validateDesignResponse200 = {
   data: ValidateOutputBody
   status: 200
@@ -4270,6 +10068,3788 @@ export const useValidateDesign = <TError = ErrorModel,
       > => {
       return useMutation(getValidateDesignMutationOptions(options), queryClient);
     }
+
+export type listEstimatesResponse200 = {
+  data: EstimateListResult
+  status: 200
+}
+
+export type listEstimatesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listEstimatesResponseSuccess = (listEstimatesResponse200) & {
+  headers: Headers;
+};
+export type listEstimatesResponseError = (listEstimatesResponseDefault) & {
+  headers: Headers;
+};
+
+export type listEstimatesResponse = (listEstimatesResponseSuccess | listEstimatesResponseError)
+
+export const getListEstimatesUrl = (params?: ListEstimatesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/estimates?${stringifiedParams}` : `/api/v1/estimates`
+}
+
+/**
+ * Newest first, with cursor pagination.
+ * @summary List estimates
+ */
+export const listEstimates = async (params?: ListEstimatesParams, options?: Parameters<typeof apiFetch>[1]): Promise<listEstimatesResponse> => {
+
+  return apiFetch<listEstimatesResponse>(getListEstimatesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListEstimatesQueryKey = (params?: ListEstimatesParams,) => {
+    const queryKey = [
+    `/api/v1/estimates`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEstimates>>, ErrorModel>;
+    }
+
+
+export const getListEstimatesQueryOptions = <TData = Awaited<ReturnType<typeof listEstimates>>, TError = ErrorModel>(params?: ListEstimatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEstimatesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEstimates>>> = ({ signal }) => listEstimates(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEstimates>>, TError> }
+}
+
+export type ListEstimatesQueryResult = NonNullable<Awaited<ReturnType<typeof listEstimates>>>
+export type ListEstimatesQueryError = ErrorModel
+
+
+/**
+ * Newest first, with cursor pagination.
+ * @summary List estimates
+ */
+export function useListEstimates<TData = Awaited<ReturnType<typeof listEstimates>>, TError = ErrorModel>(
+ params: undefined |  ListEstimatesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEstimates>>,
+          TError,
+          Awaited<ReturnType<typeof listEstimates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEstimates>>, TError> }
+/**
+ * Newest first, with cursor pagination.
+ * @summary List estimates
+ */
+export function useListEstimates<TData = Awaited<ReturnType<typeof listEstimates>>, TError = ErrorModel>(
+ params?: ListEstimatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEstimates>>,
+          TError,
+          Awaited<ReturnType<typeof listEstimates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEstimates>>, TError> }
+/**
+ * Newest first, with cursor pagination.
+ * @summary List estimates
+ */
+export function useListEstimates<TData = Awaited<ReturnType<typeof listEstimates>>, TError = ErrorModel>(
+ params?: ListEstimatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEstimates>>, TError> }
+/**
+ * Newest first, with cursor pagination.
+ * @summary List estimates
+ */
+export function useListEstimates<TData = Awaited<ReturnType<typeof listEstimates>>, TError = ErrorModel>(
+ params?: ListEstimatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEstimates>>, TError> } {
+
+  const queryOptions = getListEstimatesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEstimates>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createEstimateResponse201 = {
+  data: Estimate
+  status: 201
+}
+
+export type createEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createEstimateResponseSuccess = (createEstimateResponse201) & {
+  headers: Headers;
+};
+export type createEstimateResponseError = (createEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type createEstimateResponse = (createEstimateResponseSuccess | createEstimateResponseError)
+
+export const getCreateEstimateUrl = () => {
+
+
+
+
+  return `/api/v1/estimates`
+}
+
+/**
+ * Numbered from the business profile's estimate sequence (EST-{year}-{seq:3}), separate from invoices.
+ * @summary Create a draft estimate
+ */
+export const createEstimate = async (estimateInput: EstimateInput, options?: Parameters<typeof apiFetch>[1]): Promise<createEstimateResponse> => {
+
+  return apiFetch<createEstimateResponse>(getCreateEstimateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(estimateInput)
+  }
+);}
+
+
+
+
+
+export const getCreateEstimateMutationKey = () => ['createEstimate'] as const;
+
+export const getCreateEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEstimate>>, TError,CreateEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createEstimate>>, TError,CreateEstimateMutationVariables, TContext> => {
+
+const mutationKey = getCreateEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createEstimate>>, CreateEstimateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createEstimate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof createEstimate>>>
+    export type CreateEstimateMutationBody = EstimateInput
+    export type CreateEstimateMutationError = ErrorModel
+    export type CreateEstimateMutationVariables = {data: EstimateInput}
+
+    /**
+ * Numbered from the business profile's estimate sequence (EST-{year}-{seq:3}), separate from invoices.
+ * @summary Create a draft estimate
+ */
+export const useCreateEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEstimate>>, TError,CreateEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createEstimate>>,
+        TError,
+        CreateEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateEstimateMutationOptions(options), queryClient);
+    }
+
+export type deleteEstimateResponse204 = {
+  data: void
+  status: 204
+}
+
+export type deleteEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type deleteEstimateResponseSuccess = (deleteEstimateResponse204) & {
+  headers: Headers;
+};
+export type deleteEstimateResponseError = (deleteEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type deleteEstimateResponse = (deleteEstimateResponseSuccess | deleteEstimateResponseError)
+
+export const getDeleteEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}`
+}
+
+/**
+ * Only drafts that were never sent can be deleted; archive anything else. The number is not reused.
+ * @summary Delete a draft estimate
+ */
+export const deleteEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteEstimateResponse> => {
+
+  return apiFetch<deleteEstimateResponse>(getDeleteEstimateUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteEstimateMutationKey = () => ['deleteEstimate'] as const;
+
+export const getDeleteEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteEstimate>>, TError,DeleteEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteEstimate>>, TError,DeleteEstimateMutationVariables, TContext> => {
+
+const mutationKey = getDeleteEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteEstimate>>, DeleteEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof deleteEstimate>>>
+
+    export type DeleteEstimateMutationError = ErrorModel
+    export type DeleteEstimateMutationVariables = {id: string}
+
+    /**
+ * Only drafts that were never sent can be deleted; archive anything else. The number is not reused.
+ * @summary Delete a draft estimate
+ */
+export const useDeleteEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteEstimate>>, TError,DeleteEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteEstimate>>,
+        TError,
+        DeleteEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteEstimateMutationOptions(options), queryClient);
+    }
+
+export type getEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type getEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getEstimateResponseSuccess = (getEstimateResponse200) & {
+  headers: Headers;
+};
+export type getEstimateResponseError = (getEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type getEstimateResponse = (getEstimateResponseSuccess | getEstimateResponseError)
+
+export const getGetEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}`
+}
+
+/**
+ * @summary Get an estimate
+ */
+export const getEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getEstimateResponse> => {
+
+  return apiFetch<getEstimateResponse>(getGetEstimateUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEstimateQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/estimates/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEstimate>>, ErrorModel>;
+    }
+
+
+export const getGetEstimateQueryOptions = <TData = Awaited<ReturnType<typeof getEstimate>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEstimateQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEstimate>>> = ({ signal }) => getEstimate(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEstimate>>, TError> }
+}
+
+export type GetEstimateQueryResult = NonNullable<Awaited<ReturnType<typeof getEstimate>>>
+export type GetEstimateQueryError = ErrorModel
+
+
+/** @summary Get an estimate */
+export function useGetEstimate<TData = Awaited<ReturnType<typeof getEstimate>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEstimate>>,
+          TError,
+          Awaited<ReturnType<typeof getEstimate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEstimate>>, TError> }
+/** @summary Get an estimate */
+export function useGetEstimate<TData = Awaited<ReturnType<typeof getEstimate>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEstimate>>,
+          TError,
+          Awaited<ReturnType<typeof getEstimate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEstimate>>, TError> }
+/** @summary Get an estimate */
+export function useGetEstimate<TData = Awaited<ReturnType<typeof getEstimate>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEstimate>>, TError> }
+/** @summary Get an estimate */
+export function useGetEstimate<TData = Awaited<ReturnType<typeof getEstimate>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEstimate>>, TError> } {
+
+  const queryOptions = getGetEstimateQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEstimate>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type updateEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateEstimateResponseSuccess = (updateEstimateResponse200) & {
+  headers: Headers;
+};
+export type updateEstimateResponseError = (updateEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateEstimateResponse = (updateEstimateResponseSuccess | updateEstimateResponseError)
+
+export const getUpdateEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}`
+}
+
+/**
+ * Draft and sent estimates can change; accepted, declined and expired ones can't (409).
+ * @summary Replace an estimate
+ */
+export const updateEstimate = async (id: string,
+    estimateInput: EstimateInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateEstimateResponse> => {
+
+  return apiFetch<updateEstimateResponse>(getUpdateEstimateUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(estimateInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateEstimateMutationKey = () => ['updateEstimate'] as const;
+
+export const getUpdateEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEstimate>>, TError,UpdateEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateEstimate>>, TError,UpdateEstimateMutationVariables, TContext> => {
+
+const mutationKey = getUpdateEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateEstimate>>, UpdateEstimateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateEstimate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof updateEstimate>>>
+    export type UpdateEstimateMutationBody = EstimateInput
+    export type UpdateEstimateMutationError = ErrorModel
+    export type UpdateEstimateMutationVariables = {id: string;data: EstimateInput}
+
+    /**
+ * Draft and sent estimates can change; accepted, declined and expired ones can't (409).
+ * @summary Replace an estimate
+ */
+export const useUpdateEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEstimate>>, TError,UpdateEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateEstimate>>,
+        TError,
+        UpdateEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateEstimateMutationOptions(options), queryClient);
+    }
+
+export type acceptEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type acceptEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type acceptEstimateResponseSuccess = (acceptEstimateResponse200) & {
+  headers: Headers;
+};
+export type acceptEstimateResponseError = (acceptEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type acceptEstimateResponse = (acceptEstimateResponseSuccess | acceptEstimateResponseError)
+
+export const getAcceptEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/accept`
+}
+
+/**
+ * @summary Mark an estimate accepted
+ */
+export const acceptEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<acceptEstimateResponse> => {
+
+  return apiFetch<acceptEstimateResponse>(getAcceptEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAcceptEstimateMutationKey = () => ['acceptEstimate'] as const;
+
+export const getAcceptEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptEstimate>>, TError,AcceptEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptEstimate>>, TError,AcceptEstimateMutationVariables, TContext> => {
+
+const mutationKey = getAcceptEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptEstimate>>, AcceptEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  acceptEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof acceptEstimate>>>
+
+    export type AcceptEstimateMutationError = ErrorModel
+    export type AcceptEstimateMutationVariables = {id: string}
+
+    /** @summary Mark an estimate accepted */
+export const useAcceptEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptEstimate>>, TError,AcceptEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof acceptEstimate>>,
+        TError,
+        AcceptEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptEstimateMutationOptions(options), queryClient);
+    }
+
+export type archiveEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type archiveEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type archiveEstimateResponseSuccess = (archiveEstimateResponse200) & {
+  headers: Headers;
+};
+export type archiveEstimateResponseError = (archiveEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type archiveEstimateResponse = (archiveEstimateResponseSuccess | archiveEstimateResponseError)
+
+export const getArchiveEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/archive`
+}
+
+/**
+ * @summary Archive an estimate
+ */
+export const archiveEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<archiveEstimateResponse> => {
+
+  return apiFetch<archiveEstimateResponse>(getArchiveEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getArchiveEstimateMutationKey = () => ['archiveEstimate'] as const;
+
+export const getArchiveEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveEstimate>>, TError,ArchiveEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveEstimate>>, TError,ArchiveEstimateMutationVariables, TContext> => {
+
+const mutationKey = getArchiveEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveEstimate>>, ArchiveEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof archiveEstimate>>>
+
+    export type ArchiveEstimateMutationError = ErrorModel
+    export type ArchiveEstimateMutationVariables = {id: string}
+
+    /** @summary Archive an estimate */
+export const useArchiveEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveEstimate>>, TError,ArchiveEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof archiveEstimate>>,
+        TError,
+        ArchiveEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveEstimateMutationOptions(options), queryClient);
+    }
+
+export type convertEstimateResponse201 = {
+  data: EstimateConvertResult
+  status: 201
+}
+
+export type convertEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type convertEstimateResponseSuccess = (convertEstimateResponse201) & {
+  headers: Headers;
+};
+export type convertEstimateResponseError = (convertEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type convertEstimateResponse = (convertEstimateResponseSuccess | convertEstimateResponseError)
+
+export const getConvertEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/convert`
+}
+
+/**
+ * Creates an invoice draft from an accepted estimate and links the two. Deleting that draft lets it convert again.
+ * @summary Convert an estimate to an invoice
+ */
+export const convertEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<convertEstimateResponse> => {
+
+  return apiFetch<convertEstimateResponse>(getConvertEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getConvertEstimateMutationKey = () => ['convertEstimate'] as const;
+
+export const getConvertEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof convertEstimate>>, TError,ConvertEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof convertEstimate>>, TError,ConvertEstimateMutationVariables, TContext> => {
+
+const mutationKey = getConvertEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof convertEstimate>>, ConvertEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  convertEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConvertEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof convertEstimate>>>
+
+    export type ConvertEstimateMutationError = ErrorModel
+    export type ConvertEstimateMutationVariables = {id: string}
+
+    /**
+ * Creates an invoice draft from an accepted estimate and links the two. Deleting that draft lets it convert again.
+ * @summary Convert an estimate to an invoice
+ */
+export const useConvertEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof convertEstimate>>, TError,ConvertEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof convertEstimate>>,
+        TError,
+        ConvertEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConvertEstimateMutationOptions(options), queryClient);
+    }
+
+export type declineEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type declineEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type declineEstimateResponseSuccess = (declineEstimateResponse200) & {
+  headers: Headers;
+};
+export type declineEstimateResponseError = (declineEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type declineEstimateResponse = (declineEstimateResponseSuccess | declineEstimateResponseError)
+
+export const getDeclineEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/decline`
+}
+
+/**
+ * @summary Mark an estimate declined
+ */
+export const declineEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<declineEstimateResponse> => {
+
+  return apiFetch<declineEstimateResponse>(getDeclineEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeclineEstimateMutationKey = () => ['declineEstimate'] as const;
+
+export const getDeclineEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declineEstimate>>, TError,DeclineEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof declineEstimate>>, TError,DeclineEstimateMutationVariables, TContext> => {
+
+const mutationKey = getDeclineEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof declineEstimate>>, DeclineEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  declineEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeclineEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof declineEstimate>>>
+
+    export type DeclineEstimateMutationError = ErrorModel
+    export type DeclineEstimateMutationVariables = {id: string}
+
+    /** @summary Mark an estimate declined */
+export const useDeclineEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declineEstimate>>, TError,DeclineEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof declineEstimate>>,
+        TError,
+        DeclineEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeclineEstimateMutationOptions(options), queryClient);
+    }
+
+export type expireEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type expireEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type expireEstimateResponseSuccess = (expireEstimateResponse200) & {
+  headers: Headers;
+};
+export type expireEstimateResponseError = (expireEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type expireEstimateResponse = (expireEstimateResponseSuccess | expireEstimateResponseError)
+
+export const getExpireEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/expire`
+}
+
+/**
+ * @summary Mark an estimate expired
+ */
+export const expireEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<expireEstimateResponse> => {
+
+  return apiFetch<expireEstimateResponse>(getExpireEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getExpireEstimateMutationKey = () => ['expireEstimate'] as const;
+
+export const getExpireEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expireEstimate>>, TError,ExpireEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof expireEstimate>>, TError,ExpireEstimateMutationVariables, TContext> => {
+
+const mutationKey = getExpireEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof expireEstimate>>, ExpireEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  expireEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExpireEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof expireEstimate>>>
+
+    export type ExpireEstimateMutationError = ErrorModel
+    export type ExpireEstimateMutationVariables = {id: string}
+
+    /** @summary Mark an estimate expired */
+export const useExpireEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expireEstimate>>, TError,ExpireEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof expireEstimate>>,
+        TError,
+        ExpireEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExpireEstimateMutationOptions(options), queryClient);
+    }
+
+export type estimatePDFResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type estimatePDFResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type estimatePDFResponseSuccess = (estimatePDFResponse200) & {
+  headers: Headers;
+};
+export type estimatePDFResponseError = (estimatePDFResponseDefault) & {
+  headers: Headers;
+};
+
+export type estimatePDFResponse = (estimatePDFResponseSuccess | estimatePDFResponseError)
+
+export const getEstimatePDFUrl = (id: string,
+    params?: EstimatePDFParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/estimates/${id}/pdf?${stringifiedParams}` : `/api/v1/estimates/${id}/pdf`
+}
+
+/**
+ * @summary Download an estimate as a PDF
+ */
+export const estimatePDF = async (id: string,
+    params?: EstimatePDFParams, options?: Parameters<typeof apiFetch>[1]): Promise<estimatePDFResponse> => {
+
+  return apiFetch<estimatePDFResponse>(getEstimatePDFUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getEstimatePDFQueryKey = (id: string,
+    params?: EstimatePDFParams,) => {
+    const queryKey = [
+    `/api/v1/estimates/${id}/pdf`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof estimatePDF>>, ErrorModel>;
+    }
+
+
+export const getEstimatePDFQueryOptions = <TData = Awaited<ReturnType<typeof estimatePDF>>, TError = ErrorModel>(id: string,
+    params?: EstimatePDFParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estimatePDF>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEstimatePDFQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof estimatePDF>>> = ({ signal }) => estimatePDF(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof estimatePDF>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estimatePDF>>, TError> }
+}
+
+export type EstimatePDFQueryResult = NonNullable<Awaited<ReturnType<typeof estimatePDF>>>
+export type EstimatePDFQueryError = ErrorModel
+
+
+/** @summary Download an estimate as a PDF */
+export function useEstimatePDF<TData = Awaited<ReturnType<typeof estimatePDF>>, TError = ErrorModel>(
+ id: string,
+    params: undefined |  EstimatePDFParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof estimatePDF>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estimatePDF>>,
+          TError,
+          Awaited<ReturnType<typeof estimatePDF>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estimatePDF>>, TError> }
+/** @summary Download an estimate as a PDF */
+export function useEstimatePDF<TData = Awaited<ReturnType<typeof estimatePDF>>, TError = ErrorModel>(
+ id: string,
+    params?: EstimatePDFParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estimatePDF>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estimatePDF>>,
+          TError,
+          Awaited<ReturnType<typeof estimatePDF>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estimatePDF>>, TError> }
+/** @summary Download an estimate as a PDF */
+export function useEstimatePDF<TData = Awaited<ReturnType<typeof estimatePDF>>, TError = ErrorModel>(
+ id: string,
+    params?: EstimatePDFParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estimatePDF>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estimatePDF>>, TError> }
+/** @summary Download an estimate as a PDF */
+export function useEstimatePDF<TData = Awaited<ReturnType<typeof estimatePDF>>, TError = ErrorModel>(
+ id: string,
+    params?: EstimatePDFParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estimatePDF>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estimatePDF>>, TError> } {
+
+  const queryOptions = getEstimatePDFQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof estimatePDF>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type previewEstimateResponse200 = {
+  data: EstimatePreviewOutputBody
+  status: 200
+}
+
+export type previewEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type previewEstimateResponseSuccess = (previewEstimateResponse200) & {
+  headers: Headers;
+};
+export type previewEstimateResponseError = (previewEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type previewEstimateResponse = (previewEstimateResponseSuccess | previewEstimateResponseError)
+
+export const getPreviewEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/preview`
+}
+
+/**
+ * @summary Render an estimate as SVG pages
+ */
+export const previewEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<previewEstimateResponse> => {
+
+  return apiFetch<previewEstimateResponse>(getPreviewEstimateUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPreviewEstimateQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/estimates/${id}/preview`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof previewEstimate>>, ErrorModel>;
+    }
+
+
+export const getPreviewEstimateQueryOptions = <TData = Awaited<ReturnType<typeof previewEstimate>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewEstimate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPreviewEstimateQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof previewEstimate>>> = ({ signal }) => previewEstimate(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewEstimate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewEstimate>>, TError> }
+}
+
+export type PreviewEstimateQueryResult = NonNullable<Awaited<ReturnType<typeof previewEstimate>>>
+export type PreviewEstimateQueryError = ErrorModel
+
+
+/** @summary Render an estimate as SVG pages */
+export function usePreviewEstimate<TData = Awaited<ReturnType<typeof previewEstimate>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewEstimate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof previewEstimate>>,
+          TError,
+          Awaited<ReturnType<typeof previewEstimate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewEstimate>>, TError> }
+/** @summary Render an estimate as SVG pages */
+export function usePreviewEstimate<TData = Awaited<ReturnType<typeof previewEstimate>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewEstimate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof previewEstimate>>,
+          TError,
+          Awaited<ReturnType<typeof previewEstimate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewEstimate>>, TError> }
+/** @summary Render an estimate as SVG pages */
+export function usePreviewEstimate<TData = Awaited<ReturnType<typeof previewEstimate>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewEstimate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewEstimate>>, TError> }
+/** @summary Render an estimate as SVG pages */
+export function usePreviewEstimate<TData = Awaited<ReturnType<typeof previewEstimate>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewEstimate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewEstimate>>, TError> } {
+
+  const queryOptions = getPreviewEstimateQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewEstimate>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type reopenEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type reopenEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type reopenEstimateResponseSuccess = (reopenEstimateResponse200) & {
+  headers: Headers;
+};
+export type reopenEstimateResponseError = (reopenEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type reopenEstimateResponse = (reopenEstimateResponseSuccess | reopenEstimateResponseError)
+
+export const getReopenEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/reopen`
+}
+
+/**
+ * @summary Move a sent estimate back to draft
+ */
+export const reopenEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<reopenEstimateResponse> => {
+
+  return apiFetch<reopenEstimateResponse>(getReopenEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getReopenEstimateMutationKey = () => ['reopenEstimate'] as const;
+
+export const getReopenEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reopenEstimate>>, TError,ReopenEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reopenEstimate>>, TError,ReopenEstimateMutationVariables, TContext> => {
+
+const mutationKey = getReopenEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reopenEstimate>>, ReopenEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  reopenEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReopenEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof reopenEstimate>>>
+
+    export type ReopenEstimateMutationError = ErrorModel
+    export type ReopenEstimateMutationVariables = {id: string}
+
+    /** @summary Move a sent estimate back to draft */
+export const useReopenEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reopenEstimate>>, TError,ReopenEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reopenEstimate>>,
+        TError,
+        ReopenEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReopenEstimateMutationOptions(options), queryClient);
+    }
+
+export type restoreEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type restoreEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type restoreEstimateResponseSuccess = (restoreEstimateResponse200) & {
+  headers: Headers;
+};
+export type restoreEstimateResponseError = (restoreEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type restoreEstimateResponse = (restoreEstimateResponseSuccess | restoreEstimateResponseError)
+
+export const getRestoreEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/restore`
+}
+
+/**
+ * @summary Restore an archived estimate
+ */
+export const restoreEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<restoreEstimateResponse> => {
+
+  return apiFetch<restoreEstimateResponse>(getRestoreEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRestoreEstimateMutationKey = () => ['restoreEstimate'] as const;
+
+export const getRestoreEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreEstimate>>, TError,RestoreEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restoreEstimate>>, TError,RestoreEstimateMutationVariables, TContext> => {
+
+const mutationKey = getRestoreEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreEstimate>>, RestoreEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  restoreEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestoreEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof restoreEstimate>>>
+
+    export type RestoreEstimateMutationError = ErrorModel
+    export type RestoreEstimateMutationVariables = {id: string}
+
+    /** @summary Restore an archived estimate */
+export const useRestoreEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreEstimate>>, TError,RestoreEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof restoreEstimate>>,
+        TError,
+        RestoreEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRestoreEstimateMutationOptions(options), queryClient);
+    }
+
+export type sendEstimateResponse200 = {
+  data: Estimate
+  status: 200
+}
+
+export type sendEstimateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type sendEstimateResponseSuccess = (sendEstimateResponse200) & {
+  headers: Headers;
+};
+export type sendEstimateResponseError = (sendEstimateResponseDefault) & {
+  headers: Headers;
+};
+
+export type sendEstimateResponse = (sendEstimateResponseSuccess | sendEstimateResponseError)
+
+export const getSendEstimateUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/estimates/${id}/send`
+}
+
+/**
+ * @summary Mark an estimate sent
+ */
+export const sendEstimate = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<sendEstimateResponse> => {
+
+  return apiFetch<sendEstimateResponse>(getSendEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSendEstimateMutationKey = () => ['sendEstimate'] as const;
+
+export const getSendEstimateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendEstimate>>, TError,SendEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendEstimate>>, TError,SendEstimateMutationVariables, TContext> => {
+
+const mutationKey = getSendEstimateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendEstimate>>, SendEstimateMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  sendEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof sendEstimate>>>
+
+    export type SendEstimateMutationError = ErrorModel
+    export type SendEstimateMutationVariables = {id: string}
+
+    /** @summary Mark an estimate sent */
+export const useSendEstimate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendEstimate>>, TError,SendEstimateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendEstimate>>,
+        TError,
+        SendEstimateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendEstimateMutationOptions(options), queryClient);
+    }
+
+export type listExpensesResponse200 = {
+  data: ExpenseListResult
+  status: 200
+}
+
+export type listExpensesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listExpensesResponseSuccess = (listExpensesResponse200) & {
+  headers: Headers;
+};
+export type listExpensesResponseError = (listExpensesResponseDefault) & {
+  headers: Headers;
+};
+
+export type listExpensesResponse = (listExpensesResponseSuccess | listExpensesResponseError)
+
+export const getListExpensesUrl = (params?: ListExpensesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/expenses?${stringifiedParams}` : `/api/v1/expenses`
+}
+
+/**
+ * Newest first, with per-currency totals for the whole filtered set.
+ * @summary List expenses
+ */
+export const listExpenses = async (params?: ListExpensesParams, options?: Parameters<typeof apiFetch>[1]): Promise<listExpensesResponse> => {
+
+  return apiFetch<listExpensesResponse>(getListExpensesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListExpensesQueryKey = (params?: ListExpensesParams,) => {
+    const queryKey = [
+    `/api/v1/expenses`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listExpenses>>, ErrorModel>;
+    }
+
+
+export const getListExpensesQueryOptions = <TData = Awaited<ReturnType<typeof listExpenses>>, TError = ErrorModel>(params?: ListExpensesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExpenses>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListExpensesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listExpenses>>> = ({ signal }) => listExpenses(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listExpenses>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExpenses>>, TError> }
+}
+
+export type ListExpensesQueryResult = NonNullable<Awaited<ReturnType<typeof listExpenses>>>
+export type ListExpensesQueryError = ErrorModel
+
+
+/**
+ * Newest first, with per-currency totals for the whole filtered set.
+ * @summary List expenses
+ */
+export function useListExpenses<TData = Awaited<ReturnType<typeof listExpenses>>, TError = ErrorModel>(
+ params: undefined |  ListExpensesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExpenses>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExpenses>>,
+          TError,
+          Awaited<ReturnType<typeof listExpenses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExpenses>>, TError> }
+/**
+ * Newest first, with per-currency totals for the whole filtered set.
+ * @summary List expenses
+ */
+export function useListExpenses<TData = Awaited<ReturnType<typeof listExpenses>>, TError = ErrorModel>(
+ params?: ListExpensesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExpenses>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExpenses>>,
+          TError,
+          Awaited<ReturnType<typeof listExpenses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExpenses>>, TError> }
+/**
+ * Newest first, with per-currency totals for the whole filtered set.
+ * @summary List expenses
+ */
+export function useListExpenses<TData = Awaited<ReturnType<typeof listExpenses>>, TError = ErrorModel>(
+ params?: ListExpensesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExpenses>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExpenses>>, TError> }
+/**
+ * Newest first, with per-currency totals for the whole filtered set.
+ * @summary List expenses
+ */
+export function useListExpenses<TData = Awaited<ReturnType<typeof listExpenses>>, TError = ErrorModel>(
+ params?: ListExpensesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExpenses>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExpenses>>, TError> } {
+
+  const queryOptions = getListExpensesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExpenses>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createExpenseResponse201 = {
+  data: Expense
+  status: 201
+}
+
+export type createExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createExpenseResponseSuccess = (createExpenseResponse201) & {
+  headers: Headers;
+};
+export type createExpenseResponseError = (createExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type createExpenseResponse = (createExpenseResponseSuccess | createExpenseResponseError)
+
+export const getCreateExpenseUrl = () => {
+
+
+
+
+  return `/api/v1/expenses`
+}
+
+/**
+ * Attach receipts afterwards with POST /api/v1/expenses/{id}/receipts.
+ * @summary Record an expense
+ */
+export const createExpense = async (expenseInput: ExpenseInput, options?: Parameters<typeof apiFetch>[1]): Promise<createExpenseResponse> => {
+
+  return apiFetch<createExpenseResponse>(getCreateExpenseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(expenseInput)
+  }
+);}
+
+
+
+
+
+export const getCreateExpenseMutationKey = () => ['createExpense'] as const;
+
+export const getCreateExpenseMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExpense>>, TError,CreateExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createExpense>>, TError,CreateExpenseMutationVariables, TContext> => {
+
+const mutationKey = getCreateExpenseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createExpense>>, CreateExpenseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createExpense(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateExpenseMutationResult = NonNullable<Awaited<ReturnType<typeof createExpense>>>
+    export type CreateExpenseMutationBody = ExpenseInput
+    export type CreateExpenseMutationError = ErrorModel
+    export type CreateExpenseMutationVariables = {data: ExpenseInput}
+
+    /**
+ * Attach receipts afterwards with POST /api/v1/expenses/{id}/receipts.
+ * @summary Record an expense
+ */
+export const useCreateExpense = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExpense>>, TError,CreateExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createExpense>>,
+        TError,
+        CreateExpenseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateExpenseMutationOptions(options), queryClient);
+    }
+
+export type billExpensesResponse200 = {
+  data: ExpenseBillResult
+  status: 200
+}
+
+export type billExpensesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type billExpensesResponseSuccess = (billExpensesResponse200) & {
+  headers: Headers;
+};
+export type billExpensesResponseError = (billExpensesResponseDefault) & {
+  headers: Headers;
+};
+
+export type billExpensesResponse = (billExpensesResponseSuccess | billExpensesResponseError)
+
+export const getBillExpensesUrl = () => {
+
+
+
+
+  return `/api/v1/expenses/bill`
+}
+
+/**
+ * Adds billable expenses to an existing invoice draft, or a new one, as lines or charges, and marks them billed.
+ * @summary Add expenses to an invoice
+ */
+export const billExpenses = async (expenseBillInput: ExpenseBillInput, options?: Parameters<typeof apiFetch>[1]): Promise<billExpensesResponse> => {
+
+  return apiFetch<billExpensesResponse>(getBillExpensesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(expenseBillInput)
+  }
+);}
+
+
+
+
+
+export const getBillExpensesMutationKey = () => ['billExpenses'] as const;
+
+export const getBillExpensesMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof billExpenses>>, TError,BillExpensesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof billExpenses>>, TError,BillExpensesMutationVariables, TContext> => {
+
+const mutationKey = getBillExpensesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof billExpenses>>, BillExpensesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  billExpenses(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BillExpensesMutationResult = NonNullable<Awaited<ReturnType<typeof billExpenses>>>
+    export type BillExpensesMutationBody = ExpenseBillInput
+    export type BillExpensesMutationError = ErrorModel
+    export type BillExpensesMutationVariables = {data: ExpenseBillInput}
+
+    /**
+ * Adds billable expenses to an existing invoice draft, or a new one, as lines or charges, and marks them billed.
+ * @summary Add expenses to an invoice
+ */
+export const useBillExpenses = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof billExpenses>>, TError,BillExpensesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof billExpenses>>,
+        TError,
+        BillExpensesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBillExpensesMutationOptions(options), queryClient);
+    }
+
+export type deleteExpenseResponse204 = {
+  data: void
+  status: 204
+}
+
+export type deleteExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type deleteExpenseResponseSuccess = (deleteExpenseResponse204) & {
+  headers: Headers;
+};
+export type deleteExpenseResponseError = (deleteExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type deleteExpenseResponse = (deleteExpenseResponseSuccess | deleteExpenseResponseError)
+
+export const getDeleteExpenseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}`
+}
+
+/**
+ * Archived, not erased. Billed expenses can't be removed (409).
+ * @summary Remove an expense
+ */
+export const deleteExpense = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteExpenseResponse> => {
+
+  return apiFetch<deleteExpenseResponse>(getDeleteExpenseUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteExpenseMutationKey = () => ['deleteExpense'] as const;
+
+export const getDeleteExpenseMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteExpense>>, TError,DeleteExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteExpense>>, TError,DeleteExpenseMutationVariables, TContext> => {
+
+const mutationKey = getDeleteExpenseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteExpense>>, DeleteExpenseMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteExpense(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteExpenseMutationResult = NonNullable<Awaited<ReturnType<typeof deleteExpense>>>
+
+    export type DeleteExpenseMutationError = ErrorModel
+    export type DeleteExpenseMutationVariables = {id: string}
+
+    /**
+ * Archived, not erased. Billed expenses can't be removed (409).
+ * @summary Remove an expense
+ */
+export const useDeleteExpense = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteExpense>>, TError,DeleteExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteExpense>>,
+        TError,
+        DeleteExpenseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteExpenseMutationOptions(options), queryClient);
+    }
+
+export type getExpenseResponse200 = {
+  data: Expense
+  status: 200
+}
+
+export type getExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getExpenseResponseSuccess = (getExpenseResponse200) & {
+  headers: Headers;
+};
+export type getExpenseResponseError = (getExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type getExpenseResponse = (getExpenseResponseSuccess | getExpenseResponseError)
+
+export const getGetExpenseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}`
+}
+
+/**
+ * @summary Get an expense
+ */
+export const getExpense = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getExpenseResponse> => {
+
+  return apiFetch<getExpenseResponse>(getGetExpenseUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetExpenseQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/expenses/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getExpense>>, ErrorModel>;
+    }
+
+
+export const getGetExpenseQueryOptions = <TData = Awaited<ReturnType<typeof getExpense>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpense>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExpenseQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExpense>>> = ({ signal }) => getExpense(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExpense>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpense>>, TError> }
+}
+
+export type GetExpenseQueryResult = NonNullable<Awaited<ReturnType<typeof getExpense>>>
+export type GetExpenseQueryError = ErrorModel
+
+
+/** @summary Get an expense */
+export function useGetExpense<TData = Awaited<ReturnType<typeof getExpense>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpense>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpense>>,
+          TError,
+          Awaited<ReturnType<typeof getExpense>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpense>>, TError> }
+/** @summary Get an expense */
+export function useGetExpense<TData = Awaited<ReturnType<typeof getExpense>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpense>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpense>>,
+          TError,
+          Awaited<ReturnType<typeof getExpense>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpense>>, TError> }
+/** @summary Get an expense */
+export function useGetExpense<TData = Awaited<ReturnType<typeof getExpense>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpense>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpense>>, TError> }
+/** @summary Get an expense */
+export function useGetExpense<TData = Awaited<ReturnType<typeof getExpense>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpense>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpense>>, TError> } {
+
+  const queryOptions = getGetExpenseQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpense>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateExpenseResponse200 = {
+  data: Expense
+  status: 200
+}
+
+export type updateExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateExpenseResponseSuccess = (updateExpenseResponse200) & {
+  headers: Headers;
+};
+export type updateExpenseResponseError = (updateExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateExpenseResponse = (updateExpenseResponseSuccess | updateExpenseResponseError)
+
+export const getUpdateExpenseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}`
+}
+
+/**
+ * Billed expenses can't change (409) until they are unbilled.
+ * @summary Replace an expense
+ */
+export const updateExpense = async (id: string,
+    expenseInput: ExpenseInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateExpenseResponse> => {
+
+  return apiFetch<updateExpenseResponse>(getUpdateExpenseUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(expenseInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateExpenseMutationKey = () => ['updateExpense'] as const;
+
+export const getUpdateExpenseMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExpense>>, TError,UpdateExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateExpense>>, TError,UpdateExpenseMutationVariables, TContext> => {
+
+const mutationKey = getUpdateExpenseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateExpense>>, UpdateExpenseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateExpense(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateExpenseMutationResult = NonNullable<Awaited<ReturnType<typeof updateExpense>>>
+    export type UpdateExpenseMutationBody = ExpenseInput
+    export type UpdateExpenseMutationError = ErrorModel
+    export type UpdateExpenseMutationVariables = {id: string;data: ExpenseInput}
+
+    /**
+ * Billed expenses can't change (409) until they are unbilled.
+ * @summary Replace an expense
+ */
+export const useUpdateExpense = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExpense>>, TError,UpdateExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateExpense>>,
+        TError,
+        UpdateExpenseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateExpenseMutationOptions(options), queryClient);
+    }
+
+export type addExpenseReceiptResponse200 = {
+  data: Expense
+  status: 200
+}
+
+export type addExpenseReceiptResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type addExpenseReceiptResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type addExpenseReceiptResponse413 = {
+  data: ErrorModel
+  status: 413
+}
+
+export type addExpenseReceiptResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type addExpenseReceiptResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type addExpenseReceiptResponseSuccess = (addExpenseReceiptResponse200) & {
+  headers: Headers;
+};
+export type addExpenseReceiptResponseError = (addExpenseReceiptResponse404 | addExpenseReceiptResponse409 | addExpenseReceiptResponse413 | addExpenseReceiptResponse422 | addExpenseReceiptResponse500) & {
+  headers: Headers;
+};
+
+export type addExpenseReceiptResponse = (addExpenseReceiptResponseSuccess | addExpenseReceiptResponseError)
+
+export const getAddExpenseReceiptUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}/receipts`
+}
+
+/**
+ * PDF, PNG or JPEG only, checked by content; at most 10 MB. SVG and HTML are refused.
+ * @summary Attach a receipt to an expense
+ */
+export const addExpenseReceipt = async (id: string,
+    addExpenseReceiptBody: AddExpenseReceiptBody, options?: Parameters<typeof apiFetch>[1]): Promise<addExpenseReceiptResponse> => {
+    const formData = new FormData();
+formData.append(`file`, addExpenseReceiptBody.file);
+
+  return apiFetch<addExpenseReceiptResponse>(getAddExpenseReceiptUrl(id),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getAddExpenseReceiptMutationKey = () => ['addExpenseReceipt'] as const;
+
+export const getAddExpenseReceiptMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addExpenseReceipt>>, TError,AddExpenseReceiptMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addExpenseReceipt>>, TError,AddExpenseReceiptMutationVariables, TContext> => {
+
+const mutationKey = getAddExpenseReceiptMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addExpenseReceipt>>, AddExpenseReceiptMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addExpenseReceipt(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddExpenseReceiptMutationResult = NonNullable<Awaited<ReturnType<typeof addExpenseReceipt>>>
+    export type AddExpenseReceiptMutationBody = AddExpenseReceiptBody
+    export type AddExpenseReceiptMutationError = ErrorModel
+    export type AddExpenseReceiptMutationVariables = {id: string;data: AddExpenseReceiptBody}
+
+    /**
+ * PDF, PNG or JPEG only, checked by content; at most 10 MB. SVG and HTML are refused.
+ * @summary Attach a receipt to an expense
+ */
+export const useAddExpenseReceipt = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addExpenseReceipt>>, TError,AddExpenseReceiptMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addExpenseReceipt>>,
+        TError,
+        AddExpenseReceiptMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddExpenseReceiptMutationOptions(options), queryClient);
+    }
+
+export type removeExpenseReceiptResponse200 = {
+  data: Expense
+  status: 200
+}
+
+export type removeExpenseReceiptResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type removeExpenseReceiptResponseSuccess = (removeExpenseReceiptResponse200) & {
+  headers: Headers;
+};
+export type removeExpenseReceiptResponseError = (removeExpenseReceiptResponseDefault) & {
+  headers: Headers;
+};
+
+export type removeExpenseReceiptResponse = (removeExpenseReceiptResponseSuccess | removeExpenseReceiptResponseError)
+
+export const getRemoveExpenseReceiptUrl = (id: string,
+    fileId: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}/receipts/${fileId}`
+}
+
+/**
+ * The stored file is kept for the record.
+ * @summary Remove a receipt from an expense
+ */
+export const removeExpenseReceipt = async (id: string,
+    fileId: string, options?: Parameters<typeof apiFetch>[1]): Promise<removeExpenseReceiptResponse> => {
+
+  return apiFetch<removeExpenseReceiptResponse>(getRemoveExpenseReceiptUrl(id,fileId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveExpenseReceiptMutationKey = () => ['removeExpenseReceipt'] as const;
+
+export const getRemoveExpenseReceiptMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeExpenseReceipt>>, TError,RemoveExpenseReceiptMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeExpenseReceipt>>, TError,RemoveExpenseReceiptMutationVariables, TContext> => {
+
+const mutationKey = getRemoveExpenseReceiptMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeExpenseReceipt>>, RemoveExpenseReceiptMutationVariables> = (props) => {
+          const {id,fileId} = props ?? {};
+
+          return  removeExpenseReceipt(id,fileId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveExpenseReceiptMutationResult = NonNullable<Awaited<ReturnType<typeof removeExpenseReceipt>>>
+
+    export type RemoveExpenseReceiptMutationError = ErrorModel
+    export type RemoveExpenseReceiptMutationVariables = {id: string;fileId: string}
+
+    /**
+ * The stored file is kept for the record.
+ * @summary Remove a receipt from an expense
+ */
+export const useRemoveExpenseReceipt = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeExpenseReceipt>>, TError,RemoveExpenseReceiptMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeExpenseReceipt>>,
+        TError,
+        RemoveExpenseReceiptMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveExpenseReceiptMutationOptions(options), queryClient);
+    }
+
+export type unlinkReconExpenseResponse200 = {
+  data: Expense
+  status: 200
+}
+
+export type unlinkReconExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type unlinkReconExpenseResponseSuccess = (unlinkReconExpenseResponse200) & {
+  headers: Headers;
+};
+export type unlinkReconExpenseResponseError = (unlinkReconExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type unlinkReconExpenseResponse = (unlinkReconExpenseResponseSuccess | unlinkReconExpenseResponseError)
+
+export const getUnlinkReconExpenseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}/transaction`
+}
+
+/**
+ * @summary Unlink an expense from the transaction that paid it
+ */
+export const unlinkReconExpense = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<unlinkReconExpenseResponse> => {
+
+  return apiFetch<unlinkReconExpenseResponse>(getUnlinkReconExpenseUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnlinkReconExpenseMutationKey = () => ['unlinkReconExpense'] as const;
+
+export const getUnlinkReconExpenseMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkReconExpense>>, TError,UnlinkReconExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unlinkReconExpense>>, TError,UnlinkReconExpenseMutationVariables, TContext> => {
+
+const mutationKey = getUnlinkReconExpenseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unlinkReconExpense>>, UnlinkReconExpenseMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  unlinkReconExpense(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnlinkReconExpenseMutationResult = NonNullable<Awaited<ReturnType<typeof unlinkReconExpense>>>
+
+    export type UnlinkReconExpenseMutationError = ErrorModel
+    export type UnlinkReconExpenseMutationVariables = {id: string}
+
+    /** @summary Unlink an expense from the transaction that paid it */
+export const useUnlinkReconExpense = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkReconExpense>>, TError,UnlinkReconExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unlinkReconExpense>>,
+        TError,
+        UnlinkReconExpenseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnlinkReconExpenseMutationOptions(options), queryClient);
+    }
+
+export type linkReconExpenseResponse200 = {
+  data: Expense
+  status: 200
+}
+
+export type linkReconExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type linkReconExpenseResponseSuccess = (linkReconExpenseResponse200) & {
+  headers: Headers;
+};
+export type linkReconExpenseResponseError = (linkReconExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type linkReconExpenseResponse = (linkReconExpenseResponseSuccess | linkReconExpenseResponseError)
+
+export const getLinkReconExpenseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}/transaction`
+}
+
+/**
+ * @summary Link an expense to the transaction that paid it
+ */
+export const linkReconExpense = async (id: string,
+    expenseLinkInput: ExpenseLinkInput, options?: Parameters<typeof apiFetch>[1]): Promise<linkReconExpenseResponse> => {
+
+  return apiFetch<linkReconExpenseResponse>(getLinkReconExpenseUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(expenseLinkInput)
+  }
+);}
+
+
+
+
+
+export const getLinkReconExpenseMutationKey = () => ['linkReconExpense'] as const;
+
+export const getLinkReconExpenseMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkReconExpense>>, TError,LinkReconExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkReconExpense>>, TError,LinkReconExpenseMutationVariables, TContext> => {
+
+const mutationKey = getLinkReconExpenseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkReconExpense>>, LinkReconExpenseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  linkReconExpense(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkReconExpenseMutationResult = NonNullable<Awaited<ReturnType<typeof linkReconExpense>>>
+    export type LinkReconExpenseMutationBody = ExpenseLinkInput
+    export type LinkReconExpenseMutationError = ErrorModel
+    export type LinkReconExpenseMutationVariables = {id: string;data: ExpenseLinkInput}
+
+    /** @summary Link an expense to the transaction that paid it */
+export const useLinkReconExpense = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkReconExpense>>, TError,LinkReconExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof linkReconExpense>>,
+        TError,
+        LinkReconExpenseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkReconExpenseMutationOptions(options), queryClient);
+    }
+
+export type unbillExpenseResponse200 = {
+  data: ExpenseUnbillResult
+  status: 200
+}
+
+export type unbillExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type unbillExpenseResponseSuccess = (unbillExpenseResponse200) & {
+  headers: Headers;
+};
+export type unbillExpenseResponseError = (unbillExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type unbillExpenseResponse = (unbillExpenseResponseSuccess | unbillExpenseResponseError)
+
+export const getUnbillExpenseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/expenses/${id}/unbill`
+}
+
+/**
+ * Only while the invoice is a draft or void. By default the line or charge the expense produced is also removed from the draft, in the same transaction. Send removeLine: false to leave the draft alone.
+ * @summary Take an expense off its invoice
+ */
+export const unbillExpense = async (id: string,
+    unbillInput?: UnbillInput, options?: Parameters<typeof apiFetch>[1]): Promise<unbillExpenseResponse> => {
+
+  return apiFetch<unbillExpenseResponse>(getUnbillExpenseUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(unbillInput)
+  }
+);}
+
+
+
+
+
+export const getUnbillExpenseMutationKey = () => ['unbillExpense'] as const;
+
+export const getUnbillExpenseMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unbillExpense>>, TError,UnbillExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unbillExpense>>, TError,UnbillExpenseMutationVariables, TContext> => {
+
+const mutationKey = getUnbillExpenseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unbillExpense>>, UnbillExpenseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  unbillExpense(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnbillExpenseMutationResult = NonNullable<Awaited<ReturnType<typeof unbillExpense>>>
+    export type UnbillExpenseMutationBody = UnbillInput | undefined
+    export type UnbillExpenseMutationError = ErrorModel
+    export type UnbillExpenseMutationVariables = {id: string;data?: UnbillInput}
+
+    /**
+ * Only while the invoice is a draft or void. By default the line or charge the expense produced is also removed from the draft, in the same transaction. Send removeLine: false to leave the draft alone.
+ * @summary Take an expense off its invoice
+ */
+export const useUnbillExpense = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unbillExpense>>, TError,UnbillExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unbillExpense>>,
+        TError,
+        UnbillExpenseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnbillExpenseMutationOptions(options), queryClient);
+    }
+
+export type listExportsResponse200 = {
+  data: ExportListBody
+  status: 200
+}
+
+export type listExportsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listExportsResponseSuccess = (listExportsResponse200) & {
+  headers: Headers;
+};
+export type listExportsResponseError = (listExportsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listExportsResponse = (listExportsResponseSuccess | listExportsResponseError)
+
+export const getListExportsUrl = () => {
+
+
+
+
+  return `/api/v1/exports`
+}
+
+/**
+ * Recent full exports, newest first.
+ * @summary List data exports
+ */
+export const listExports = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listExportsResponse> => {
+
+  return apiFetch<listExportsResponse>(getListExportsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListExportsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/exports`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listExports>>, ErrorModel>;
+    }
+
+
+export const getListExportsQueryOptions = <TData = Awaited<ReturnType<typeof listExports>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListExportsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listExports>>> = ({ signal }) => listExports({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listExports>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExports>>, TError> }
+}
+
+export type ListExportsQueryResult = NonNullable<Awaited<ReturnType<typeof listExports>>>
+export type ListExportsQueryError = ErrorModel
+
+
+/**
+ * Recent full exports, newest first.
+ * @summary List data exports
+ */
+export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExports>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExports>>,
+          TError,
+          Awaited<ReturnType<typeof listExports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExports>>, TError> }
+/**
+ * Recent full exports, newest first.
+ * @summary List data exports
+ */
+export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExports>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExports>>,
+          TError,
+          Awaited<ReturnType<typeof listExports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExports>>, TError> }
+/**
+ * Recent full exports, newest first.
+ * @summary List data exports
+ */
+export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExports>>, TError> }
+/**
+ * Recent full exports, newest first.
+ * @summary List data exports
+ */
+export function useListExports<TData = Awaited<ReturnType<typeof listExports>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExports>>, TError> } {
+
+  const queryOptions = getListExportsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listExports>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createExportResponse202 = {
+  data: ExportRun
+  status: 202
+}
+
+export type createExportResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type createExportResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type createExportResponseSuccess = (createExportResponse202) & {
+  headers: Headers;
+};
+export type createExportResponseError = (createExportResponse409 | createExportResponse500) & {
+  headers: Headers;
+};
+
+export type createExportResponse = (createExportResponseSuccess | createExportResponseError)
+
+export const getCreateExportUrl = () => {
+
+
+
+
+  return `/api/v1/exports`
+}
+
+/**
+ * Queues a full export: every table as JSON and CSV, every stored file, a README.md and a manifest.json, in one ZIP. It runs in the background: poll the list for the result. Secrets (password hash, sessions, keys) are never included.
+ * @summary Export all data
+ */
+export const createExport = async ( options?: Parameters<typeof apiFetch>[1]): Promise<createExportResponse> => {
+
+  return apiFetch<createExportResponse>(getCreateExportUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateExportMutationKey = () => ['createExport'] as const;
+
+export const getCreateExportMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExport>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createExport>>, TError,void, TContext> => {
+
+const mutationKey = getCreateExportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createExport>>, void> = () => {
+
+
+          return  createExport(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateExportMutationResult = NonNullable<Awaited<ReturnType<typeof createExport>>>
+
+    export type CreateExportMutationError = ErrorModel
+
+
+    /**
+ * Queues a full export: every table as JSON and CSV, every stored file, a README.md and a manifest.json, in one ZIP. It runs in the background: poll the list for the result. Secrets (password hash, sessions, keys) are never included.
+ * @summary Export all data
+ */
+export const useCreateExport = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExport>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createExport>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCreateExportMutationOptions(options), queryClient);
+    }
+
+export type exportClientsCsvResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type exportClientsCsvResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type exportClientsCsvResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type exportClientsCsvResponseSuccess = (exportClientsCsvResponse200) & {
+  headers: Headers;
+};
+export type exportClientsCsvResponseError = (exportClientsCsvResponse422 | exportClientsCsvResponse500) & {
+  headers: Headers;
+};
+
+export type exportClientsCsvResponse = (exportClientsCsvResponseSuccess | exportClientsCsvResponseError)
+
+export const getExportClientsCsvUrl = (params?: ExportClientsCsvParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/exports/clients.csv?${stringifiedParams}` : `/api/v1/exports/clients.csv`
+}
+
+/**
+ * The client list as CSV, with what each owes and their credit per currency. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download clients as CSV
+ */
+export const exportClientsCsv = async (params?: ExportClientsCsvParams, options?: Parameters<typeof apiFetch>[1]): Promise<exportClientsCsvResponse> => {
+
+  return apiFetch<exportClientsCsvResponse>(getExportClientsCsvUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportClientsCsvQueryKey = (params?: ExportClientsCsvParams,) => {
+    const queryKey = [
+    `/api/v1/exports/clients.csv`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportClientsCsv>>, ErrorModel>;
+    }
+
+
+export const getExportClientsCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportClientsCsv>>, TError = ErrorModel>(params?: ExportClientsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportClientsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportClientsCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportClientsCsv>>> = ({ signal }) => exportClientsCsv(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportClientsCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportClientsCsv>>, TError> }
+}
+
+export type ExportClientsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportClientsCsv>>>
+export type ExportClientsCsvQueryError = ErrorModel
+
+
+/**
+ * The client list as CSV, with what each owes and their credit per currency. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download clients as CSV
+ */
+export function useExportClientsCsv<TData = Awaited<ReturnType<typeof exportClientsCsv>>, TError = ErrorModel>(
+ params: undefined |  ExportClientsCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportClientsCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportClientsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportClientsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportClientsCsv>>, TError> }
+/**
+ * The client list as CSV, with what each owes and their credit per currency. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download clients as CSV
+ */
+export function useExportClientsCsv<TData = Awaited<ReturnType<typeof exportClientsCsv>>, TError = ErrorModel>(
+ params?: ExportClientsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportClientsCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportClientsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportClientsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportClientsCsv>>, TError> }
+/**
+ * The client list as CSV, with what each owes and their credit per currency. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download clients as CSV
+ */
+export function useExportClientsCsv<TData = Awaited<ReturnType<typeof exportClientsCsv>>, TError = ErrorModel>(
+ params?: ExportClientsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportClientsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportClientsCsv>>, TError> }
+/**
+ * The client list as CSV, with what each owes and their credit per currency. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download clients as CSV
+ */
+export function useExportClientsCsv<TData = Awaited<ReturnType<typeof exportClientsCsv>>, TError = ErrorModel>(
+ params?: ExportClientsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportClientsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportClientsCsv>>, TError> } {
+
+  const queryOptions = getExportClientsCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportClientsCsv>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type exportExpensesCsvResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type exportExpensesCsvResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type exportExpensesCsvResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type exportExpensesCsvResponseSuccess = (exportExpensesCsvResponse200) & {
+  headers: Headers;
+};
+export type exportExpensesCsvResponseError = (exportExpensesCsvResponse422 | exportExpensesCsvResponse500) & {
+  headers: Headers;
+};
+
+export type exportExpensesCsvResponse = (exportExpensesCsvResponseSuccess | exportExpensesCsvResponseError)
+
+export const getExportExpensesCsvUrl = (params?: ExportExpensesCsvParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/exports/expenses.csv?${stringifiedParams}` : `/api/v1/exports/expenses.csv`
+}
+
+/**
+ * The expense list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download expenses as CSV
+ */
+export const exportExpensesCsv = async (params?: ExportExpensesCsvParams, options?: Parameters<typeof apiFetch>[1]): Promise<exportExpensesCsvResponse> => {
+
+  return apiFetch<exportExpensesCsvResponse>(getExportExpensesCsvUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportExpensesCsvQueryKey = (params?: ExportExpensesCsvParams,) => {
+    const queryKey = [
+    `/api/v1/exports/expenses.csv`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportExpensesCsv>>, ErrorModel>;
+    }
+
+
+export const getExportExpensesCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportExpensesCsv>>, TError = ErrorModel>(params?: ExportExpensesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportExpensesCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportExpensesCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportExpensesCsv>>> = ({ signal }) => exportExpensesCsv(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportExpensesCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportExpensesCsv>>, TError> }
+}
+
+export type ExportExpensesCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportExpensesCsv>>>
+export type ExportExpensesCsvQueryError = ErrorModel
+
+
+/**
+ * The expense list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download expenses as CSV
+ */
+export function useExportExpensesCsv<TData = Awaited<ReturnType<typeof exportExpensesCsv>>, TError = ErrorModel>(
+ params: undefined |  ExportExpensesCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportExpensesCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportExpensesCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportExpensesCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportExpensesCsv>>, TError> }
+/**
+ * The expense list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download expenses as CSV
+ */
+export function useExportExpensesCsv<TData = Awaited<ReturnType<typeof exportExpensesCsv>>, TError = ErrorModel>(
+ params?: ExportExpensesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportExpensesCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportExpensesCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportExpensesCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportExpensesCsv>>, TError> }
+/**
+ * The expense list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download expenses as CSV
+ */
+export function useExportExpensesCsv<TData = Awaited<ReturnType<typeof exportExpensesCsv>>, TError = ErrorModel>(
+ params?: ExportExpensesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportExpensesCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportExpensesCsv>>, TError> }
+/**
+ * The expense list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download expenses as CSV
+ */
+export function useExportExpensesCsv<TData = Awaited<ReturnType<typeof exportExpensesCsv>>, TError = ErrorModel>(
+ params?: ExportExpensesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportExpensesCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportExpensesCsv>>, TError> } {
+
+  const queryOptions = getExportExpensesCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportExpensesCsv>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type exportInvoicesCsvResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type exportInvoicesCsvResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type exportInvoicesCsvResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type exportInvoicesCsvResponseSuccess = (exportInvoicesCsvResponse200) & {
+  headers: Headers;
+};
+export type exportInvoicesCsvResponseError = (exportInvoicesCsvResponse422 | exportInvoicesCsvResponse500) & {
+  headers: Headers;
+};
+
+export type exportInvoicesCsvResponse = (exportInvoicesCsvResponseSuccess | exportInvoicesCsvResponseError)
+
+export const getExportInvoicesCsvUrl = (params?: ExportInvoicesCsvParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/exports/invoices.csv?${stringifiedParams}` : `/api/v1/exports/invoices.csv`
+}
+
+/**
+ * The invoice list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download invoices as CSV
+ */
+export const exportInvoicesCsv = async (params?: ExportInvoicesCsvParams, options?: Parameters<typeof apiFetch>[1]): Promise<exportInvoicesCsvResponse> => {
+
+  return apiFetch<exportInvoicesCsvResponse>(getExportInvoicesCsvUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportInvoicesCsvQueryKey = (params?: ExportInvoicesCsvParams,) => {
+    const queryKey = [
+    `/api/v1/exports/invoices.csv`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportInvoicesCsv>>, ErrorModel>;
+    }
+
+
+export const getExportInvoicesCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportInvoicesCsv>>, TError = ErrorModel>(params?: ExportInvoicesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportInvoicesCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportInvoicesCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportInvoicesCsv>>> = ({ signal }) => exportInvoicesCsv(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportInvoicesCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportInvoicesCsv>>, TError> }
+}
+
+export type ExportInvoicesCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportInvoicesCsv>>>
+export type ExportInvoicesCsvQueryError = ErrorModel
+
+
+/**
+ * The invoice list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download invoices as CSV
+ */
+export function useExportInvoicesCsv<TData = Awaited<ReturnType<typeof exportInvoicesCsv>>, TError = ErrorModel>(
+ params: undefined |  ExportInvoicesCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportInvoicesCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportInvoicesCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportInvoicesCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportInvoicesCsv>>, TError> }
+/**
+ * The invoice list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download invoices as CSV
+ */
+export function useExportInvoicesCsv<TData = Awaited<ReturnType<typeof exportInvoicesCsv>>, TError = ErrorModel>(
+ params?: ExportInvoicesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportInvoicesCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportInvoicesCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportInvoicesCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportInvoicesCsv>>, TError> }
+/**
+ * The invoice list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download invoices as CSV
+ */
+export function useExportInvoicesCsv<TData = Awaited<ReturnType<typeof exportInvoicesCsv>>, TError = ErrorModel>(
+ params?: ExportInvoicesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportInvoicesCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportInvoicesCsv>>, TError> }
+/**
+ * The invoice list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download invoices as CSV
+ */
+export function useExportInvoicesCsv<TData = Awaited<ReturnType<typeof exportInvoicesCsv>>, TError = ErrorModel>(
+ params?: ExportInvoicesCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportInvoicesCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportInvoicesCsv>>, TError> } {
+
+  const queryOptions = getExportInvoicesCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportInvoicesCsv>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type exportPaymentsCsvResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type exportPaymentsCsvResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type exportPaymentsCsvResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type exportPaymentsCsvResponseSuccess = (exportPaymentsCsvResponse200) & {
+  headers: Headers;
+};
+export type exportPaymentsCsvResponseError = (exportPaymentsCsvResponse422 | exportPaymentsCsvResponse500) & {
+  headers: Headers;
+};
+
+export type exportPaymentsCsvResponse = (exportPaymentsCsvResponseSuccess | exportPaymentsCsvResponseError)
+
+export const getExportPaymentsCsvUrl = (params?: ExportPaymentsCsvParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/exports/payments.csv?${stringifiedParams}` : `/api/v1/exports/payments.csv`
+}
+
+/**
+ * The payment list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download payments as CSV
+ */
+export const exportPaymentsCsv = async (params?: ExportPaymentsCsvParams, options?: Parameters<typeof apiFetch>[1]): Promise<exportPaymentsCsvResponse> => {
+
+  return apiFetch<exportPaymentsCsvResponse>(getExportPaymentsCsvUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportPaymentsCsvQueryKey = (params?: ExportPaymentsCsvParams,) => {
+    const queryKey = [
+    `/api/v1/exports/payments.csv`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportPaymentsCsv>>, ErrorModel>;
+    }
+
+
+export const getExportPaymentsCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportPaymentsCsv>>, TError = ErrorModel>(params?: ExportPaymentsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPaymentsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportPaymentsCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportPaymentsCsv>>> = ({ signal }) => exportPaymentsCsv(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportPaymentsCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportPaymentsCsv>>, TError> }
+}
+
+export type ExportPaymentsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportPaymentsCsv>>>
+export type ExportPaymentsCsvQueryError = ErrorModel
+
+
+/**
+ * The payment list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download payments as CSV
+ */
+export function useExportPaymentsCsv<TData = Awaited<ReturnType<typeof exportPaymentsCsv>>, TError = ErrorModel>(
+ params: undefined |  ExportPaymentsCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPaymentsCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportPaymentsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportPaymentsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportPaymentsCsv>>, TError> }
+/**
+ * The payment list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download payments as CSV
+ */
+export function useExportPaymentsCsv<TData = Awaited<ReturnType<typeof exportPaymentsCsv>>, TError = ErrorModel>(
+ params?: ExportPaymentsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPaymentsCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportPaymentsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportPaymentsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportPaymentsCsv>>, TError> }
+/**
+ * The payment list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download payments as CSV
+ */
+export function useExportPaymentsCsv<TData = Awaited<ReturnType<typeof exportPaymentsCsv>>, TError = ErrorModel>(
+ params?: ExportPaymentsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPaymentsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportPaymentsCsv>>, TError> }
+/**
+ * The payment list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download payments as CSV
+ */
+export function useExportPaymentsCsv<TData = Awaited<ReturnType<typeof exportPaymentsCsv>>, TError = ErrorModel>(
+ params?: ExportPaymentsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPaymentsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportPaymentsCsv>>, TError> } {
+
+  const queryOptions = getExportPaymentsCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportPaymentsCsv>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type exportWorkLogsCsvResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type exportWorkLogsCsvResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type exportWorkLogsCsvResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type exportWorkLogsCsvResponseSuccess = (exportWorkLogsCsvResponse200) & {
+  headers: Headers;
+};
+export type exportWorkLogsCsvResponseError = (exportWorkLogsCsvResponse422 | exportWorkLogsCsvResponse500) & {
+  headers: Headers;
+};
+
+export type exportWorkLogsCsvResponse = (exportWorkLogsCsvResponseSuccess | exportWorkLogsCsvResponseError)
+
+export const getExportWorkLogsCsvUrl = (params?: ExportWorkLogsCsvParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/exports/time.csv?${stringifiedParams}` : `/api/v1/exports/time.csv`
+}
+
+/**
+ * The time (work log) list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download time entries as CSV
+ */
+export const exportWorkLogsCsv = async (params?: ExportWorkLogsCsvParams, options?: Parameters<typeof apiFetch>[1]): Promise<exportWorkLogsCsvResponse> => {
+
+  return apiFetch<exportWorkLogsCsvResponse>(getExportWorkLogsCsvUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportWorkLogsCsvQueryKey = (params?: ExportWorkLogsCsvParams,) => {
+    const queryKey = [
+    `/api/v1/exports/time.csv`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportWorkLogsCsv>>, ErrorModel>;
+    }
+
+
+export const getExportWorkLogsCsvQueryOptions = <TData = Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError = ErrorModel>(params?: ExportWorkLogsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportWorkLogsCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportWorkLogsCsv>>> = ({ signal }) => exportWorkLogsCsv(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError> }
+}
+
+export type ExportWorkLogsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof exportWorkLogsCsv>>>
+export type ExportWorkLogsCsvQueryError = ErrorModel
+
+
+/**
+ * The time (work log) list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download time entries as CSV
+ */
+export function useExportWorkLogsCsv<TData = Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError = ErrorModel>(
+ params: undefined |  ExportWorkLogsCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportWorkLogsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportWorkLogsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError> }
+/**
+ * The time (work log) list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download time entries as CSV
+ */
+export function useExportWorkLogsCsv<TData = Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError = ErrorModel>(
+ params?: ExportWorkLogsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportWorkLogsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof exportWorkLogsCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError> }
+/**
+ * The time (work log) list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download time entries as CSV
+ */
+export function useExportWorkLogsCsv<TData = Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError = ErrorModel>(
+ params?: ExportWorkLogsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError> }
+/**
+ * The time (work log) list as CSV. Takes the same filters as the list (paging is ignored: every matching row is included). UTF-8 with a header row; dates are YYYY-MM-DD and amounts decimal strings. Text cells starting with = + - @ are prefixed with ' so spreadsheets don't run them.
+ * @summary Download time entries as CSV
+ */
+export function useExportWorkLogsCsv<TData = Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError = ErrorModel>(
+ params?: ExportWorkLogsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError> } {
+
+  const queryOptions = getExportWorkLogsCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportWorkLogsCsv>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type downloadExportResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type downloadExportResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type downloadExportResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type downloadExportResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type downloadExportResponseSuccess = (downloadExportResponse200) & {
+  headers: Headers;
+};
+export type downloadExportResponseError = (downloadExportResponse404 | downloadExportResponse422 | downloadExportResponse500) & {
+  headers: Headers;
+};
+
+export type downloadExportResponse = (downloadExportResponseSuccess | downloadExportResponseError)
+
+export const getDownloadExportUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/exports/${id}/download`
+}
+
+/**
+ * The ZIP archive. It contains all business data, so keep it somewhere safe.
+ * @summary Download a data export
+ */
+export const downloadExport = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<downloadExportResponse> => {
+
+  return apiFetch<downloadExportResponse>(getDownloadExportUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadExportQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/exports/${id}/download`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof downloadExport>>, ErrorModel>;
+    }
+
+
+export const getDownloadExportQueryOptions = <TData = Awaited<ReturnType<typeof downloadExport>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadExport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadExportQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadExport>>> = ({ signal }) => downloadExport(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadExport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadExport>>, TError> }
+}
+
+export type DownloadExportQueryResult = NonNullable<Awaited<ReturnType<typeof downloadExport>>>
+export type DownloadExportQueryError = ErrorModel
+
+
+/**
+ * The ZIP archive. It contains all business data, so keep it somewhere safe.
+ * @summary Download a data export
+ */
+export function useDownloadExport<TData = Awaited<ReturnType<typeof downloadExport>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadExport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadExport>>,
+          TError,
+          Awaited<ReturnType<typeof downloadExport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadExport>>, TError> }
+/**
+ * The ZIP archive. It contains all business data, so keep it somewhere safe.
+ * @summary Download a data export
+ */
+export function useDownloadExport<TData = Awaited<ReturnType<typeof downloadExport>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadExport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadExport>>,
+          TError,
+          Awaited<ReturnType<typeof downloadExport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadExport>>, TError> }
+/**
+ * The ZIP archive. It contains all business data, so keep it somewhere safe.
+ * @summary Download a data export
+ */
+export function useDownloadExport<TData = Awaited<ReturnType<typeof downloadExport>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadExport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadExport>>, TError> }
+/**
+ * The ZIP archive. It contains all business data, so keep it somewhere safe.
+ * @summary Download a data export
+ */
+export function useDownloadExport<TData = Awaited<ReturnType<typeof downloadExport>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadExport>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadExport>>, TError> } {
+
+  const queryOptions = getDownloadExportQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadExport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type getFileResponse200 = {
   data: Blob
@@ -4404,6 +13984,948 @@ export function useGetFile<TData = Awaited<ReturnType<typeof getFile>>, TError =
 
 
 
+
+export type getFinanceOverviewResponse200 = {
+  data: FinanceOverview
+  status: 200
+}
+
+export type getFinanceOverviewResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getFinanceOverviewResponseSuccess = (getFinanceOverviewResponse200) & {
+  headers: Headers;
+};
+export type getFinanceOverviewResponseError = (getFinanceOverviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type getFinanceOverviewResponse = (getFinanceOverviewResponseSuccess | getFinanceOverviewResponseError)
+
+export const getGetFinanceOverviewUrl = (params?: GetFinanceOverviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/finance/overview?${stringifiedParams}` : `/api/v1/finance/overview`
+}
+
+/**
+ * Balances, invoicing, cash flow, fees and FX differences for a period, per currency. Different currencies are added together only when a conversion basis is chosen: latest (rates on the report date) or transaction_date (rates on each amount's own date). Converted figures list the rates used.
+ * @summary Dashboard figures
+ */
+export const getFinanceOverview = async (params?: GetFinanceOverviewParams, options?: Parameters<typeof apiFetch>[1]): Promise<getFinanceOverviewResponse> => {
+
+  return apiFetch<getFinanceOverviewResponse>(getGetFinanceOverviewUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFinanceOverviewQueryKey = (params?: GetFinanceOverviewParams,) => {
+    const queryKey = [
+    `/api/v1/finance/overview`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getFinanceOverview>>, ErrorModel>;
+    }
+
+
+export const getGetFinanceOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getFinanceOverview>>, TError = ErrorModel>(params?: GetFinanceOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceOverview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFinanceOverviewQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFinanceOverview>>> = ({ signal }) => getFinanceOverview(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFinanceOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceOverview>>, TError> }
+}
+
+export type GetFinanceOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getFinanceOverview>>>
+export type GetFinanceOverviewQueryError = ErrorModel
+
+
+/**
+ * Balances, invoicing, cash flow, fees and FX differences for a period, per currency. Different currencies are added together only when a conversion basis is chosen: latest (rates on the report date) or transaction_date (rates on each amount's own date). Converted figures list the rates used.
+ * @summary Dashboard figures
+ */
+export function useGetFinanceOverview<TData = Awaited<ReturnType<typeof getFinanceOverview>>, TError = ErrorModel>(
+ params: undefined |  GetFinanceOverviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceOverview>>, TError> }
+/**
+ * Balances, invoicing, cash flow, fees and FX differences for a period, per currency. Different currencies are added together only when a conversion basis is chosen: latest (rates on the report date) or transaction_date (rates on each amount's own date). Converted figures list the rates used.
+ * @summary Dashboard figures
+ */
+export function useGetFinanceOverview<TData = Awaited<ReturnType<typeof getFinanceOverview>>, TError = ErrorModel>(
+ params?: GetFinanceOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceOverview>>, TError> }
+/**
+ * Balances, invoicing, cash flow, fees and FX differences for a period, per currency. Different currencies are added together only when a conversion basis is chosen: latest (rates on the report date) or transaction_date (rates on each amount's own date). Converted figures list the rates used.
+ * @summary Dashboard figures
+ */
+export function useGetFinanceOverview<TData = Awaited<ReturnType<typeof getFinanceOverview>>, TError = ErrorModel>(
+ params?: GetFinanceOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceOverview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceOverview>>, TError> }
+/**
+ * Balances, invoicing, cash flow, fees and FX differences for a period, per currency. Different currencies are added together only when a conversion basis is chosen: latest (rates on the report date) or transaction_date (rates on each amount's own date). Converted figures list the rates used.
+ * @summary Dashboard figures
+ */
+export function useGetFinanceOverview<TData = Awaited<ReturnType<typeof getFinanceOverview>>, TError = ErrorModel>(
+ params?: GetFinanceOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceOverview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceOverview>>, TError> } {
+
+  const queryOptions = getGetFinanceOverviewQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceOverview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getFinanceSettingsResponse200 = {
+  data: FinanceSettings
+  status: 200
+}
+
+export type getFinanceSettingsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getFinanceSettingsResponseSuccess = (getFinanceSettingsResponse200) & {
+  headers: Headers;
+};
+export type getFinanceSettingsResponseError = (getFinanceSettingsResponseDefault) & {
+  headers: Headers;
+};
+
+export type getFinanceSettingsResponse = (getFinanceSettingsResponseSuccess | getFinanceSettingsResponseError)
+
+export const getGetFinanceSettingsUrl = () => {
+
+
+
+
+  return `/api/v1/finance/settings`
+}
+
+/**
+ * @summary Reporting currency and exchange-rate provider
+ */
+export const getFinanceSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getFinanceSettingsResponse> => {
+
+  return apiFetch<getFinanceSettingsResponse>(getGetFinanceSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFinanceSettingsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/finance/settings`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getFinanceSettings>>, ErrorModel>;
+    }
+
+
+export const getGetFinanceSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getFinanceSettings>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceSettings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFinanceSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFinanceSettings>>> = ({ signal }) => getFinanceSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFinanceSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceSettings>>, TError> }
+}
+
+export type GetFinanceSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getFinanceSettings>>>
+export type GetFinanceSettingsQueryError = ErrorModel
+
+
+/** @summary Reporting currency and exchange-rate provider */
+export function useGetFinanceSettings<TData = Awaited<ReturnType<typeof getFinanceSettings>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceSettings>>, TError> }
+/** @summary Reporting currency and exchange-rate provider */
+export function useGetFinanceSettings<TData = Awaited<ReturnType<typeof getFinanceSettings>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceSettings>>, TError> }
+/** @summary Reporting currency and exchange-rate provider */
+export function useGetFinanceSettings<TData = Awaited<ReturnType<typeof getFinanceSettings>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceSettings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceSettings>>, TError> }
+/** @summary Reporting currency and exchange-rate provider */
+export function useGetFinanceSettings<TData = Awaited<ReturnType<typeof getFinanceSettings>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceSettings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceSettings>>, TError> } {
+
+  const queryOptions = getGetFinanceSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceSettings>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateFinanceSettingsResponse200 = {
+  data: FinanceSettings
+  status: 200
+}
+
+export type updateFinanceSettingsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateFinanceSettingsResponseSuccess = (updateFinanceSettingsResponse200) & {
+  headers: Headers;
+};
+export type updateFinanceSettingsResponseError = (updateFinanceSettingsResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateFinanceSettingsResponse = (updateFinanceSettingsResponseSuccess | updateFinanceSettingsResponseError)
+
+export const getUpdateFinanceSettingsUrl = () => {
+
+
+
+
+  return `/api/v1/finance/settings`
+}
+
+/**
+ * @summary Change the reporting currency and default conversion basis
+ */
+export const updateFinanceSettings = async (financeSettingsInput: FinanceSettingsInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateFinanceSettingsResponse> => {
+
+  return apiFetch<updateFinanceSettingsResponse>(getUpdateFinanceSettingsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeSettingsInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateFinanceSettingsMutationKey = () => ['updateFinanceSettings'] as const;
+
+export const getUpdateFinanceSettingsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFinanceSettings>>, TError,UpdateFinanceSettingsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFinanceSettings>>, TError,UpdateFinanceSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFinanceSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFinanceSettings>>, UpdateFinanceSettingsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateFinanceSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFinanceSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateFinanceSettings>>>
+    export type UpdateFinanceSettingsMutationBody = FinanceSettingsInput
+    export type UpdateFinanceSettingsMutationError = ErrorModel
+    export type UpdateFinanceSettingsMutationVariables = {data: FinanceSettingsInput}
+
+    /** @summary Change the reporting currency and default conversion basis */
+export const useUpdateFinanceSettings = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFinanceSettings>>, TError,UpdateFinanceSettingsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFinanceSettings>>,
+        TError,
+        UpdateFinanceSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFinanceSettingsMutationOptions(options), queryClient);
+    }
+
+export type listFinanceUnsettledPaymentsResponse200 = {
+  data: FinanceUnsettledPayment[]
+  status: 200
+}
+
+export type listFinanceUnsettledPaymentsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listFinanceUnsettledPaymentsResponseSuccess = (listFinanceUnsettledPaymentsResponse200) & {
+  headers: Headers;
+};
+export type listFinanceUnsettledPaymentsResponseError = (listFinanceUnsettledPaymentsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listFinanceUnsettledPaymentsResponse = (listFinanceUnsettledPaymentsResponseSuccess | listFinanceUnsettledPaymentsResponseError)
+
+export const getListFinanceUnsettledPaymentsUrl = () => {
+
+
+
+
+  return `/api/v1/finance/unsettled-payments`
+}
+
+/**
+ * @summary Payments not yet recorded as landed in an account
+ */
+export const listFinanceUnsettledPayments = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listFinanceUnsettledPaymentsResponse> => {
+
+  return apiFetch<listFinanceUnsettledPaymentsResponse>(getListFinanceUnsettledPaymentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFinanceUnsettledPaymentsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/finance/unsettled-payments`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, ErrorModel>;
+    }
+
+
+export const getListFinanceUnsettledPaymentsQueryOptions = <TData = Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFinanceUnsettledPaymentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>> = ({ signal }) => listFinanceUnsettledPayments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError> }
+}
+
+export type ListFinanceUnsettledPaymentsQueryResult = NonNullable<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>>
+export type ListFinanceUnsettledPaymentsQueryError = ErrorModel
+
+
+/** @summary Payments not yet recorded as landed in an account */
+export function useListFinanceUnsettledPayments<TData = Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinanceUnsettledPayments>>,
+          TError,
+          Awaited<ReturnType<typeof listFinanceUnsettledPayments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError> }
+/** @summary Payments not yet recorded as landed in an account */
+export function useListFinanceUnsettledPayments<TData = Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinanceUnsettledPayments>>,
+          TError,
+          Awaited<ReturnType<typeof listFinanceUnsettledPayments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError> }
+/** @summary Payments not yet recorded as landed in an account */
+export function useListFinanceUnsettledPayments<TData = Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError> }
+/** @summary Payments not yet recorded as landed in an account */
+export function useListFinanceUnsettledPayments<TData = Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError> } {
+
+  const queryOptions = getListFinanceUnsettledPaymentsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinanceUnsettledPayments>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type resolveFxRateResponse200 = {
+  data: FxRateUsed
+  status: 200
+}
+
+export type resolveFxRateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type resolveFxRateResponseSuccess = (resolveFxRateResponse200) & {
+  headers: Headers;
+};
+export type resolveFxRateResponseError = (resolveFxRateResponseDefault) & {
+  headers: Headers;
+};
+
+export type resolveFxRateResponse = (resolveFxRateResponseSuccess | resolveFxRateResponseError)
+
+export const getResolveFxRateUrl = (params: ResolveFxRateParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/fx/rate?${stringifiedParams}` : `/api/v1/fx/rate`
+}
+
+/**
+ * Uses the rules in docs/financial-rules.md; may refresh from the provider when the newest rate is stale. 404 when there is no usable rate.
+ * @summary The rate used for a pair on a date
+ */
+export const resolveFxRate = async (params: ResolveFxRateParams, options?: Parameters<typeof apiFetch>[1]): Promise<resolveFxRateResponse> => {
+
+  return apiFetch<resolveFxRateResponse>(getResolveFxRateUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getResolveFxRateQueryKey = (params?: ResolveFxRateParams,) => {
+    const queryKey = [
+    `/api/v1/fx/rate`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof resolveFxRate>>, ErrorModel>;
+    }
+
+
+export const getResolveFxRateQueryOptions = <TData = Awaited<ReturnType<typeof resolveFxRate>>, TError = ErrorModel>(params: ResolveFxRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveFxRate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getResolveFxRateQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof resolveFxRate>>> = ({ signal }) => resolveFxRate(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof resolveFxRate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveFxRate>>, TError> }
+}
+
+export type ResolveFxRateQueryResult = NonNullable<Awaited<ReturnType<typeof resolveFxRate>>>
+export type ResolveFxRateQueryError = ErrorModel
+
+
+/**
+ * Uses the rules in docs/financial-rules.md; may refresh from the provider when the newest rate is stale. 404 when there is no usable rate.
+ * @summary The rate used for a pair on a date
+ */
+export function useResolveFxRate<TData = Awaited<ReturnType<typeof resolveFxRate>>, TError = ErrorModel>(
+ params: ResolveFxRateParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveFxRate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof resolveFxRate>>,
+          TError,
+          Awaited<ReturnType<typeof resolveFxRate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveFxRate>>, TError> }
+/**
+ * Uses the rules in docs/financial-rules.md; may refresh from the provider when the newest rate is stale. 404 when there is no usable rate.
+ * @summary The rate used for a pair on a date
+ */
+export function useResolveFxRate<TData = Awaited<ReturnType<typeof resolveFxRate>>, TError = ErrorModel>(
+ params: ResolveFxRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveFxRate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof resolveFxRate>>,
+          TError,
+          Awaited<ReturnType<typeof resolveFxRate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveFxRate>>, TError> }
+/**
+ * Uses the rules in docs/financial-rules.md; may refresh from the provider when the newest rate is stale. 404 when there is no usable rate.
+ * @summary The rate used for a pair on a date
+ */
+export function useResolveFxRate<TData = Awaited<ReturnType<typeof resolveFxRate>>, TError = ErrorModel>(
+ params: ResolveFxRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveFxRate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveFxRate>>, TError> }
+/**
+ * Uses the rules in docs/financial-rules.md; may refresh from the provider when the newest rate is stale. 404 when there is no usable rate.
+ * @summary The rate used for a pair on a date
+ */
+export function useResolveFxRate<TData = Awaited<ReturnType<typeof resolveFxRate>>, TError = ErrorModel>(
+ params: ResolveFxRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveFxRate>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveFxRate>>, TError> } {
+
+  const queryOptions = getResolveFxRateQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveFxRate>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type listFxRatesResponse200 = {
+  data: FxRatePage
+  status: 200
+}
+
+export type listFxRatesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listFxRatesResponseSuccess = (listFxRatesResponse200) & {
+  headers: Headers;
+};
+export type listFxRatesResponseError = (listFxRatesResponseDefault) & {
+  headers: Headers;
+};
+
+export type listFxRatesResponse = (listFxRatesResponseSuccess | listFxRatesResponseError)
+
+export const getListFxRatesUrl = (params?: ListFxRatesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/fx/rates?${stringifiedParams}` : `/api/v1/fx/rates`
+}
+
+/**
+ * Dated snapshots from the provider and entered by hand, newest first.
+ * @summary Stored exchange rates
+ */
+export const listFxRates = async (params?: ListFxRatesParams, options?: Parameters<typeof apiFetch>[1]): Promise<listFxRatesResponse> => {
+
+  return apiFetch<listFxRatesResponse>(getListFxRatesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFxRatesQueryKey = (params?: ListFxRatesParams,) => {
+    const queryKey = [
+    `/api/v1/fx/rates`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listFxRates>>, ErrorModel>;
+    }
+
+
+export const getListFxRatesQueryOptions = <TData = Awaited<ReturnType<typeof listFxRates>>, TError = ErrorModel>(params?: ListFxRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFxRates>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFxRatesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFxRates>>> = ({ signal }) => listFxRates(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFxRates>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFxRates>>, TError> }
+}
+
+export type ListFxRatesQueryResult = NonNullable<Awaited<ReturnType<typeof listFxRates>>>
+export type ListFxRatesQueryError = ErrorModel
+
+
+/**
+ * Dated snapshots from the provider and entered by hand, newest first.
+ * @summary Stored exchange rates
+ */
+export function useListFxRates<TData = Awaited<ReturnType<typeof listFxRates>>, TError = ErrorModel>(
+ params: undefined |  ListFxRatesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFxRates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFxRates>>,
+          TError,
+          Awaited<ReturnType<typeof listFxRates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFxRates>>, TError> }
+/**
+ * Dated snapshots from the provider and entered by hand, newest first.
+ * @summary Stored exchange rates
+ */
+export function useListFxRates<TData = Awaited<ReturnType<typeof listFxRates>>, TError = ErrorModel>(
+ params?: ListFxRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFxRates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFxRates>>,
+          TError,
+          Awaited<ReturnType<typeof listFxRates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFxRates>>, TError> }
+/**
+ * Dated snapshots from the provider and entered by hand, newest first.
+ * @summary Stored exchange rates
+ */
+export function useListFxRates<TData = Awaited<ReturnType<typeof listFxRates>>, TError = ErrorModel>(
+ params?: ListFxRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFxRates>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFxRates>>, TError> }
+/**
+ * Dated snapshots from the provider and entered by hand, newest first.
+ * @summary Stored exchange rates
+ */
+export function useListFxRates<TData = Awaited<ReturnType<typeof listFxRates>>, TError = ErrorModel>(
+ params?: ListFxRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFxRates>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFxRates>>, TError> } {
+
+  const queryOptions = getListFxRatesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFxRates>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type addFxRateResponse201 = {
+  data: FxRateSnapshot
+  status: 201
+}
+
+export type addFxRateResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type addFxRateResponseSuccess = (addFxRateResponse201) & {
+  headers: Headers;
+};
+export type addFxRateResponseError = (addFxRateResponseDefault) & {
+  headers: Headers;
+};
+
+export type addFxRateResponse = (addFxRateResponseSuccess | addFxRateResponseError)
+
+export const getAddFxRateUrl = () => {
+
+
+
+
+  return `/api/v1/fx/rates`
+}
+
+/**
+ * Saved as a new snapshot. Earlier ones are kept; for the same pair and date the newest manual rate is used.
+ * @summary Enter an exchange rate by hand
+ */
+export const addFxRate = async (fxManualRateInput: FxManualRateInput, options?: Parameters<typeof apiFetch>[1]): Promise<addFxRateResponse> => {
+
+  return apiFetch<addFxRateResponse>(getAddFxRateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(fxManualRateInput)
+  }
+);}
+
+
+
+
+
+export const getAddFxRateMutationKey = () => ['addFxRate'] as const;
+
+export const getAddFxRateMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addFxRate>>, TError,AddFxRateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addFxRate>>, TError,AddFxRateMutationVariables, TContext> => {
+
+const mutationKey = getAddFxRateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addFxRate>>, AddFxRateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  addFxRate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddFxRateMutationResult = NonNullable<Awaited<ReturnType<typeof addFxRate>>>
+    export type AddFxRateMutationBody = FxManualRateInput
+    export type AddFxRateMutationError = ErrorModel
+    export type AddFxRateMutationVariables = {data: FxManualRateInput}
+
+    /**
+ * Saved as a new snapshot. Earlier ones are kept; for the same pair and date the newest manual rate is used.
+ * @summary Enter an exchange rate by hand
+ */
+export const useAddFxRate = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addFxRate>>, TError,AddFxRateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addFxRate>>,
+        TError,
+        AddFxRateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddFxRateMutationOptions(options), queryClient);
+    }
+
+export type refreshFxRatesResponse200 = {
+  data: FxRefreshResult
+  status: 200
+}
+
+export type refreshFxRatesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type refreshFxRatesResponseSuccess = (refreshFxRatesResponse200) & {
+  headers: Headers;
+};
+export type refreshFxRatesResponseError = (refreshFxRatesResponseDefault) & {
+  headers: Headers;
+};
+
+export type refreshFxRatesResponse = (refreshFxRatesResponseSuccess | refreshFxRatesResponseError)
+
+export const getRefreshFxRatesUrl = () => {
+
+
+
+
+  return `/api/v1/fx/refresh`
+}
+
+/**
+ * @summary Fetch the latest rates from the provider
+ */
+export const refreshFxRates = async ( options?: Parameters<typeof apiFetch>[1]): Promise<refreshFxRatesResponse> => {
+
+  return apiFetch<refreshFxRatesResponse>(getRefreshFxRatesUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefreshFxRatesMutationKey = () => ['refreshFxRates'] as const;
+
+export const getRefreshFxRatesMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshFxRates>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshFxRates>>, TError,void, TContext> => {
+
+const mutationKey = getRefreshFxRatesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshFxRates>>, void> = () => {
+
+
+          return  refreshFxRates(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshFxRatesMutationResult = NonNullable<Awaited<ReturnType<typeof refreshFxRates>>>
+
+    export type RefreshFxRatesMutationError = ErrorModel
+
+
+    /** @summary Fetch the latest rates from the provider */
+export const useRefreshFxRates = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshFxRates>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof refreshFxRates>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRefreshFxRatesMutationOptions(options), queryClient);
+    }
 
 export type getHealthResponse200 = {
   data: HealthOutputBody
@@ -5773,6 +16295,140 @@ export function usePreviewInvoice<TData = Awaited<ReturnType<typeof previewInvoi
 
 
 
+export type getInvoiceSourcesResponse200 = {
+  data: InvoiceSources
+  status: 200
+}
+
+export type getInvoiceSourcesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getInvoiceSourcesResponseSuccess = (getInvoiceSourcesResponse200) & {
+  headers: Headers;
+};
+export type getInvoiceSourcesResponseError = (getInvoiceSourcesResponseDefault) & {
+  headers: Headers;
+};
+
+export type getInvoiceSourcesResponse = (getInvoiceSourcesResponseSuccess | getInvoiceSourcesResponseError)
+
+export const getGetInvoiceSourcesUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/invoices/${id}/sources`
+}
+
+/**
+ * The estimate it was converted from, and the work logs and expenses billed to it.
+ * @summary What an invoice was made from
+ */
+export const getInvoiceSources = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getInvoiceSourcesResponse> => {
+
+  return apiFetch<getInvoiceSourcesResponse>(getGetInvoiceSourcesUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetInvoiceSourcesQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/invoices/${id}/sources`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getInvoiceSources>>, ErrorModel>;
+    }
+
+
+export const getGetInvoiceSourcesQueryOptions = <TData = Awaited<ReturnType<typeof getInvoiceSources>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceSources>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetInvoiceSourcesQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getInvoiceSources>>> = ({ signal }) => getInvoiceSources(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInvoiceSources>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvoiceSources>>, TError> }
+}
+
+export type GetInvoiceSourcesQueryResult = NonNullable<Awaited<ReturnType<typeof getInvoiceSources>>>
+export type GetInvoiceSourcesQueryError = ErrorModel
+
+
+/**
+ * The estimate it was converted from, and the work logs and expenses billed to it.
+ * @summary What an invoice was made from
+ */
+export function useGetInvoiceSources<TData = Awaited<ReturnType<typeof getInvoiceSources>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceSources>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInvoiceSources>>,
+          TError,
+          Awaited<ReturnType<typeof getInvoiceSources>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvoiceSources>>, TError> }
+/**
+ * The estimate it was converted from, and the work logs and expenses billed to it.
+ * @summary What an invoice was made from
+ */
+export function useGetInvoiceSources<TData = Awaited<ReturnType<typeof getInvoiceSources>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceSources>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInvoiceSources>>,
+          TError,
+          Awaited<ReturnType<typeof getInvoiceSources>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvoiceSources>>, TError> }
+/**
+ * The estimate it was converted from, and the work logs and expenses billed to it.
+ * @summary What an invoice was made from
+ */
+export function useGetInvoiceSources<TData = Awaited<ReturnType<typeof getInvoiceSources>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceSources>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvoiceSources>>, TError> }
+/**
+ * The estimate it was converted from, and the work logs and expenses billed to it.
+ * @summary What an invoice was made from
+ */
+export function useGetInvoiceSources<TData = Awaited<ReturnType<typeof getInvoiceSources>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInvoiceSources>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvoiceSources>>, TError> } {
+
+  const queryOptions = getGetInvoiceSourcesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInvoiceSources>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export type voidInvoiceResponse200 = {
   data: InvoiceVoidOutputBody
   status: 200
@@ -5868,6 +16524,140 @@ export const useVoidInvoice = <TError = ErrorModel,
       > => {
       return useMutation(getVoidInvoiceMutationOptions(options), queryClient);
     }
+
+export type listLocalesResponse200 = {
+  data: Locale[]
+  status: 200
+}
+
+export type listLocalesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listLocalesResponseSuccess = (listLocalesResponse200) & {
+  headers: Headers;
+};
+export type listLocalesResponseError = (listLocalesResponseDefault) & {
+  headers: Headers;
+};
+
+export type listLocalesResponse = (listLocalesResponseSuccess | listLocalesResponseError)
+
+export const getListLocalesUrl = () => {
+
+
+
+
+  return `/api/v1/locales`
+}
+
+/**
+ * The languages a business profile can use for month names in placeholders such as {month}.
+ * @summary Languages for recurring-invoice placeholders
+ */
+export const listLocales = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listLocalesResponse> => {
+
+  return apiFetch<listLocalesResponse>(getListLocalesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLocalesQueryKey = () => {
+    const queryKey = [
+    `/api/v1/locales`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listLocales>>, ErrorModel>;
+    }
+
+
+export const getListLocalesQueryOptions = <TData = Awaited<ReturnType<typeof listLocales>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocales>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLocalesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLocales>>> = ({ signal }) => listLocales({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLocales>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLocales>>, TError> }
+}
+
+export type ListLocalesQueryResult = NonNullable<Awaited<ReturnType<typeof listLocales>>>
+export type ListLocalesQueryError = ErrorModel
+
+
+/**
+ * The languages a business profile can use for month names in placeholders such as {month}.
+ * @summary Languages for recurring-invoice placeholders
+ */
+export function useListLocales<TData = Awaited<ReturnType<typeof listLocales>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocales>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listLocales>>,
+          TError,
+          Awaited<ReturnType<typeof listLocales>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLocales>>, TError> }
+/**
+ * The languages a business profile can use for month names in placeholders such as {month}.
+ * @summary Languages for recurring-invoice placeholders
+ */
+export function useListLocales<TData = Awaited<ReturnType<typeof listLocales>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocales>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listLocales>>,
+          TError,
+          Awaited<ReturnType<typeof listLocales>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLocales>>, TError> }
+/**
+ * The languages a business profile can use for month names in placeholders such as {month}.
+ * @summary Languages for recurring-invoice placeholders
+ */
+export function useListLocales<TData = Awaited<ReturnType<typeof listLocales>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocales>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLocales>>, TError> }
+/**
+ * The languages a business profile can use for month names in placeholders such as {month}.
+ * @summary Languages for recurring-invoice placeholders
+ */
+export function useListLocales<TData = Awaited<ReturnType<typeof listLocales>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLocales>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLocales>>, TError> } {
+
+  const queryOptions = getListLocalesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLocales>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type listPaymentsResponse200 = {
   data: PaymentPage
@@ -6652,6 +17442,223 @@ export const useRemovePaymentAllocation = <TError = ErrorModel,
       return useMutation(getRemovePaymentAllocationMutationOptions(options), queryClient);
     }
 
+export type listFinancePaymentSettlementsResponse200 = {
+  data: FinancePaymentSettlements
+  status: 200
+}
+
+export type listFinancePaymentSettlementsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listFinancePaymentSettlementsResponseSuccess = (listFinancePaymentSettlementsResponse200) & {
+  headers: Headers;
+};
+export type listFinancePaymentSettlementsResponseError = (listFinancePaymentSettlementsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listFinancePaymentSettlementsResponse = (listFinancePaymentSettlementsResponseSuccess | listFinancePaymentSettlementsResponseError)
+
+export const getListFinancePaymentSettlementsUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/payments/${id}/settlements`
+}
+
+/**
+ * @summary Where a payment landed
+ */
+export const listFinancePaymentSettlements = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<listFinancePaymentSettlementsResponse> => {
+
+  return apiFetch<listFinancePaymentSettlementsResponse>(getListFinancePaymentSettlementsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFinancePaymentSettlementsQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/payments/${id}/settlements`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listFinancePaymentSettlements>>, ErrorModel>;
+    }
+
+
+export const getListFinancePaymentSettlementsQueryOptions = <TData = Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFinancePaymentSettlementsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFinancePaymentSettlements>>> = ({ signal }) => listFinancePaymentSettlements(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError> }
+}
+
+export type ListFinancePaymentSettlementsQueryResult = NonNullable<Awaited<ReturnType<typeof listFinancePaymentSettlements>>>
+export type ListFinancePaymentSettlementsQueryError = ErrorModel
+
+
+/** @summary Where a payment landed */
+export function useListFinancePaymentSettlements<TData = Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinancePaymentSettlements>>,
+          TError,
+          Awaited<ReturnType<typeof listFinancePaymentSettlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError> }
+/** @summary Where a payment landed */
+export function useListFinancePaymentSettlements<TData = Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinancePaymentSettlements>>,
+          TError,
+          Awaited<ReturnType<typeof listFinancePaymentSettlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError> }
+/** @summary Where a payment landed */
+export function useListFinancePaymentSettlements<TData = Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError> }
+/** @summary Where a payment landed */
+export function useListFinancePaymentSettlements<TData = Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError> } {
+
+  const queryOptions = getListFinancePaymentSettlementsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listFinancePaymentSettlements>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type settleFinancePaymentResponse201 = {
+  data: FinanceSettlement
+  status: 201
+}
+
+export type settleFinancePaymentResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type settleFinancePaymentResponseSuccess = (settleFinancePaymentResponse201) & {
+  headers: Headers;
+};
+export type settleFinancePaymentResponseError = (settleFinancePaymentResponseDefault) & {
+  headers: Headers;
+};
+
+export type settleFinancePaymentResponse = (settleFinancePaymentResponseSuccess | settleFinancePaymentResponseError)
+
+export const getSettleFinancePaymentUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/payments/${id}/settlements`
+}
+
+/**
+ * Adds a deposit of amount credited + fee to the account, a separate fee transaction, and the FX difference against the market rate on the payment's received date. Send dryRun to see the figures without saving.
+ * @summary Record where a payment landed
+ */
+export const settleFinancePayment = async (id: string,
+    financeSettlementInput: FinanceSettlementInput, options?: Parameters<typeof apiFetch>[1]): Promise<settleFinancePaymentResponse> => {
+
+  return apiFetch<settleFinancePaymentResponse>(getSettleFinancePaymentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeSettlementInput)
+  }
+);}
+
+
+
+
+
+export const getSettleFinancePaymentMutationKey = () => ['settleFinancePayment'] as const;
+
+export const getSettleFinancePaymentMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof settleFinancePayment>>, TError,SettleFinancePaymentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof settleFinancePayment>>, TError,SettleFinancePaymentMutationVariables, TContext> => {
+
+const mutationKey = getSettleFinancePaymentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof settleFinancePayment>>, SettleFinancePaymentMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  settleFinancePayment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SettleFinancePaymentMutationResult = NonNullable<Awaited<ReturnType<typeof settleFinancePayment>>>
+    export type SettleFinancePaymentMutationBody = FinanceSettlementInput
+    export type SettleFinancePaymentMutationError = ErrorModel
+    export type SettleFinancePaymentMutationVariables = {id: string;data: FinanceSettlementInput}
+
+    /**
+ * Adds a deposit of amount credited + fee to the account, a separate fee transaction, and the FX difference against the market rate on the payment's received date. Send dryRun to see the figures without saving.
+ * @summary Record where a payment landed
+ */
+export const useSettleFinancePayment = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof settleFinancePayment>>, TError,SettleFinancePaymentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof settleFinancePayment>>,
+        TError,
+        SettleFinancePaymentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSettleFinancePaymentMutationOptions(options), queryClient);
+    }
+
 export type voidPaymentResponse200 = {
   data: PaymentDetail
   status: 200
@@ -6746,4 +17753,3781 @@ export const useVoidPayment = <TError = ErrorModel,
         TContext
       > => {
       return useMutation(getVoidPaymentMutationOptions(options), queryClient);
+    }
+
+export type listProjectsResponse200 = {
+  data: ProjectListResult
+  status: 200
+}
+
+export type listProjectsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listProjectsResponseSuccess = (listProjectsResponse200) & {
+  headers: Headers;
+};
+export type listProjectsResponseError = (listProjectsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listProjectsResponse = (listProjectsResponseSuccess | listProjectsResponseError)
+
+export const getListProjectsUrl = (params?: ListProjectsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/projects?${stringifiedParams}` : `/api/v1/projects`
+}
+
+/**
+ * By name, with cursor pagination. Archived projects are left out unless status=archived or all.
+ * @summary List projects
+ */
+export const listProjects = async (params?: ListProjectsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listProjectsResponse> => {
+
+  return apiFetch<listProjectsResponse>(getListProjectsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListProjectsQueryKey = (params?: ListProjectsParams,) => {
+    const queryKey = [
+    `/api/v1/projects`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listProjects>>, ErrorModel>;
+    }
+
+
+export const getListProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorModel>(params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListProjectsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProjects>>> = ({ signal }) => listProjects(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listProjects>>, TError> }
+}
+
+export type ListProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof listProjects>>>
+export type ListProjectsQueryError = ErrorModel
+
+
+/**
+ * By name, with cursor pagination. Archived projects are left out unless status=archived or all.
+ * @summary List projects
+ */
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorModel>(
+ params: undefined |  ListProjectsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listProjects>>,
+          TError,
+          Awaited<ReturnType<typeof listProjects>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listProjects>>, TError> }
+/**
+ * By name, with cursor pagination. Archived projects are left out unless status=archived or all.
+ * @summary List projects
+ */
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorModel>(
+ params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listProjects>>,
+          TError,
+          Awaited<ReturnType<typeof listProjects>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listProjects>>, TError> }
+/**
+ * By name, with cursor pagination. Archived projects are left out unless status=archived or all.
+ * @summary List projects
+ */
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorModel>(
+ params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listProjects>>, TError> }
+/**
+ * By name, with cursor pagination. Archived projects are left out unless status=archived or all.
+ * @summary List projects
+ */
+export function useListProjects<TData = Awaited<ReturnType<typeof listProjects>>, TError = ErrorModel>(
+ params?: ListProjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProjects>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listProjects>>, TError> } {
+
+  const queryOptions = getListProjectsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listProjects>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createProjectResponse201 = {
+  data: Project
+  status: 201
+}
+
+export type createProjectResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createProjectResponseSuccess = (createProjectResponse201) & {
+  headers: Headers;
+};
+export type createProjectResponseError = (createProjectResponseDefault) & {
+  headers: Headers;
+};
+
+export type createProjectResponse = (createProjectResponseSuccess | createProjectResponseError)
+
+export const getCreateProjectUrl = () => {
+
+
+
+
+  return `/api/v1/projects`
+}
+
+/**
+ * @summary Create a project
+ */
+export const createProject = async (projectInput: ProjectInput, options?: Parameters<typeof apiFetch>[1]): Promise<createProjectResponse> => {
+
+  return apiFetch<createProjectResponse>(getCreateProjectUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(projectInput)
+  }
+);}
+
+
+
+
+
+export const getCreateProjectMutationKey = () => ['createProject'] as const;
+
+export const getCreateProjectMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProject>>, TError,CreateProjectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createProject>>, TError,CreateProjectMutationVariables, TContext> => {
+
+const mutationKey = getCreateProjectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createProject>>, CreateProjectMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createProject(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateProjectMutationResult = NonNullable<Awaited<ReturnType<typeof createProject>>>
+    export type CreateProjectMutationBody = ProjectInput
+    export type CreateProjectMutationError = ErrorModel
+    export type CreateProjectMutationVariables = {data: ProjectInput}
+
+    /** @summary Create a project */
+export const useCreateProject = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProject>>, TError,CreateProjectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createProject>>,
+        TError,
+        CreateProjectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateProjectMutationOptions(options), queryClient);
+    }
+
+export type getProjectResponse200 = {
+  data: Project
+  status: 200
+}
+
+export type getProjectResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getProjectResponseSuccess = (getProjectResponse200) & {
+  headers: Headers;
+};
+export type getProjectResponseError = (getProjectResponseDefault) & {
+  headers: Headers;
+};
+
+export type getProjectResponse = (getProjectResponseSuccess | getProjectResponseError)
+
+export const getGetProjectUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/projects/${id}`
+}
+
+/**
+ * @summary Get a project
+ */
+export const getProject = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getProjectResponse> => {
+
+  return apiFetch<getProjectResponse>(getGetProjectUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProjectQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/projects/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getProject>>, ErrorModel>;
+    }
+
+
+export const getGetProjectQueryOptions = <TData = Awaited<ReturnType<typeof getProject>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProject>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProjectQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProject>>> = ({ signal }) => getProject(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProject>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProject>>, TError> }
+}
+
+export type GetProjectQueryResult = NonNullable<Awaited<ReturnType<typeof getProject>>>
+export type GetProjectQueryError = ErrorModel
+
+
+/** @summary Get a project */
+export function useGetProject<TData = Awaited<ReturnType<typeof getProject>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProject>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProject>>,
+          TError,
+          Awaited<ReturnType<typeof getProject>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProject>>, TError> }
+/** @summary Get a project */
+export function useGetProject<TData = Awaited<ReturnType<typeof getProject>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProject>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProject>>,
+          TError,
+          Awaited<ReturnType<typeof getProject>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProject>>, TError> }
+/** @summary Get a project */
+export function useGetProject<TData = Awaited<ReturnType<typeof getProject>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProject>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProject>>, TError> }
+/** @summary Get a project */
+export function useGetProject<TData = Awaited<ReturnType<typeof getProject>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProject>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProject>>, TError> } {
+
+  const queryOptions = getGetProjectQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProject>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateProjectResponse200 = {
+  data: Project
+  status: 200
+}
+
+export type updateProjectResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateProjectResponseSuccess = (updateProjectResponse200) & {
+  headers: Headers;
+};
+export type updateProjectResponseError = (updateProjectResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateProjectResponse = (updateProjectResponseSuccess | updateProjectResponseError)
+
+export const getUpdateProjectUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/projects/${id}`
+}
+
+/**
+ * Set status to archived to hide it. Work already logged keeps its rate and currency.
+ * @summary Replace a project
+ */
+export const updateProject = async (id: string,
+    projectInput: ProjectInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateProjectResponse> => {
+
+  return apiFetch<updateProjectResponse>(getUpdateProjectUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(projectInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateProjectMutationKey = () => ['updateProject'] as const;
+
+export const getUpdateProjectMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProject>>, TError,UpdateProjectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateProject>>, TError,UpdateProjectMutationVariables, TContext> => {
+
+const mutationKey = getUpdateProjectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateProject>>, UpdateProjectMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateProject(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProjectMutationResult = NonNullable<Awaited<ReturnType<typeof updateProject>>>
+    export type UpdateProjectMutationBody = ProjectInput
+    export type UpdateProjectMutationError = ErrorModel
+    export type UpdateProjectMutationVariables = {id: string;data: ProjectInput}
+
+    /**
+ * Set status to archived to hide it. Work already logged keeps its rate and currency.
+ * @summary Replace a project
+ */
+export const useUpdateProject = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProject>>, TError,UpdateProjectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateProject>>,
+        TError,
+        UpdateProjectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateProjectMutationOptions(options), queryClient);
+    }
+
+export type getProjectSummaryResponse200 = {
+  data: ProjectSummary
+  status: 200
+}
+
+export type getProjectSummaryResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getProjectSummaryResponseSuccess = (getProjectSummaryResponse200) & {
+  headers: Headers;
+};
+export type getProjectSummaryResponseError = (getProjectSummaryResponseDefault) & {
+  headers: Headers;
+};
+
+export type getProjectSummaryResponse = (getProjectSummaryResponseSuccess | getProjectSummaryResponseError)
+
+export const getGetProjectSummaryUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/projects/${id}/summary`
+}
+
+/**
+ * Logged, billed and unbilled work, budget use, expenses, estimates and the invoices work went onto.
+ * @summary Totals for a project page
+ */
+export const getProjectSummary = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getProjectSummaryResponse> => {
+
+  return apiFetch<getProjectSummaryResponse>(getGetProjectSummaryUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProjectSummaryQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/projects/${id}/summary`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getProjectSummary>>, ErrorModel>;
+    }
+
+
+export const getGetProjectSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getProjectSummary>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProjectSummaryQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProjectSummary>>> = ({ signal }) => getProjectSummary(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProjectSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProjectSummary>>, TError> }
+}
+
+export type GetProjectSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getProjectSummary>>>
+export type GetProjectSummaryQueryError = ErrorModel
+
+
+/**
+ * Logged, billed and unbilled work, budget use, expenses, estimates and the invoices work went onto.
+ * @summary Totals for a project page
+ */
+export function useGetProjectSummary<TData = Awaited<ReturnType<typeof getProjectSummary>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProjectSummary>>, TError> }
+/**
+ * Logged, billed and unbilled work, budget use, expenses, estimates and the invoices work went onto.
+ * @summary Totals for a project page
+ */
+export function useGetProjectSummary<TData = Awaited<ReturnType<typeof getProjectSummary>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProjectSummary>>, TError> }
+/**
+ * Logged, billed and unbilled work, budget use, expenses, estimates and the invoices work went onto.
+ * @summary Totals for a project page
+ */
+export function useGetProjectSummary<TData = Awaited<ReturnType<typeof getProjectSummary>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProjectSummary>>, TError> }
+/**
+ * Logged, billed and unbilled work, budget use, expenses, estimates and the invoices work went onto.
+ * @summary Totals for a project page
+ */
+export function useGetProjectSummary<TData = Awaited<ReturnType<typeof getProjectSummary>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProjectSummary>>, TError> } {
+
+  const queryOptions = getGetProjectSummaryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProjectSummary>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type matchReconTransactionResponse200 = {
+  data: FinanceTransaction
+  status: 200
+}
+
+export type matchReconTransactionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type matchReconTransactionResponseSuccess = (matchReconTransactionResponse200) & {
+  headers: Headers;
+};
+export type matchReconTransactionResponseError = (matchReconTransactionResponseDefault) & {
+  headers: Headers;
+};
+
+export type matchReconTransactionResponse = (matchReconTransactionResponseSuccess | matchReconTransactionResponseError)
+
+export const getMatchReconTransactionUrl = () => {
+
+
+
+
+  return `/api/v1/reconciliation/match`
+}
+
+/**
+ * With a transaction: the imported copy is voided and points at it, so the money counts once, and the transaction (with its fees when includeFees) is marked reconciled. With an expense: the expense is linked to the row and the row is marked reconciled.
+ * @summary Confirm a match for an imported statement row
+ */
+export const matchReconTransaction = async (reconMatchInput: ReconMatchInput, options?: Parameters<typeof apiFetch>[1]): Promise<matchReconTransactionResponse> => {
+
+  return apiFetch<matchReconTransactionResponse>(getMatchReconTransactionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reconMatchInput)
+  }
+);}
+
+
+
+
+
+export const getMatchReconTransactionMutationKey = () => ['matchReconTransaction'] as const;
+
+export const getMatchReconTransactionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof matchReconTransaction>>, TError,MatchReconTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof matchReconTransaction>>, TError,MatchReconTransactionMutationVariables, TContext> => {
+
+const mutationKey = getMatchReconTransactionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof matchReconTransaction>>, MatchReconTransactionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  matchReconTransaction(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MatchReconTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof matchReconTransaction>>>
+    export type MatchReconTransactionMutationBody = ReconMatchInput
+    export type MatchReconTransactionMutationError = ErrorModel
+    export type MatchReconTransactionMutationVariables = {data: ReconMatchInput}
+
+    /**
+ * With a transaction: the imported copy is voided and points at it, so the money counts once, and the transaction (with its fees when includeFees) is marked reconciled. With an expense: the expense is linked to the row and the row is marked reconciled.
+ * @summary Confirm a match for an imported statement row
+ */
+export const useMatchReconTransaction = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof matchReconTransaction>>, TError,MatchReconTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof matchReconTransaction>>,
+        TError,
+        MatchReconTransactionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMatchReconTransactionMutationOptions(options), queryClient);
+    }
+
+export type listRecurringSchedulesResponse200 = {
+  data: RecurringSchedule[]
+  status: 200
+}
+
+export type listRecurringSchedulesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listRecurringSchedulesResponseSuccess = (listRecurringSchedulesResponse200) & {
+  headers: Headers;
+};
+export type listRecurringSchedulesResponseError = (listRecurringSchedulesResponseDefault) & {
+  headers: Headers;
+};
+
+export type listRecurringSchedulesResponse = (listRecurringSchedulesResponseSuccess | listRecurringSchedulesResponseError)
+
+export const getListRecurringSchedulesUrl = (params?: ListRecurringSchedulesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/recurring-invoices?${stringifiedParams}` : `/api/v1/recurring-invoices`
+}
+
+/**
+ * Active and paused schedules first, by next run date; ended ones last.
+ * @summary List recurring schedules
+ */
+export const listRecurringSchedules = async (params?: ListRecurringSchedulesParams, options?: Parameters<typeof apiFetch>[1]): Promise<listRecurringSchedulesResponse> => {
+
+  return apiFetch<listRecurringSchedulesResponse>(getListRecurringSchedulesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRecurringSchedulesQueryKey = (params?: ListRecurringSchedulesParams,) => {
+    const queryKey = [
+    `/api/v1/recurring-invoices`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listRecurringSchedules>>, ErrorModel>;
+    }
+
+
+export const getListRecurringSchedulesQueryOptions = <TData = Awaited<ReturnType<typeof listRecurringSchedules>>, TError = ErrorModel>(params?: ListRecurringSchedulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringSchedules>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRecurringSchedulesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRecurringSchedules>>> = ({ signal }) => listRecurringSchedules(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRecurringSchedules>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringSchedules>>, TError> }
+}
+
+export type ListRecurringSchedulesQueryResult = NonNullable<Awaited<ReturnType<typeof listRecurringSchedules>>>
+export type ListRecurringSchedulesQueryError = ErrorModel
+
+
+/**
+ * Active and paused schedules first, by next run date; ended ones last.
+ * @summary List recurring schedules
+ */
+export function useListRecurringSchedules<TData = Awaited<ReturnType<typeof listRecurringSchedules>>, TError = ErrorModel>(
+ params: undefined |  ListRecurringSchedulesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringSchedules>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRecurringSchedules>>,
+          TError,
+          Awaited<ReturnType<typeof listRecurringSchedules>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringSchedules>>, TError> }
+/**
+ * Active and paused schedules first, by next run date; ended ones last.
+ * @summary List recurring schedules
+ */
+export function useListRecurringSchedules<TData = Awaited<ReturnType<typeof listRecurringSchedules>>, TError = ErrorModel>(
+ params?: ListRecurringSchedulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringSchedules>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRecurringSchedules>>,
+          TError,
+          Awaited<ReturnType<typeof listRecurringSchedules>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringSchedules>>, TError> }
+/**
+ * Active and paused schedules first, by next run date; ended ones last.
+ * @summary List recurring schedules
+ */
+export function useListRecurringSchedules<TData = Awaited<ReturnType<typeof listRecurringSchedules>>, TError = ErrorModel>(
+ params?: ListRecurringSchedulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringSchedules>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringSchedules>>, TError> }
+/**
+ * Active and paused schedules first, by next run date; ended ones last.
+ * @summary List recurring schedules
+ */
+export function useListRecurringSchedules<TData = Awaited<ReturnType<typeof listRecurringSchedules>>, TError = ErrorModel>(
+ params?: ListRecurringSchedulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringSchedules>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringSchedules>>, TError> } {
+
+  const queryOptions = getListRecurringSchedulesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringSchedules>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createRecurringScheduleResponse201 = {
+  data: RecurringSchedule
+  status: 201
+}
+
+export type createRecurringScheduleResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createRecurringScheduleResponseSuccess = (createRecurringScheduleResponse201) & {
+  headers: Headers;
+};
+export type createRecurringScheduleResponseError = (createRecurringScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type createRecurringScheduleResponse = (createRecurringScheduleResponseSuccess | createRecurringScheduleResponseError)
+
+export const getCreateRecurringScheduleUrl = () => {
+
+
+
+
+  return `/api/v1/recurring-invoices`
+}
+
+/**
+ * From scratch: the lines, taxes and other content are validated like an invoice draft. Descriptions may use {month}, {year}, {quarter}, {period_start}, {period_end} and {date}.
+ * @summary Create a recurring schedule
+ */
+export const createRecurringSchedule = async (recurringScheduleInput: RecurringScheduleInput, options?: Parameters<typeof apiFetch>[1]): Promise<createRecurringScheduleResponse> => {
+
+  return apiFetch<createRecurringScheduleResponse>(getCreateRecurringScheduleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(recurringScheduleInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRecurringScheduleMutationKey = () => ['createRecurringSchedule'] as const;
+
+export const getCreateRecurringScheduleMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRecurringSchedule>>, TError,CreateRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRecurringSchedule>>, TError,CreateRecurringScheduleMutationVariables, TContext> => {
+
+const mutationKey = getCreateRecurringScheduleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRecurringSchedule>>, CreateRecurringScheduleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRecurringSchedule(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRecurringScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof createRecurringSchedule>>>
+    export type CreateRecurringScheduleMutationBody = RecurringScheduleInput
+    export type CreateRecurringScheduleMutationError = ErrorModel
+    export type CreateRecurringScheduleMutationVariables = {data: RecurringScheduleInput}
+
+    /**
+ * From scratch: the lines, taxes and other content are validated like an invoice draft. Descriptions may use {month}, {year}, {quarter}, {period_start}, {period_end} and {date}.
+ * @summary Create a recurring schedule
+ */
+export const useCreateRecurringSchedule = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRecurringSchedule>>, TError,CreateRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createRecurringSchedule>>,
+        TError,
+        CreateRecurringScheduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRecurringScheduleMutationOptions(options), queryClient);
+    }
+
+export type listRecurringDraftsToReviewResponse200 = {
+  data: RecurringDraft[]
+  status: 200
+}
+
+export type listRecurringDraftsToReviewResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listRecurringDraftsToReviewResponseSuccess = (listRecurringDraftsToReviewResponse200) & {
+  headers: Headers;
+};
+export type listRecurringDraftsToReviewResponseError = (listRecurringDraftsToReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type listRecurringDraftsToReviewResponse = (listRecurringDraftsToReviewResponseSuccess | listRecurringDraftsToReviewResponseError)
+
+export const getListRecurringDraftsToReviewUrl = () => {
+
+
+
+
+  return `/api/v1/recurring-invoices/drafts`
+}
+
+/**
+ * Drafts created by schedules that haven't been issued or deleted yet, newest first.
+ * @summary Drafts ready to review
+ */
+export const listRecurringDraftsToReview = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listRecurringDraftsToReviewResponse> => {
+
+  return apiFetch<listRecurringDraftsToReviewResponse>(getListRecurringDraftsToReviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRecurringDraftsToReviewQueryKey = () => {
+    const queryKey = [
+    `/api/v1/recurring-invoices/drafts`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, ErrorModel>;
+    }
+
+
+export const getListRecurringDraftsToReviewQueryOptions = <TData = Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRecurringDraftsToReviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRecurringDraftsToReview>>> = ({ signal }) => listRecurringDraftsToReview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError> }
+}
+
+export type ListRecurringDraftsToReviewQueryResult = NonNullable<Awaited<ReturnType<typeof listRecurringDraftsToReview>>>
+export type ListRecurringDraftsToReviewQueryError = ErrorModel
+
+
+/**
+ * Drafts created by schedules that haven't been issued or deleted yet, newest first.
+ * @summary Drafts ready to review
+ */
+export function useListRecurringDraftsToReview<TData = Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRecurringDraftsToReview>>,
+          TError,
+          Awaited<ReturnType<typeof listRecurringDraftsToReview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError> }
+/**
+ * Drafts created by schedules that haven't been issued or deleted yet, newest first.
+ * @summary Drafts ready to review
+ */
+export function useListRecurringDraftsToReview<TData = Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRecurringDraftsToReview>>,
+          TError,
+          Awaited<ReturnType<typeof listRecurringDraftsToReview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError> }
+/**
+ * Drafts created by schedules that haven't been issued or deleted yet, newest first.
+ * @summary Drafts ready to review
+ */
+export function useListRecurringDraftsToReview<TData = Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError> }
+/**
+ * Drafts created by schedules that haven't been issued or deleted yet, newest first.
+ * @summary Drafts ready to review
+ */
+export function useListRecurringDraftsToReview<TData = Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError> } {
+
+  const queryOptions = getListRecurringDraftsToReviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createRecurringScheduleFromInvoiceResponse201 = {
+  data: RecurringSchedule
+  status: 201
+}
+
+export type createRecurringScheduleFromInvoiceResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createRecurringScheduleFromInvoiceResponseSuccess = (createRecurringScheduleFromInvoiceResponse201) & {
+  headers: Headers;
+};
+export type createRecurringScheduleFromInvoiceResponseError = (createRecurringScheduleFromInvoiceResponseDefault) & {
+  headers: Headers;
+};
+
+export type createRecurringScheduleFromInvoiceResponse = (createRecurringScheduleFromInvoiceResponseSuccess | createRecurringScheduleFromInvoiceResponseError)
+
+export const getCreateRecurringScheduleFromInvoiceUrl = () => {
+
+
+
+
+  return `/api/v1/recurring-invoices/from-invoice`
+}
+
+/**
+ * Copies the invoice's client, business profile, lines, rates, currency, taxes, discount, charges, terms, template, title, reference, notes and footer.
+ * @summary Repeat an invoice on a schedule
+ */
+export const createRecurringScheduleFromInvoice = async (recurringFromInvoiceInput: RecurringFromInvoiceInput, options?: Parameters<typeof apiFetch>[1]): Promise<createRecurringScheduleFromInvoiceResponse> => {
+
+  return apiFetch<createRecurringScheduleFromInvoiceResponse>(getCreateRecurringScheduleFromInvoiceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(recurringFromInvoiceInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRecurringScheduleFromInvoiceMutationKey = () => ['createRecurringScheduleFromInvoice'] as const;
+
+export const getCreateRecurringScheduleFromInvoiceMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRecurringScheduleFromInvoice>>, TError,CreateRecurringScheduleFromInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRecurringScheduleFromInvoice>>, TError,CreateRecurringScheduleFromInvoiceMutationVariables, TContext> => {
+
+const mutationKey = getCreateRecurringScheduleFromInvoiceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRecurringScheduleFromInvoice>>, CreateRecurringScheduleFromInvoiceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRecurringScheduleFromInvoice(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRecurringScheduleFromInvoiceMutationResult = NonNullable<Awaited<ReturnType<typeof createRecurringScheduleFromInvoice>>>
+    export type CreateRecurringScheduleFromInvoiceMutationBody = RecurringFromInvoiceInput
+    export type CreateRecurringScheduleFromInvoiceMutationError = ErrorModel
+    export type CreateRecurringScheduleFromInvoiceMutationVariables = {data: RecurringFromInvoiceInput}
+
+    /**
+ * Copies the invoice's client, business profile, lines, rates, currency, taxes, discount, charges, terms, template, title, reference, notes and footer.
+ * @summary Repeat an invoice on a schedule
+ */
+export const useCreateRecurringScheduleFromInvoice = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRecurringScheduleFromInvoice>>, TError,CreateRecurringScheduleFromInvoiceMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createRecurringScheduleFromInvoice>>,
+        TError,
+        CreateRecurringScheduleFromInvoiceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRecurringScheduleFromInvoiceMutationOptions(options), queryClient);
+    }
+
+export type runRecurringSchedulesResponse200 = {
+  data: RecurringRunResult
+  status: 200
+}
+
+export type runRecurringSchedulesResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type runRecurringSchedulesResponseSuccess = (runRecurringSchedulesResponse200) & {
+  headers: Headers;
+};
+export type runRecurringSchedulesResponseError = (runRecurringSchedulesResponseDefault) & {
+  headers: Headers;
+};
+
+export type runRecurringSchedulesResponse = (runRecurringSchedulesResponseSuccess | runRecurringSchedulesResponseError)
+
+export const getRunRecurringSchedulesUrl = () => {
+
+
+
+
+  return `/api/v1/recurring-invoices/run`
+}
+
+/**
+ * Creates the drafts of every active schedule due today or earlier, exactly as the hourly job does. Each period gets at most one draft, so running it again creates nothing new. Nothing is issued or sent.
+ * @summary Create due drafts now
+ */
+export const runRecurringSchedules = async ( options?: Parameters<typeof apiFetch>[1]): Promise<runRecurringSchedulesResponse> => {
+
+  return apiFetch<runRecurringSchedulesResponse>(getRunRecurringSchedulesUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunRecurringSchedulesMutationKey = () => ['runRecurringSchedules'] as const;
+
+export const getRunRecurringSchedulesMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runRecurringSchedules>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runRecurringSchedules>>, TError,void, TContext> => {
+
+const mutationKey = getRunRecurringSchedulesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runRecurringSchedules>>, void> = () => {
+
+
+          return  runRecurringSchedules(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunRecurringSchedulesMutationResult = NonNullable<Awaited<ReturnType<typeof runRecurringSchedules>>>
+
+    export type RunRecurringSchedulesMutationError = ErrorModel
+
+
+    /**
+ * Creates the drafts of every active schedule due today or earlier, exactly as the hourly job does. Each period gets at most one draft, so running it again creates nothing new. Nothing is issued or sent.
+ * @summary Create due drafts now
+ */
+export const useRunRecurringSchedules = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runRecurringSchedules>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof runRecurringSchedules>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunRecurringSchedulesMutationOptions(options), queryClient);
+    }
+
+export type getRecurringScheduleResponse200 = {
+  data: RecurringSchedule
+  status: 200
+}
+
+export type getRecurringScheduleResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getRecurringScheduleResponseSuccess = (getRecurringScheduleResponse200) & {
+  headers: Headers;
+};
+export type getRecurringScheduleResponseError = (getRecurringScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type getRecurringScheduleResponse = (getRecurringScheduleResponseSuccess | getRecurringScheduleResponseError)
+
+export const getGetRecurringScheduleUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/recurring-invoices/${id}`
+}
+
+/**
+ * With its recent runs.
+ * @summary Get a recurring schedule
+ */
+export const getRecurringSchedule = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getRecurringScheduleResponse> => {
+
+  return apiFetch<getRecurringScheduleResponse>(getGetRecurringScheduleUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRecurringScheduleQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/recurring-invoices/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getRecurringSchedule>>, ErrorModel>;
+    }
+
+
+export const getGetRecurringScheduleQueryOptions = <TData = Awaited<ReturnType<typeof getRecurringSchedule>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecurringSchedule>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRecurringScheduleQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecurringSchedule>>> = ({ signal }) => getRecurringSchedule(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecurringSchedule>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringSchedule>>, TError> }
+}
+
+export type GetRecurringScheduleQueryResult = NonNullable<Awaited<ReturnType<typeof getRecurringSchedule>>>
+export type GetRecurringScheduleQueryError = ErrorModel
+
+
+/**
+ * With its recent runs.
+ * @summary Get a recurring schedule
+ */
+export function useGetRecurringSchedule<TData = Awaited<ReturnType<typeof getRecurringSchedule>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecurringSchedule>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRecurringSchedule>>,
+          TError,
+          Awaited<ReturnType<typeof getRecurringSchedule>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringSchedule>>, TError> }
+/**
+ * With its recent runs.
+ * @summary Get a recurring schedule
+ */
+export function useGetRecurringSchedule<TData = Awaited<ReturnType<typeof getRecurringSchedule>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecurringSchedule>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRecurringSchedule>>,
+          TError,
+          Awaited<ReturnType<typeof getRecurringSchedule>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringSchedule>>, TError> }
+/**
+ * With its recent runs.
+ * @summary Get a recurring schedule
+ */
+export function useGetRecurringSchedule<TData = Awaited<ReturnType<typeof getRecurringSchedule>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecurringSchedule>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringSchedule>>, TError> }
+/**
+ * With its recent runs.
+ * @summary Get a recurring schedule
+ */
+export function useGetRecurringSchedule<TData = Awaited<ReturnType<typeof getRecurringSchedule>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecurringSchedule>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringSchedule>>, TError> } {
+
+  const queryOptions = getGetRecurringScheduleQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringSchedule>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateRecurringScheduleResponse200 = {
+  data: RecurringSchedule
+  status: 200
+}
+
+export type updateRecurringScheduleResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateRecurringScheduleResponseSuccess = (updateRecurringScheduleResponse200) & {
+  headers: Headers;
+};
+export type updateRecurringScheduleResponseError = (updateRecurringScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateRecurringScheduleResponse = (updateRecurringScheduleResponseSuccess | updateRecurringScheduleResponseError)
+
+export const getUpdateRecurringScheduleUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/recurring-invoices/${id}`
+}
+
+/**
+ * Replaces the timing and content. Drafts it already created are never changed.
+ * @summary Update a recurring schedule
+ */
+export const updateRecurringSchedule = async (id: string,
+    recurringScheduleInput: RecurringScheduleInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateRecurringScheduleResponse> => {
+
+  return apiFetch<updateRecurringScheduleResponse>(getUpdateRecurringScheduleUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(recurringScheduleInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateRecurringScheduleMutationKey = () => ['updateRecurringSchedule'] as const;
+
+export const getUpdateRecurringScheduleMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRecurringSchedule>>, TError,UpdateRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRecurringSchedule>>, TError,UpdateRecurringScheduleMutationVariables, TContext> => {
+
+const mutationKey = getUpdateRecurringScheduleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRecurringSchedule>>, UpdateRecurringScheduleMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRecurringSchedule(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRecurringScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof updateRecurringSchedule>>>
+    export type UpdateRecurringScheduleMutationBody = RecurringScheduleInput
+    export type UpdateRecurringScheduleMutationError = ErrorModel
+    export type UpdateRecurringScheduleMutationVariables = {id: string;data: RecurringScheduleInput}
+
+    /**
+ * Replaces the timing and content. Drafts it already created are never changed.
+ * @summary Update a recurring schedule
+ */
+export const useUpdateRecurringSchedule = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRecurringSchedule>>, TError,UpdateRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateRecurringSchedule>>,
+        TError,
+        UpdateRecurringScheduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateRecurringScheduleMutationOptions(options), queryClient);
+    }
+
+export type endRecurringScheduleResponse200 = {
+  data: RecurringSchedule
+  status: 200
+}
+
+export type endRecurringScheduleResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type endRecurringScheduleResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type endRecurringScheduleResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type endRecurringScheduleResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type endRecurringScheduleResponseSuccess = (endRecurringScheduleResponse200) & {
+  headers: Headers;
+};
+export type endRecurringScheduleResponseError = (endRecurringScheduleResponse404 | endRecurringScheduleResponse409 | endRecurringScheduleResponse422 | endRecurringScheduleResponse500) & {
+  headers: Headers;
+};
+
+export type endRecurringScheduleResponse = (endRecurringScheduleResponseSuccess | endRecurringScheduleResponseError)
+
+export const getEndRecurringScheduleUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/recurring-invoices/${id}/end`
+}
+
+/**
+ * It creates no more drafts. Drafts it made are kept.
+ * @summary End a schedule
+ */
+export const endRecurringSchedule = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<endRecurringScheduleResponse> => {
+
+  return apiFetch<endRecurringScheduleResponse>(getEndRecurringScheduleUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getEndRecurringScheduleMutationKey = () => ['endRecurringSchedule'] as const;
+
+export const getEndRecurringScheduleMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endRecurringSchedule>>, TError,EndRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof endRecurringSchedule>>, TError,EndRecurringScheduleMutationVariables, TContext> => {
+
+const mutationKey = getEndRecurringScheduleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof endRecurringSchedule>>, EndRecurringScheduleMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  endRecurringSchedule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EndRecurringScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof endRecurringSchedule>>>
+
+    export type EndRecurringScheduleMutationError = ErrorModel
+    export type EndRecurringScheduleMutationVariables = {id: string}
+
+    /**
+ * It creates no more drafts. Drafts it made are kept.
+ * @summary End a schedule
+ */
+export const useEndRecurringSchedule = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endRecurringSchedule>>, TError,EndRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof endRecurringSchedule>>,
+        TError,
+        EndRecurringScheduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEndRecurringScheduleMutationOptions(options), queryClient);
+    }
+
+export type pauseRecurringScheduleResponse200 = {
+  data: RecurringSchedule
+  status: 200
+}
+
+export type pauseRecurringScheduleResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type pauseRecurringScheduleResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type pauseRecurringScheduleResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type pauseRecurringScheduleResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type pauseRecurringScheduleResponseSuccess = (pauseRecurringScheduleResponse200) & {
+  headers: Headers;
+};
+export type pauseRecurringScheduleResponseError = (pauseRecurringScheduleResponse404 | pauseRecurringScheduleResponse409 | pauseRecurringScheduleResponse422 | pauseRecurringScheduleResponse500) & {
+  headers: Headers;
+};
+
+export type pauseRecurringScheduleResponse = (pauseRecurringScheduleResponseSuccess | pauseRecurringScheduleResponseError)
+
+export const getPauseRecurringScheduleUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/recurring-invoices/${id}/pause`
+}
+
+/**
+ * No drafts are created until it is resumed.
+ * @summary Pause a schedule
+ */
+export const pauseRecurringSchedule = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<pauseRecurringScheduleResponse> => {
+
+  return apiFetch<pauseRecurringScheduleResponse>(getPauseRecurringScheduleUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPauseRecurringScheduleMutationKey = () => ['pauseRecurringSchedule'] as const;
+
+export const getPauseRecurringScheduleMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseRecurringSchedule>>, TError,PauseRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pauseRecurringSchedule>>, TError,PauseRecurringScheduleMutationVariables, TContext> => {
+
+const mutationKey = getPauseRecurringScheduleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pauseRecurringSchedule>>, PauseRecurringScheduleMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  pauseRecurringSchedule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PauseRecurringScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof pauseRecurringSchedule>>>
+
+    export type PauseRecurringScheduleMutationError = ErrorModel
+    export type PauseRecurringScheduleMutationVariables = {id: string}
+
+    /**
+ * No drafts are created until it is resumed.
+ * @summary Pause a schedule
+ */
+export const usePauseRecurringSchedule = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pauseRecurringSchedule>>, TError,PauseRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof pauseRecurringSchedule>>,
+        TError,
+        PauseRecurringScheduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPauseRecurringScheduleMutationOptions(options), queryClient);
+    }
+
+export type resumeRecurringScheduleResponse200 = {
+  data: RecurringSchedule
+  status: 200
+}
+
+export type resumeRecurringScheduleResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type resumeRecurringScheduleResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type resumeRecurringScheduleResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type resumeRecurringScheduleResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type resumeRecurringScheduleResponseSuccess = (resumeRecurringScheduleResponse200) & {
+  headers: Headers;
+};
+export type resumeRecurringScheduleResponseError = (resumeRecurringScheduleResponse404 | resumeRecurringScheduleResponse409 | resumeRecurringScheduleResponse422 | resumeRecurringScheduleResponse500) & {
+  headers: Headers;
+};
+
+export type resumeRecurringScheduleResponse = (resumeRecurringScheduleResponseSuccess | resumeRecurringScheduleResponseError)
+
+export const getResumeRecurringScheduleUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/recurring-invoices/${id}/resume`
+}
+
+/**
+ * Periods that passed while it was paused are skipped.
+ * @summary Resume a schedule
+ */
+export const resumeRecurringSchedule = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<resumeRecurringScheduleResponse> => {
+
+  return apiFetch<resumeRecurringScheduleResponse>(getResumeRecurringScheduleUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getResumeRecurringScheduleMutationKey = () => ['resumeRecurringSchedule'] as const;
+
+export const getResumeRecurringScheduleMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeRecurringSchedule>>, TError,ResumeRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resumeRecurringSchedule>>, TError,ResumeRecurringScheduleMutationVariables, TContext> => {
+
+const mutationKey = getResumeRecurringScheduleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resumeRecurringSchedule>>, ResumeRecurringScheduleMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  resumeRecurringSchedule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResumeRecurringScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof resumeRecurringSchedule>>>
+
+    export type ResumeRecurringScheduleMutationError = ErrorModel
+    export type ResumeRecurringScheduleMutationVariables = {id: string}
+
+    /**
+ * Periods that passed while it was paused are skipped.
+ * @summary Resume a schedule
+ */
+export const useResumeRecurringSchedule = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resumeRecurringSchedule>>, TError,ResumeRecurringScheduleMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resumeRecurringSchedule>>,
+        TError,
+        ResumeRecurringScheduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResumeRecurringScheduleMutationOptions(options), queryClient);
+    }
+
+export type getReportFinanceResponse200 = {
+  data: ReportFinance
+  status: 200
+}
+
+export type getReportFinanceResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getReportFinanceResponseSuccess = (getReportFinanceResponse200) & {
+  headers: Headers;
+};
+export type getReportFinanceResponseError = (getReportFinanceResponseDefault) & {
+  headers: Headers;
+};
+
+export type getReportFinanceResponse = (getReportFinanceResponseSuccess | getReportFinanceResponseError)
+
+export const getGetReportFinanceUrl = (params?: GetReportFinanceParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/reports?${stringifiedParams}` : `/api/v1/reports`
+}
+
+/**
+ * Income (payments received) and expenses by month, client and project, operating surplus, FX gains and losses, fees by type and unpaid invoices by age. Figures are per currency; different currencies are added together only when a conversion basis is chosen, and then every rate used is listed.
+ * @summary Finance reports for a period
+ */
+export const getReportFinance = async (params?: GetReportFinanceParams, options?: Parameters<typeof apiFetch>[1]): Promise<getReportFinanceResponse> => {
+
+  return apiFetch<getReportFinanceResponse>(getGetReportFinanceUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReportFinanceQueryKey = (params?: GetReportFinanceParams,) => {
+    const queryKey = [
+    `/api/v1/reports`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReportFinance>>, ErrorModel>;
+    }
+
+
+export const getGetReportFinanceQueryOptions = <TData = Awaited<ReturnType<typeof getReportFinance>>, TError = ErrorModel>(params?: GetReportFinanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportFinance>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReportFinanceQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReportFinance>>> = ({ signal }) => getReportFinance(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReportFinance>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReportFinance>>, TError> }
+}
+
+export type GetReportFinanceQueryResult = NonNullable<Awaited<ReturnType<typeof getReportFinance>>>
+export type GetReportFinanceQueryError = ErrorModel
+
+
+/**
+ * Income (payments received) and expenses by month, client and project, operating surplus, FX gains and losses, fees by type and unpaid invoices by age. Figures are per currency; different currencies are added together only when a conversion basis is chosen, and then every rate used is listed.
+ * @summary Finance reports for a period
+ */
+export function useGetReportFinance<TData = Awaited<ReturnType<typeof getReportFinance>>, TError = ErrorModel>(
+ params: undefined |  GetReportFinanceParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportFinance>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReportFinance>>,
+          TError,
+          Awaited<ReturnType<typeof getReportFinance>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReportFinance>>, TError> }
+/**
+ * Income (payments received) and expenses by month, client and project, operating surplus, FX gains and losses, fees by type and unpaid invoices by age. Figures are per currency; different currencies are added together only when a conversion basis is chosen, and then every rate used is listed.
+ * @summary Finance reports for a period
+ */
+export function useGetReportFinance<TData = Awaited<ReturnType<typeof getReportFinance>>, TError = ErrorModel>(
+ params?: GetReportFinanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportFinance>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReportFinance>>,
+          TError,
+          Awaited<ReturnType<typeof getReportFinance>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReportFinance>>, TError> }
+/**
+ * Income (payments received) and expenses by month, client and project, operating surplus, FX gains and losses, fees by type and unpaid invoices by age. Figures are per currency; different currencies are added together only when a conversion basis is chosen, and then every rate used is listed.
+ * @summary Finance reports for a period
+ */
+export function useGetReportFinance<TData = Awaited<ReturnType<typeof getReportFinance>>, TError = ErrorModel>(
+ params?: GetReportFinanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportFinance>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReportFinance>>, TError> }
+/**
+ * Income (payments received) and expenses by month, client and project, operating surplus, FX gains and losses, fees by type and unpaid invoices by age. Figures are per currency; different currencies are added together only when a conversion basis is chosen, and then every rate used is listed.
+ * @summary Finance reports for a period
+ */
+export function useGetReportFinance<TData = Awaited<ReturnType<typeof getReportFinance>>, TError = ErrorModel>(
+ params?: GetReportFinanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReportFinance>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReportFinance>>, TError> } {
+
+  const queryOptions = getGetReportFinanceQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReportFinance>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type downloadReportCsvResponseDefault = {
+  data: ErrorModel
+  status: number
+}
+
+;
+export type downloadReportCsvResponseError = (downloadReportCsvResponseDefault) & {
+  headers: Headers;
+};
+
+export type downloadReportCsvResponse = (downloadReportCsvResponseError)
+
+export const getDownloadReportCsvUrl = (params: DownloadReportCsvParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/reports/csv?${stringifiedParams}` : `/api/v1/reports/csv`
+}
+
+/**
+ * One row per group and currency, a converted total row per group when a basis is chosen, and the rates used. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download a report as CSV
+ */
+export const downloadReportCsv = async (params: DownloadReportCsvParams, options?: Parameters<typeof apiFetch>[1]): Promise<downloadReportCsvResponse> => {
+
+  return apiFetch<downloadReportCsvResponse>(getDownloadReportCsvUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadReportCsvQueryKey = (params?: DownloadReportCsvParams,) => {
+    const queryKey = [
+    `/api/v1/reports/csv`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof downloadReportCsv>>, ErrorModel>;
+    }
+
+
+export const getDownloadReportCsvQueryOptions = <TData = Awaited<ReturnType<typeof downloadReportCsv>>, TError = ErrorModel>(params: DownloadReportCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReportCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadReportCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadReportCsv>>> = ({ signal }) => downloadReportCsv(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadReportCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadReportCsv>>, TError> }
+}
+
+export type DownloadReportCsvQueryResult = NonNullable<Awaited<ReturnType<typeof downloadReportCsv>>>
+export type DownloadReportCsvQueryError = ErrorModel
+
+
+/**
+ * One row per group and currency, a converted total row per group when a basis is chosen, and the rates used. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download a report as CSV
+ */
+export function useDownloadReportCsv<TData = Awaited<ReturnType<typeof downloadReportCsv>>, TError = ErrorModel>(
+ params: DownloadReportCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReportCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadReportCsv>>,
+          TError,
+          Awaited<ReturnType<typeof downloadReportCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadReportCsv>>, TError> }
+/**
+ * One row per group and currency, a converted total row per group when a basis is chosen, and the rates used. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download a report as CSV
+ */
+export function useDownloadReportCsv<TData = Awaited<ReturnType<typeof downloadReportCsv>>, TError = ErrorModel>(
+ params: DownloadReportCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReportCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadReportCsv>>,
+          TError,
+          Awaited<ReturnType<typeof downloadReportCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadReportCsv>>, TError> }
+/**
+ * One row per group and currency, a converted total row per group when a basis is chosen, and the rates used. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download a report as CSV
+ */
+export function useDownloadReportCsv<TData = Awaited<ReturnType<typeof downloadReportCsv>>, TError = ErrorModel>(
+ params: DownloadReportCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReportCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadReportCsv>>, TError> }
+/**
+ * One row per group and currency, a converted total row per group when a basis is chosen, and the rates used. Cells are safe to open in a spreadsheet (formulas are neutralised).
+ * @summary Download a report as CSV
+ */
+export function useDownloadReportCsv<TData = Awaited<ReturnType<typeof downloadReportCsv>>, TError = ErrorModel>(
+ params: DownloadReportCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadReportCsv>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadReportCsv>>, TError> } {
+
+  const queryOptions = getDownloadReportCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadReportCsv>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type voidFinanceSettlementResponse200 = {
+  data: FinanceSettlement
+  status: 200
+}
+
+export type voidFinanceSettlementResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type voidFinanceSettlementResponseSuccess = (voidFinanceSettlementResponse200) & {
+  headers: Headers;
+};
+export type voidFinanceSettlementResponseError = (voidFinanceSettlementResponseDefault) & {
+  headers: Headers;
+};
+
+export type voidFinanceSettlementResponse = (voidFinanceSettlementResponseSuccess | voidFinanceSettlementResponseError)
+
+export const getVoidFinanceSettlementUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settlements/${id}/void`
+}
+
+/**
+ * Voids its deposit and fee transactions and its FX difference. The payment itself is unchanged.
+ * @summary Void a settlement
+ */
+export const voidFinanceSettlement = async (id: string,
+    financeVoidInput: FinanceVoidInput, options?: Parameters<typeof apiFetch>[1]): Promise<voidFinanceSettlementResponse> => {
+
+  return apiFetch<voidFinanceSettlementResponse>(getVoidFinanceSettlementUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeVoidInput)
+  }
+);}
+
+
+
+
+
+export const getVoidFinanceSettlementMutationKey = () => ['voidFinanceSettlement'] as const;
+
+export const getVoidFinanceSettlementMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceSettlement>>, TError,VoidFinanceSettlementMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof voidFinanceSettlement>>, TError,VoidFinanceSettlementMutationVariables, TContext> => {
+
+const mutationKey = getVoidFinanceSettlementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof voidFinanceSettlement>>, VoidFinanceSettlementMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  voidFinanceSettlement(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VoidFinanceSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof voidFinanceSettlement>>>
+    export type VoidFinanceSettlementMutationBody = FinanceVoidInput
+    export type VoidFinanceSettlementMutationError = ErrorModel
+    export type VoidFinanceSettlementMutationVariables = {id: string;data: FinanceVoidInput}
+
+    /**
+ * Voids its deposit and fee transactions and its FX difference. The payment itself is unchanged.
+ * @summary Void a settlement
+ */
+export const useVoidFinanceSettlement = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceSettlement>>, TError,VoidFinanceSettlementMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof voidFinanceSettlement>>,
+        TError,
+        VoidFinanceSettlementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVoidFinanceSettlementMutationOptions(options), queryClient);
+    }
+
+export type recordFinanceTransactionResponse201 = {
+  data: FinanceTransaction
+  status: 201
+}
+
+export type recordFinanceTransactionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type recordFinanceTransactionResponseSuccess = (recordFinanceTransactionResponse201) & {
+  headers: Headers;
+};
+export type recordFinanceTransactionResponseError = (recordFinanceTransactionResponseDefault) & {
+  headers: Headers;
+};
+
+export type recordFinanceTransactionResponse = (recordFinanceTransactionResponseSuccess | recordFinanceTransactionResponseError)
+
+export const getRecordFinanceTransactionUrl = () => {
+
+
+
+
+  return `/api/v1/transactions`
+}
+
+/**
+ * Money in or out of an account, entered by hand. Transfers, conversions and client payments have their own endpoints.
+ * @summary Record a transaction
+ */
+export const recordFinanceTransaction = async (financeTransactionInput: FinanceTransactionInput, options?: Parameters<typeof apiFetch>[1]): Promise<recordFinanceTransactionResponse> => {
+
+  return apiFetch<recordFinanceTransactionResponse>(getRecordFinanceTransactionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeTransactionInput)
+  }
+);}
+
+
+
+
+
+export const getRecordFinanceTransactionMutationKey = () => ['recordFinanceTransaction'] as const;
+
+export const getRecordFinanceTransactionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordFinanceTransaction>>, TError,RecordFinanceTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordFinanceTransaction>>, TError,RecordFinanceTransactionMutationVariables, TContext> => {
+
+const mutationKey = getRecordFinanceTransactionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordFinanceTransaction>>, RecordFinanceTransactionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordFinanceTransaction(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordFinanceTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof recordFinanceTransaction>>>
+    export type RecordFinanceTransactionMutationBody = FinanceTransactionInput
+    export type RecordFinanceTransactionMutationError = ErrorModel
+    export type RecordFinanceTransactionMutationVariables = {data: FinanceTransactionInput}
+
+    /**
+ * Money in or out of an account, entered by hand. Transfers, conversions and client payments have their own endpoints.
+ * @summary Record a transaction
+ */
+export const useRecordFinanceTransaction = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordFinanceTransaction>>, TError,RecordFinanceTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordFinanceTransaction>>,
+        TError,
+        RecordFinanceTransactionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordFinanceTransactionMutationOptions(options), queryClient);
+    }
+
+export type getFinanceTransactionResponse200 = {
+  data: FinanceTransactionDetail
+  status: 200
+}
+
+export type getFinanceTransactionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getFinanceTransactionResponseSuccess = (getFinanceTransactionResponse200) & {
+  headers: Headers;
+};
+export type getFinanceTransactionResponseError = (getFinanceTransactionResponseDefault) & {
+  headers: Headers;
+};
+
+export type getFinanceTransactionResponse = (getFinanceTransactionResponseSuccess | getFinanceTransactionResponseError)
+
+export const getGetFinanceTransactionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transactions/${id}`
+}
+
+/**
+ * @summary Get a transaction with what it is linked to
+ */
+export const getFinanceTransaction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getFinanceTransactionResponse> => {
+
+  return apiFetch<getFinanceTransactionResponse>(getGetFinanceTransactionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFinanceTransactionQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/transactions/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getFinanceTransaction>>, ErrorModel>;
+    }
+
+
+export const getGetFinanceTransactionQueryOptions = <TData = Awaited<ReturnType<typeof getFinanceTransaction>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransaction>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFinanceTransactionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFinanceTransaction>>> = ({ signal }) => getFinanceTransaction(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransaction>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransaction>>, TError> }
+}
+
+export type GetFinanceTransactionQueryResult = NonNullable<Awaited<ReturnType<typeof getFinanceTransaction>>>
+export type GetFinanceTransactionQueryError = ErrorModel
+
+
+/** @summary Get a transaction with what it is linked to */
+export function useGetFinanceTransaction<TData = Awaited<ReturnType<typeof getFinanceTransaction>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransaction>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceTransaction>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceTransaction>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransaction>>, TError> }
+/** @summary Get a transaction with what it is linked to */
+export function useGetFinanceTransaction<TData = Awaited<ReturnType<typeof getFinanceTransaction>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransaction>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceTransaction>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceTransaction>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransaction>>, TError> }
+/** @summary Get a transaction with what it is linked to */
+export function useGetFinanceTransaction<TData = Awaited<ReturnType<typeof getFinanceTransaction>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransaction>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransaction>>, TError> }
+/** @summary Get a transaction with what it is linked to */
+export function useGetFinanceTransaction<TData = Awaited<ReturnType<typeof getFinanceTransaction>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransaction>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransaction>>, TError> } {
+
+  const queryOptions = getGetFinanceTransactionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransaction>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type updateFinanceTransactionResponse200 = {
+  data: FinanceTransaction
+  status: 200
+}
+
+export type updateFinanceTransactionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateFinanceTransactionResponseSuccess = (updateFinanceTransactionResponse200) & {
+  headers: Headers;
+};
+export type updateFinanceTransactionResponseError = (updateFinanceTransactionResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateFinanceTransactionResponse = (updateFinanceTransactionResponseSuccess | updateFinanceTransactionResponseError)
+
+export const getUpdateFinanceTransactionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transactions/${id}`
+}
+
+/**
+ * @summary Edit a transaction entered by hand
+ */
+export const updateFinanceTransaction = async (id: string,
+    financeTransactionUpdate: FinanceTransactionUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<updateFinanceTransactionResponse> => {
+
+  return apiFetch<updateFinanceTransactionResponse>(getUpdateFinanceTransactionUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeTransactionUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateFinanceTransactionMutationKey = () => ['updateFinanceTransaction'] as const;
+
+export const getUpdateFinanceTransactionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFinanceTransaction>>, TError,UpdateFinanceTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFinanceTransaction>>, TError,UpdateFinanceTransactionMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFinanceTransactionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFinanceTransaction>>, UpdateFinanceTransactionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateFinanceTransaction(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFinanceTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof updateFinanceTransaction>>>
+    export type UpdateFinanceTransactionMutationBody = FinanceTransactionUpdate
+    export type UpdateFinanceTransactionMutationError = ErrorModel
+    export type UpdateFinanceTransactionMutationVariables = {id: string;data: FinanceTransactionUpdate}
+
+    /** @summary Edit a transaction entered by hand */
+export const useUpdateFinanceTransaction = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFinanceTransaction>>, TError,UpdateFinanceTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFinanceTransaction>>,
+        TError,
+        UpdateFinanceTransactionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFinanceTransactionMutationOptions(options), queryClient);
+    }
+
+export type createReconExpenseResponse201 = {
+  data: Expense
+  status: 201
+}
+
+export type createReconExpenseResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createReconExpenseResponseSuccess = (createReconExpenseResponse201) & {
+  headers: Headers;
+};
+export type createReconExpenseResponseError = (createReconExpenseResponseDefault) & {
+  headers: Headers;
+};
+
+export type createReconExpenseResponse = (createReconExpenseResponseSuccess | createReconExpenseResponseError)
+
+export const getCreateReconExpenseUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transactions/${id}/expense`
+}
+
+/**
+ * The expense takes the transaction's date, amount and currency and is linked to it. An imported statement row used this way is reconciled.
+ * @summary Make an expense from money that left an account
+ */
+export const createReconExpense = async (id: string,
+    expenseFromTransactionInput: ExpenseFromTransactionInput, options?: Parameters<typeof apiFetch>[1]): Promise<createReconExpenseResponse> => {
+
+  return apiFetch<createReconExpenseResponse>(getCreateReconExpenseUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(expenseFromTransactionInput)
+  }
+);}
+
+
+
+
+
+export const getCreateReconExpenseMutationKey = () => ['createReconExpense'] as const;
+
+export const getCreateReconExpenseMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReconExpense>>, TError,CreateReconExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReconExpense>>, TError,CreateReconExpenseMutationVariables, TContext> => {
+
+const mutationKey = getCreateReconExpenseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReconExpense>>, CreateReconExpenseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createReconExpense(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReconExpenseMutationResult = NonNullable<Awaited<ReturnType<typeof createReconExpense>>>
+    export type CreateReconExpenseMutationBody = ExpenseFromTransactionInput
+    export type CreateReconExpenseMutationError = ErrorModel
+    export type CreateReconExpenseMutationVariables = {id: string;data: ExpenseFromTransactionInput}
+
+    /**
+ * The expense takes the transaction's date, amount and currency and is linked to it. An imported statement row used this way is reconciled.
+ * @summary Make an expense from money that left an account
+ */
+export const useCreateReconExpense = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReconExpense>>, TError,CreateReconExpenseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createReconExpense>>,
+        TError,
+        CreateReconExpenseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateReconExpenseMutationOptions(options), queryClient);
+    }
+
+export type confirmReconTransactionResponse200 = {
+  data: FinanceTransaction
+  status: 200
+}
+
+export type confirmReconTransactionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type confirmReconTransactionResponseSuccess = (confirmReconTransactionResponse200) & {
+  headers: Headers;
+};
+export type confirmReconTransactionResponseError = (confirmReconTransactionResponseDefault) & {
+  headers: Headers;
+};
+
+export type confirmReconTransactionResponse = (confirmReconTransactionResponseSuccess | confirmReconTransactionResponseError)
+
+export const getConfirmReconTransactionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transactions/${id}/reconcile`
+}
+
+/**
+ * For an imported row with nothing in the books, or a transaction you recorded that is on the statement.
+ * @summary Mark a transaction reconciled
+ */
+export const confirmReconTransaction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<confirmReconTransactionResponse> => {
+
+  return apiFetch<confirmReconTransactionResponse>(getConfirmReconTransactionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getConfirmReconTransactionMutationKey = () => ['confirmReconTransaction'] as const;
+
+export const getConfirmReconTransactionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmReconTransaction>>, TError,ConfirmReconTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmReconTransaction>>, TError,ConfirmReconTransactionMutationVariables, TContext> => {
+
+const mutationKey = getConfirmReconTransactionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmReconTransaction>>, ConfirmReconTransactionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  confirmReconTransaction(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmReconTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof confirmReconTransaction>>>
+
+    export type ConfirmReconTransactionMutationError = ErrorModel
+    export type ConfirmReconTransactionMutationVariables = {id: string}
+
+    /**
+ * For an imported row with nothing in the books, or a transaction you recorded that is on the statement.
+ * @summary Mark a transaction reconciled
+ */
+export const useConfirmReconTransaction = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmReconTransaction>>, TError,ConfirmReconTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof confirmReconTransaction>>,
+        TError,
+        ConfirmReconTransactionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmReconTransactionMutationOptions(options), queryClient);
+    }
+
+export type undoReconTransactionResponse200 = {
+  data: FinanceTransaction
+  status: 200
+}
+
+export type undoReconTransactionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type undoReconTransactionResponseSuccess = (undoReconTransactionResponse200) & {
+  headers: Headers;
+};
+export type undoReconTransactionResponseError = (undoReconTransactionResponseDefault) & {
+  headers: Headers;
+};
+
+export type undoReconTransactionResponse = (undoReconTransactionResponseSuccess | undoReconTransactionResponseError)
+
+export const getUndoReconTransactionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transactions/${id}/unreconcile`
+}
+
+/**
+ * For a matched pair (pass either side) the imported row is restored and the record is no longer reconciled.
+ * @summary Undo a reconciliation
+ */
+export const undoReconTransaction = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<undoReconTransactionResponse> => {
+
+  return apiFetch<undoReconTransactionResponse>(getUndoReconTransactionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getUndoReconTransactionMutationKey = () => ['undoReconTransaction'] as const;
+
+export const getUndoReconTransactionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoReconTransaction>>, TError,UndoReconTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof undoReconTransaction>>, TError,UndoReconTransactionMutationVariables, TContext> => {
+
+const mutationKey = getUndoReconTransactionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof undoReconTransaction>>, UndoReconTransactionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  undoReconTransaction(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UndoReconTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof undoReconTransaction>>>
+
+    export type UndoReconTransactionMutationError = ErrorModel
+    export type UndoReconTransactionMutationVariables = {id: string}
+
+    /**
+ * For a matched pair (pass either side) the imported row is restored and the record is no longer reconciled.
+ * @summary Undo a reconciliation
+ */
+export const useUndoReconTransaction = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoReconTransaction>>, TError,UndoReconTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof undoReconTransaction>>,
+        TError,
+        UndoReconTransactionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUndoReconTransactionMutationOptions(options), queryClient);
+    }
+
+export type voidFinanceTransactionResponse200 = {
+  data: FinanceTransaction
+  status: 200
+}
+
+export type voidFinanceTransactionResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type voidFinanceTransactionResponseSuccess = (voidFinanceTransactionResponse200) & {
+  headers: Headers;
+};
+export type voidFinanceTransactionResponseError = (voidFinanceTransactionResponseDefault) & {
+  headers: Headers;
+};
+
+export type voidFinanceTransactionResponse = (voidFinanceTransactionResponseSuccess | voidFinanceTransactionResponseError)
+
+export const getVoidFinanceTransactionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transactions/${id}/void`
+}
+
+/**
+ * Also voids fees charged on it. Transactions made by a transfer, conversion or settlement are voided through that record.
+ * @summary Void a transaction entered by hand
+ */
+export const voidFinanceTransaction = async (id: string,
+    financeVoidInput: FinanceVoidInput, options?: Parameters<typeof apiFetch>[1]): Promise<voidFinanceTransactionResponse> => {
+
+  return apiFetch<voidFinanceTransactionResponse>(getVoidFinanceTransactionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeVoidInput)
+  }
+);}
+
+
+
+
+
+export const getVoidFinanceTransactionMutationKey = () => ['voidFinanceTransaction'] as const;
+
+export const getVoidFinanceTransactionMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceTransaction>>, TError,VoidFinanceTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof voidFinanceTransaction>>, TError,VoidFinanceTransactionMutationVariables, TContext> => {
+
+const mutationKey = getVoidFinanceTransactionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof voidFinanceTransaction>>, VoidFinanceTransactionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  voidFinanceTransaction(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VoidFinanceTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof voidFinanceTransaction>>>
+    export type VoidFinanceTransactionMutationBody = FinanceVoidInput
+    export type VoidFinanceTransactionMutationError = ErrorModel
+    export type VoidFinanceTransactionMutationVariables = {id: string;data: FinanceVoidInput}
+
+    /**
+ * Also voids fees charged on it. Transactions made by a transfer, conversion or settlement are voided through that record.
+ * @summary Void a transaction entered by hand
+ */
+export const useVoidFinanceTransaction = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceTransaction>>, TError,VoidFinanceTransactionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof voidFinanceTransaction>>,
+        TError,
+        VoidFinanceTransactionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVoidFinanceTransactionMutationOptions(options), queryClient);
+    }
+
+export type recordFinanceTransferResponse201 = {
+  data: FinanceTransfer
+  status: 201
+}
+
+export type recordFinanceTransferResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type recordFinanceTransferResponseSuccess = (recordFinanceTransferResponse201) & {
+  headers: Headers;
+};
+export type recordFinanceTransferResponseError = (recordFinanceTransferResponseDefault) & {
+  headers: Headers;
+};
+
+export type recordFinanceTransferResponse = (recordFinanceTransferResponseSuccess | recordFinanceTransferResponseError)
+
+export const getRecordFinanceTransferUrl = () => {
+
+
+
+
+  return `/api/v1/transfers`
+}
+
+/**
+ * @summary Move money between two accounts
+ */
+export const recordFinanceTransfer = async (financeTransferInput: FinanceTransferInput, options?: Parameters<typeof apiFetch>[1]): Promise<recordFinanceTransferResponse> => {
+
+  return apiFetch<recordFinanceTransferResponse>(getRecordFinanceTransferUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeTransferInput)
+  }
+);}
+
+
+
+
+
+export const getRecordFinanceTransferMutationKey = () => ['recordFinanceTransfer'] as const;
+
+export const getRecordFinanceTransferMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordFinanceTransfer>>, TError,RecordFinanceTransferMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordFinanceTransfer>>, TError,RecordFinanceTransferMutationVariables, TContext> => {
+
+const mutationKey = getRecordFinanceTransferMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordFinanceTransfer>>, RecordFinanceTransferMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordFinanceTransfer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordFinanceTransferMutationResult = NonNullable<Awaited<ReturnType<typeof recordFinanceTransfer>>>
+    export type RecordFinanceTransferMutationBody = FinanceTransferInput
+    export type RecordFinanceTransferMutationError = ErrorModel
+    export type RecordFinanceTransferMutationVariables = {data: FinanceTransferInput}
+
+    /** @summary Move money between two accounts */
+export const useRecordFinanceTransfer = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordFinanceTransfer>>, TError,RecordFinanceTransferMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordFinanceTransfer>>,
+        TError,
+        RecordFinanceTransferMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordFinanceTransferMutationOptions(options), queryClient);
+    }
+
+export type getFinanceTransferResponse200 = {
+  data: FinanceTransfer
+  status: 200
+}
+
+export type getFinanceTransferResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getFinanceTransferResponseSuccess = (getFinanceTransferResponse200) & {
+  headers: Headers;
+};
+export type getFinanceTransferResponseError = (getFinanceTransferResponseDefault) & {
+  headers: Headers;
+};
+
+export type getFinanceTransferResponse = (getFinanceTransferResponseSuccess | getFinanceTransferResponseError)
+
+export const getGetFinanceTransferUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transfers/${id}`
+}
+
+/**
+ * @summary Get a transfer
+ */
+export const getFinanceTransfer = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<getFinanceTransferResponse> => {
+
+  return apiFetch<getFinanceTransferResponse>(getGetFinanceTransferUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFinanceTransferQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/transfers/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getFinanceTransfer>>, ErrorModel>;
+    }
+
+
+export const getGetFinanceTransferQueryOptions = <TData = Awaited<ReturnType<typeof getFinanceTransfer>>, TError = ErrorModel>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransfer>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFinanceTransferQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFinanceTransfer>>> = ({ signal }) => getFinanceTransfer(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransfer>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransfer>>, TError> }
+}
+
+export type GetFinanceTransferQueryResult = NonNullable<Awaited<ReturnType<typeof getFinanceTransfer>>>
+export type GetFinanceTransferQueryError = ErrorModel
+
+
+/** @summary Get a transfer */
+export function useGetFinanceTransfer<TData = Awaited<ReturnType<typeof getFinanceTransfer>>, TError = ErrorModel>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransfer>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceTransfer>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransfer>>, TError> }
+/** @summary Get a transfer */
+export function useGetFinanceTransfer<TData = Awaited<ReturnType<typeof getFinanceTransfer>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransfer>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFinanceTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof getFinanceTransfer>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransfer>>, TError> }
+/** @summary Get a transfer */
+export function useGetFinanceTransfer<TData = Awaited<ReturnType<typeof getFinanceTransfer>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransfer>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransfer>>, TError> }
+/** @summary Get a transfer */
+export function useGetFinanceTransfer<TData = Awaited<ReturnType<typeof getFinanceTransfer>>, TError = ErrorModel>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFinanceTransfer>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransfer>>, TError> } {
+
+  const queryOptions = getGetFinanceTransferQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getFinanceTransfer>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type voidFinanceTransferResponse200 = {
+  data: FinanceTransfer
+  status: 200
+}
+
+export type voidFinanceTransferResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type voidFinanceTransferResponseSuccess = (voidFinanceTransferResponse200) & {
+  headers: Headers;
+};
+export type voidFinanceTransferResponseError = (voidFinanceTransferResponseDefault) & {
+  headers: Headers;
+};
+
+export type voidFinanceTransferResponse = (voidFinanceTransferResponseSuccess | voidFinanceTransferResponseError)
+
+export const getVoidFinanceTransferUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/transfers/${id}/void`
+}
+
+/**
+ * @summary Void a transfer and its transactions
+ */
+export const voidFinanceTransfer = async (id: string,
+    financeVoidInput: FinanceVoidInput, options?: Parameters<typeof apiFetch>[1]): Promise<voidFinanceTransferResponse> => {
+
+  return apiFetch<voidFinanceTransferResponse>(getVoidFinanceTransferUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(financeVoidInput)
+  }
+);}
+
+
+
+
+
+export const getVoidFinanceTransferMutationKey = () => ['voidFinanceTransfer'] as const;
+
+export const getVoidFinanceTransferMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceTransfer>>, TError,VoidFinanceTransferMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof voidFinanceTransfer>>, TError,VoidFinanceTransferMutationVariables, TContext> => {
+
+const mutationKey = getVoidFinanceTransferMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof voidFinanceTransfer>>, VoidFinanceTransferMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  voidFinanceTransfer(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VoidFinanceTransferMutationResult = NonNullable<Awaited<ReturnType<typeof voidFinanceTransfer>>>
+    export type VoidFinanceTransferMutationBody = FinanceVoidInput
+    export type VoidFinanceTransferMutationError = ErrorModel
+    export type VoidFinanceTransferMutationVariables = {id: string;data: FinanceVoidInput}
+
+    /** @summary Void a transfer and its transactions */
+export const useVoidFinanceTransfer = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof voidFinanceTransfer>>, TError,VoidFinanceTransferMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof voidFinanceTransfer>>,
+        TError,
+        VoidFinanceTransferMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVoidFinanceTransferMutationOptions(options), queryClient);
+    }
+
+export type listWorkLogsResponse200 = {
+  data: WorkLogListResult
+  status: 200
+}
+
+export type listWorkLogsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listWorkLogsResponseSuccess = (listWorkLogsResponse200) & {
+  headers: Headers;
+};
+export type listWorkLogsResponseError = (listWorkLogsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listWorkLogsResponse = (listWorkLogsResponseSuccess | listWorkLogsResponseError)
+
+export const getListWorkLogsUrl = (params?: ListWorkLogsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/work-logs?${stringifiedParams}` : `/api/v1/work-logs`
+}
+
+/**
+ * Newest first, with totals per unit and currency for the whole filtered set (use from/to for a week).
+ * @summary List work logs
+ */
+export const listWorkLogs = async (params?: ListWorkLogsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listWorkLogsResponse> => {
+
+  return apiFetch<listWorkLogsResponse>(getListWorkLogsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListWorkLogsQueryKey = (params?: ListWorkLogsParams,) => {
+    const queryKey = [
+    `/api/v1/work-logs`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listWorkLogs>>, ErrorModel>;
+    }
+
+
+export const getListWorkLogsQueryOptions = <TData = Awaited<ReturnType<typeof listWorkLogs>>, TError = ErrorModel>(params?: ListWorkLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListWorkLogsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWorkLogs>>> = ({ signal }) => listWorkLogs(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkLogs>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkLogs>>, TError> }
+}
+
+export type ListWorkLogsQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkLogs>>>
+export type ListWorkLogsQueryError = ErrorModel
+
+
+/**
+ * Newest first, with totals per unit and currency for the whole filtered set (use from/to for a week).
+ * @summary List work logs
+ */
+export function useListWorkLogs<TData = Awaited<ReturnType<typeof listWorkLogs>>, TError = ErrorModel>(
+ params: undefined |  ListWorkLogsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkLogs>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWorkLogs>>,
+          TError,
+          Awaited<ReturnType<typeof listWorkLogs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkLogs>>, TError> }
+/**
+ * Newest first, with totals per unit and currency for the whole filtered set (use from/to for a week).
+ * @summary List work logs
+ */
+export function useListWorkLogs<TData = Awaited<ReturnType<typeof listWorkLogs>>, TError = ErrorModel>(
+ params?: ListWorkLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkLogs>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWorkLogs>>,
+          TError,
+          Awaited<ReturnType<typeof listWorkLogs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkLogs>>, TError> }
+/**
+ * Newest first, with totals per unit and currency for the whole filtered set (use from/to for a week).
+ * @summary List work logs
+ */
+export function useListWorkLogs<TData = Awaited<ReturnType<typeof listWorkLogs>>, TError = ErrorModel>(
+ params?: ListWorkLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkLogs>>, TError> }
+/**
+ * Newest first, with totals per unit and currency for the whole filtered set (use from/to for a week).
+ * @summary List work logs
+ */
+export function useListWorkLogs<TData = Awaited<ReturnType<typeof listWorkLogs>>, TError = ErrorModel>(
+ params?: ListWorkLogsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkLogs>>, TError> } {
+
+  const queryOptions = getListWorkLogsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkLogs>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type createWorkLogResponse201 = {
+  data: WorkLog
+  status: 201
+}
+
+export type createWorkLogResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type createWorkLogResponseSuccess = (createWorkLogResponse201) & {
+  headers: Headers;
+};
+export type createWorkLogResponseError = (createWorkLogResponseDefault) & {
+  headers: Headers;
+};
+
+export type createWorkLogResponse = (createWorkLogResponseSuccess | createWorkLogResponseError)
+
+export const getCreateWorkLogUrl = () => {
+
+
+
+
+  return `/api/v1/work-logs`
+}
+
+/**
+ * @summary Log work
+ */
+export const createWorkLog = async (workLogInput: WorkLogInput, options?: Parameters<typeof apiFetch>[1]): Promise<createWorkLogResponse> => {
+
+  return apiFetch<createWorkLogResponse>(getCreateWorkLogUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(workLogInput)
+  }
+);}
+
+
+
+
+
+export const getCreateWorkLogMutationKey = () => ['createWorkLog'] as const;
+
+export const getCreateWorkLogMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkLog>>, TError,CreateWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWorkLog>>, TError,CreateWorkLogMutationVariables, TContext> => {
+
+const mutationKey = getCreateWorkLogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWorkLog>>, CreateWorkLogMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWorkLog(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWorkLogMutationResult = NonNullable<Awaited<ReturnType<typeof createWorkLog>>>
+    export type CreateWorkLogMutationBody = WorkLogInput
+    export type CreateWorkLogMutationError = ErrorModel
+    export type CreateWorkLogMutationVariables = {data: WorkLogInput}
+
+    /** @summary Log work */
+export const useCreateWorkLog = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkLog>>, TError,CreateWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createWorkLog>>,
+        TError,
+        CreateWorkLogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateWorkLogMutationOptions(options), queryClient);
+    }
+
+export type billWorkLogsResponse201 = {
+  data: WorkBillResult
+  status: 201
+}
+
+export type billWorkLogsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type billWorkLogsResponseSuccess = (billWorkLogsResponse201) & {
+  headers: Headers;
+};
+export type billWorkLogsResponseError = (billWorkLogsResponseDefault) & {
+  headers: Headers;
+};
+
+export type billWorkLogsResponse = (billWorkLogsResponseSuccess | billWorkLogsResponseError)
+
+export const getBillWorkLogsUrl = () => {
+
+
+
+
+  return `/api/v1/work-logs/bill`
+}
+
+/**
+ * Creates an invoice draft with the project's or client's billable, unbilled work as lines and marks the work billed. Deleting the draft unbills the work again.
+ * @summary Bill unbilled work
+ */
+export const billWorkLogs = async (workBillInput: WorkBillInput, options?: Parameters<typeof apiFetch>[1]): Promise<billWorkLogsResponse> => {
+
+  return apiFetch<billWorkLogsResponse>(getBillWorkLogsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(workBillInput)
+  }
+);}
+
+
+
+
+
+export const getBillWorkLogsMutationKey = () => ['billWorkLogs'] as const;
+
+export const getBillWorkLogsMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof billWorkLogs>>, TError,BillWorkLogsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof billWorkLogs>>, TError,BillWorkLogsMutationVariables, TContext> => {
+
+const mutationKey = getBillWorkLogsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof billWorkLogs>>, BillWorkLogsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  billWorkLogs(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BillWorkLogsMutationResult = NonNullable<Awaited<ReturnType<typeof billWorkLogs>>>
+    export type BillWorkLogsMutationBody = WorkBillInput
+    export type BillWorkLogsMutationError = ErrorModel
+    export type BillWorkLogsMutationVariables = {data: WorkBillInput}
+
+    /**
+ * Creates an invoice draft with the project's or client's billable, unbilled work as lines and marks the work billed. Deleting the draft unbills the work again.
+ * @summary Bill unbilled work
+ */
+export const useBillWorkLogs = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof billWorkLogs>>, TError,BillWorkLogsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof billWorkLogs>>,
+        TError,
+        BillWorkLogsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBillWorkLogsMutationOptions(options), queryClient);
+    }
+
+export type deleteWorkLogResponse204 = {
+  data: void
+  status: 204
+}
+
+export type deleteWorkLogResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type deleteWorkLogResponseSuccess = (deleteWorkLogResponse204) & {
+  headers: Headers;
+};
+export type deleteWorkLogResponseError = (deleteWorkLogResponseDefault) & {
+  headers: Headers;
+};
+
+export type deleteWorkLogResponse = (deleteWorkLogResponseSuccess | deleteWorkLogResponseError)
+
+export const getDeleteWorkLogUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/work-logs/${id}`
+}
+
+/**
+ * Archived, not erased. Billed work can't be removed (409).
+ * @summary Remove a work log
+ */
+export const deleteWorkLog = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteWorkLogResponse> => {
+
+  return apiFetch<deleteWorkLogResponse>(getDeleteWorkLogUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteWorkLogMutationKey = () => ['deleteWorkLog'] as const;
+
+export const getDeleteWorkLogMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkLog>>, TError,DeleteWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkLog>>, TError,DeleteWorkLogMutationVariables, TContext> => {
+
+const mutationKey = getDeleteWorkLogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkLog>>, DeleteWorkLogMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteWorkLog(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkLogMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkLog>>>
+
+    export type DeleteWorkLogMutationError = ErrorModel
+    export type DeleteWorkLogMutationVariables = {id: string}
+
+    /**
+ * Archived, not erased. Billed work can't be removed (409).
+ * @summary Remove a work log
+ */
+export const useDeleteWorkLog = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkLog>>, TError,DeleteWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkLog>>,
+        TError,
+        DeleteWorkLogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteWorkLogMutationOptions(options), queryClient);
+    }
+
+export type updateWorkLogResponse200 = {
+  data: WorkLog
+  status: 200
+}
+
+export type updateWorkLogResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type updateWorkLogResponseSuccess = (updateWorkLogResponse200) & {
+  headers: Headers;
+};
+export type updateWorkLogResponseError = (updateWorkLogResponseDefault) & {
+  headers: Headers;
+};
+
+export type updateWorkLogResponse = (updateWorkLogResponseSuccess | updateWorkLogResponseError)
+
+export const getUpdateWorkLogUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/work-logs/${id}`
+}
+
+/**
+ * Billed work can't change (409) until it is unbilled.
+ * @summary Replace a work log
+ */
+export const updateWorkLog = async (id: string,
+    workLogInput: WorkLogInput, options?: Parameters<typeof apiFetch>[1]): Promise<updateWorkLogResponse> => {
+
+  return apiFetch<updateWorkLogResponse>(getUpdateWorkLogUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(workLogInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateWorkLogMutationKey = () => ['updateWorkLog'] as const;
+
+export const getUpdateWorkLogMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkLog>>, TError,UpdateWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWorkLog>>, TError,UpdateWorkLogMutationVariables, TContext> => {
+
+const mutationKey = getUpdateWorkLogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWorkLog>>, UpdateWorkLogMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateWorkLog(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWorkLogMutationResult = NonNullable<Awaited<ReturnType<typeof updateWorkLog>>>
+    export type UpdateWorkLogMutationBody = WorkLogInput
+    export type UpdateWorkLogMutationError = ErrorModel
+    export type UpdateWorkLogMutationVariables = {id: string;data: WorkLogInput}
+
+    /**
+ * Billed work can't change (409) until it is unbilled.
+ * @summary Replace a work log
+ */
+export const useUpdateWorkLog = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkLog>>, TError,UpdateWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateWorkLog>>,
+        TError,
+        UpdateWorkLogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateWorkLogMutationOptions(options), queryClient);
+    }
+
+export type unbillWorkLogResponse200 = {
+  data: WorkLogUnbillResult
+  status: 200
+}
+
+export type unbillWorkLogResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type unbillWorkLogResponseSuccess = (unbillWorkLogResponse200) & {
+  headers: Headers;
+};
+export type unbillWorkLogResponseError = (unbillWorkLogResponseDefault) & {
+  headers: Headers;
+};
+
+export type unbillWorkLogResponse = (unbillWorkLogResponseSuccess | unbillWorkLogResponseError)
+
+export const getUnbillWorkLogUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/work-logs/${id}/unbill`
+}
+
+/**
+ * Only while the invoice is a draft or void. By default the entry's line is also removed from the draft (a line grouping several entries is recalculated, or removed when none are left), in the same transaction. Send removeLine: false to leave the draft's lines alone.
+ * @summary Take work off its invoice
+ */
+export const unbillWorkLog = async (id: string,
+    unbillInput?: UnbillInput, options?: Parameters<typeof apiFetch>[1]): Promise<unbillWorkLogResponse> => {
+
+  return apiFetch<unbillWorkLogResponse>(getUnbillWorkLogUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(unbillInput)
+  }
+);}
+
+
+
+
+
+export const getUnbillWorkLogMutationKey = () => ['unbillWorkLog'] as const;
+
+export const getUnbillWorkLogMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unbillWorkLog>>, TError,UnbillWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unbillWorkLog>>, TError,UnbillWorkLogMutationVariables, TContext> => {
+
+const mutationKey = getUnbillWorkLogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unbillWorkLog>>, UnbillWorkLogMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  unbillWorkLog(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnbillWorkLogMutationResult = NonNullable<Awaited<ReturnType<typeof unbillWorkLog>>>
+    export type UnbillWorkLogMutationBody = UnbillInput | undefined
+    export type UnbillWorkLogMutationError = ErrorModel
+    export type UnbillWorkLogMutationVariables = {id: string;data?: UnbillInput}
+
+    /**
+ * Only while the invoice is a draft or void. By default the entry's line is also removed from the draft (a line grouping several entries is recalculated, or removed when none are left), in the same transaction. Send removeLine: false to leave the draft's lines alone.
+ * @summary Take work off its invoice
+ */
+export const useUnbillWorkLog = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unbillWorkLog>>, TError,UnbillWorkLogMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unbillWorkLog>>,
+        TError,
+        UnbillWorkLogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnbillWorkLogMutationOptions(options), queryClient);
     }

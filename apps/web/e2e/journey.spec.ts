@@ -87,8 +87,9 @@ test('client → invoice → issue → overpayment becomes credit → credit pay
   await expectAmounts(page, { paid: '$50.00', balance: '$250.00' });
   await expect(page.getByText('Partly paid', { exact: false }).or(page.getByText('Partial')).first()).toBeVisible();
 
-  // The client's page shows what they still owe and no credit left.
-  await page.goto('/clients');
+  // The client's page shows what they still owe and no credit left. Search for the
+  // client: the e2e database keeps clients from earlier runs, so it may not be on page one.
+  await page.goto(`/clients?q=${encodeURIComponent(client)}`);
   await page.getByRole('link', { name: client }).click();
   await expect(page.getByText('$250.00').first()).toBeVisible();
 });
