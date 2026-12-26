@@ -91,6 +91,10 @@ type ToolSpec struct {
 type OutputSchema struct {
 	Name   string         `json:"name"`
 	Schema map[string]any `json:"-"`
+	// Loose skips provider-side enforcement for a schema too large for it
+	// (see loose.go): the schema goes in the instructions and the caller
+	// validates the reply, as every feature does anyway.
+	Loose bool `json:"-"`
 }
 
 // Request is one call to the model.

@@ -123,7 +123,7 @@ every other value the same unless the change requires otherwise. Explain the cha
 func (s *Service) designRound(ctx context.Context, msg string) AIDesignProposal {
 	req := ai.Request{
 		Messages: []ai.Message{{Role: ai.RoleUser, Text: msg}},
-		Output:   &ai.OutputSchema{Name: "invoice_design", Schema: designSchema},
+		Output:   &ai.OutputSchema{Name: "invoice_design", Schema: designSchema, Loose: true}, // too large for strict enforcement; validated below
 	}
 	x := s.call(ctx, FeatureDesign, designInstructions, designSkills, req)
 	var d DesignDraft

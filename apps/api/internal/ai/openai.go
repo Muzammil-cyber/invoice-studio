@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"strings"
 
 	"github.com/openai/openai-go/v4"
 	"github.com/openai/openai-go/v4/option"
@@ -17,6 +19,7 @@ type openAIProvider struct {
 	client openai.Client
 	info   Info
 	key    string
+	loose  looseMemo
 }
 
 func newOpenAI(c Config) *openAIProvider {
@@ -46,6 +49,25 @@ func newOpenAI(c Config) *openAIProvider {
 func (p *openAIProvider) Info() Info { return p.info }
 
 func (p *openAIProvider) Complete(ctx context.Context, req Request) (*Response, error) {
+	loose := wantsLoose(req, &p.loose)
+	out, err := p.complete(ctx, req, loose)
+	if err != nil && !loose {
+		// The server refused the strict schemas (too complex, or strict mode
+		// unsupported): retry once with the schema as instructions.
+		var apiErr *openai.Error
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest &&
+			(tooComplexForStrict(openAIErrorText(apiErr)) || strings.Contains(strings.ToLower(openAIErrorText(apiErr)), "json_schema")) {
+			p.loose.remember(shapeKey(req))
+			out, err = p.complete(ctx, req, true)
+		}
+	}
+	if err != nil {
+		return nil, p.mapError(ctx, err)
+	}
+	return out, nil
+}
+
+func (p *openAIProvider) complete(ctx context.Context, req Request, loose bool) (*Response, error) {
 	maxTokens := req.MaxTokens
 	if maxTokens <= 0 {
 		maxTokens = p.info.MaxTokens
@@ -54,8 +76,12 @@ func (p *openAIProvider) Complete(ctx context.Context, req Request) (*Response, 
 		Model:     shared.ChatModel(p.info.Model),
 		MaxTokens: openai.Int(int64(maxTokens)),
 	}
-	if req.System != "" {
-		params.Messages = append(params.Messages, openai.SystemMessage(req.System))
+	system := req.System
+	if loose && req.Output != nil {
+		system += looseInstructions(req.Output)
+	}
+	if system != "" {
+		params.Messages = append(params.Messages, openai.SystemMessage(system))
 	}
 	for _, m := range req.Messages {
 		params.Messages = append(params.Messages, openAIMessages(m)...)
@@ -66,11 +92,11 @@ func (p *openAIProvider) Complete(ctx context.Context, req Request) (*Response, 
 				Name:        t.Name,
 				Description: openai.String(t.Description),
 				Parameters:  shared.FunctionParameters(t.Schema),
-				Strict:      openai.Bool(true),
+				Strict:      openai.Bool(!loose),
 			},
 		}})
 	}
-	if req.Output != nil {
+	if req.Output != nil && !loose {
 		params.ResponseFormat = openai.ChatCompletionNewParamsResponseFormatUnion{OfJSONSchema: &shared.ResponseFormatJSONSchemaParam{
 			JSONSchema: shared.ResponseFormatJSONSchemaJSONSchemaParam{Name: req.Output.Name, Schema: req.Output.Schema, Strict: openai.Bool(true)},
 		}}
@@ -78,7 +104,7 @@ func (p *openAIProvider) Complete(ctx context.Context, req Request) (*Response, 
 
 	res, err := p.client.Chat.Completions.New(ctx, params)
 	if err != nil {
-		return nil, p.mapError(ctx, err)
+		return nil, err
 	}
 	if len(res.Choices) == 0 {
 		return nil, newError(ErrBadOutput, "The AI provider returned an empty reply. Try again.")
@@ -87,6 +113,9 @@ func (p *openAIProvider) Complete(ctx context.Context, req Request) (*Response, 
 	out := &Response{
 		Text:  choice.Message.Content,
 		Usage: Usage{InputTokens: res.Usage.PromptTokens, OutputTokens: res.Usage.CompletionTokens},
+	}
+	if loose && req.Output != nil {
+		out.Text = extractJSON(out.Text)
 	}
 	for _, tc := range choice.Message.ToolCalls {
 		if tc.Type != "" && tc.Type != "function" {
@@ -132,12 +161,25 @@ func openAIMessages(m Message) []openai.ChatCompletionMessageParamUnion {
 }
 
 func (p *openAIProvider) mapError(ctx context.Context, err error) error {
+	var own *Error
+	if errors.As(err, &own) {
+		return own // already ours (e.g. an empty reply)
+	}
 	if ctx.Err() != nil || errors.Is(err, context.DeadlineExceeded) {
 		return newError(ErrTimeout, "The AI provider did not answer in time. Try again, or raise AI_TIMEOUT.")
 	}
 	var apiErr *openai.Error
 	if errors.As(err, &apiErr) {
-		return statusError(apiErr.StatusCode, redact(apiErr.Error(), p.key))
+		return statusError(apiErr.StatusCode, redact(openAIErrorText(apiErr), p.key))
 	}
 	return newError(ErrUnavailable, "The AI provider could not be reached at %s. Check AI_BASE_URL and that the server is running. (%s)", p.info.BaseURLHost, redact(err.Error(), p.key))
+}
+
+// openAIErrorText is the SDK's status line plus the server's own message,
+// which the SDK's Error() leaves out.
+func openAIErrorText(e *openai.Error) string {
+	if e.Message == "" {
+		return e.Error()
+	}
+	return e.Error() + ": " + e.Message
 }

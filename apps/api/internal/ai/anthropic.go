@@ -15,6 +15,7 @@ type anthropicProvider struct {
 	client anthropic.Client
 	info   Info
 	key    string
+	loose  looseMemo
 }
 
 func newAnthropic(c Config) *anthropicProvider {
@@ -36,6 +37,24 @@ func newAnthropic(c Config) *anthropicProvider {
 func (p *anthropicProvider) Info() Info { return p.info }
 
 func (p *anthropicProvider) Complete(ctx context.Context, req Request) (*Response, error) {
+	loose := wantsLoose(req, &p.loose)
+	out, err := p.complete(ctx, req, loose)
+	if err != nil && !loose {
+		// The provider refused to compile the strict schemas: retry once with
+		// the schema as instructions, and skip the strict attempt from now on.
+		var apiErr *anthropic.Error
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest && tooComplexForStrict(apiErr.Error()) {
+			p.loose.remember(shapeKey(req))
+			out, err = p.complete(ctx, req, true)
+		}
+	}
+	if err != nil {
+		return nil, p.mapError(ctx, err)
+	}
+	return out, nil
+}
+
+func (p *anthropicProvider) complete(ctx context.Context, req Request, loose bool) (*Response, error) {
 	maxTokens := req.MaxTokens
 	if maxTokens <= 0 {
 		maxTokens = p.info.MaxTokens
@@ -45,10 +64,14 @@ func (p *anthropicProvider) Complete(ctx context.Context, req Request) (*Respons
 		MaxTokens: int64(maxTokens),
 		Messages:  make([]anthropic.MessageParam, 0, len(req.Messages)),
 	}
-	if req.System != "" {
+	system := req.System
+	if loose && req.Output != nil {
+		system += looseInstructions(req.Output)
+	}
+	if system != "" {
 		// The system prompt (base instructions + skills) is the same for every
 		// request of a feature, so cache it.
-		params.System = []anthropic.TextBlockParam{{Text: req.System, CacheControl: anthropic.NewCacheControlEphemeralParam()}}
+		params.System = []anthropic.TextBlockParam{{Text: system, CacheControl: anthropic.NewCacheControlEphemeralParam()}}
 	}
 	for _, m := range req.Messages {
 		params.Messages = append(params.Messages, anthropicMessage(m))
@@ -59,16 +82,16 @@ func (p *anthropicProvider) Complete(ctx context.Context, req Request) (*Respons
 			Name:        t.Name,
 			Description: anthropic.String(t.Description),
 			InputSchema: anthropic.ToolInputSchemaParam{Properties: props, Required: required, ExtraFields: extra},
-			Strict:      anthropic.Bool(true),
+			Strict:      anthropic.Bool(!loose),
 		}})
 	}
-	if req.Output != nil {
+	if req.Output != nil && !loose {
 		params.OutputConfig = anthropic.OutputConfigParam{Format: anthropic.JSONOutputFormatParam{Schema: req.Output.Schema}}
 	}
 
 	msg, err := p.client.Messages.New(ctx, params)
 	if err != nil {
-		return nil, p.mapError(ctx, err)
+		return nil, err
 	}
 	out := &Response{
 		Raw:   msg.ToParam(),
@@ -81,6 +104,9 @@ func (p *anthropicProvider) Complete(ctx context.Context, req Request) (*Respons
 		case anthropic.ToolUseBlock:
 			out.ToolCalls = append(out.ToolCalls, ToolCall{ID: b.ID, Name: b.Name, Input: json.RawMessage(b.JSON.Input.Raw())})
 		}
+	}
+	if loose && req.Output != nil {
+		out.Text = extractJSON(out.Text)
 	}
 	switch msg.StopReason {
 	case anthropic.StopReasonToolUse:
@@ -142,6 +168,10 @@ func splitObjectSchema(s map[string]any) (any, []string, map[string]any) {
 }
 
 func (p *anthropicProvider) mapError(ctx context.Context, err error) error {
+	var own *Error
+	if errors.As(err, &own) {
+		return own // already ours (e.g. an empty reply)
+	}
 	if ctx.Err() != nil || errors.Is(err, context.DeadlineExceeded) {
 		return newError(ErrTimeout, "The AI provider did not answer in time. Try again, or raise AI_TIMEOUT.")
 	}
