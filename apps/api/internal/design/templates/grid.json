@@ -1,0 +1,220 @@
+{
+  "specVersion": 1,
+  "id": "grid",
+  "name": "Grid",
+  "description": "Swiss editorial. A very large heading, a strict 12-column grid, thick rules, and the amount due as the one accent.",
+  "page": {
+    "size": "a4",
+    "margins": {
+      "top": 16,
+      "right": 16,
+      "bottom": 18,
+      "left": 16
+    },
+    "footer": {
+      "pageNumbers": true
+    }
+  },
+  "theme": {
+    "fonts": {
+      "heading": "Bricolage Grotesque",
+      "body": "Instrument Sans",
+      "mono": "Geist Mono",
+      "numbers": "body"
+    },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#000000",
+      "muted": "#5A5F66",
+      "accent": "#2335C8",
+      "onAccent": "#FFFFFF",
+      "rule": "#C9CCD1",
+      "surface": "#F2F3F5"
+    },
+    "type": {
+      "base": 9,
+      "scale": 1.25,
+      "headingWeight": "bold",
+      "display": 66,
+      "leading": 0.58
+    },
+    "ruleWeight": 0.6
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 5,
+    "rows": [
+      {
+        "cells": [
+          {
+            "components": [
+              "title"
+            ],
+            "span": 8
+          },
+          {
+            "components": [
+              "brand"
+            ],
+            "span": 4,
+            "align": "bottom"
+          }
+        ]
+      },
+      {
+        "gap": 12,
+        "cells": [
+          {
+            "components": [
+              "ruleFrom",
+              "business"
+            ],
+            "span": 4,
+            "gap": 3
+          },
+          {
+            "components": [
+              "ruleTo",
+              "client"
+            ],
+            "span": 4,
+            "gap": 3
+          },
+          {
+            "components": [
+              "ruleMeta",
+              "meta"
+            ],
+            "span": 4,
+            "gap": 3
+          }
+        ]
+      },
+      {
+        "gap": 14,
+        "cells": [
+          {
+            "components": [
+              "amountDue"
+            ],
+            "span": 8
+          }
+        ]
+      },
+      {
+        "gap": 12,
+        "cells": [
+          {
+            "components": [
+              "lineItems"
+            ],
+            "span": 12
+          }
+        ]
+      },
+      {
+        "gap": 8,
+        "cells": [
+          {
+            "components": [
+              "notes"
+            ],
+            "span": 5
+          },
+          {
+            "components": [
+              "totals"
+            ],
+            "span": 6,
+            "offset": 1
+          }
+        ]
+      },
+      {
+        "gap": 14,
+        "cells": [
+          {
+            "components": [
+              "rulePay",
+              "payment"
+            ],
+            "span": 6,
+            "gap": 3
+          }
+        ]
+      }
+    ]
+  },
+  "components": {
+    "title": {
+      "type": "title",
+      "variant": "display"
+    },
+    "brand": {
+      "type": "brand",
+      "props": {
+        "logoHeight": 10
+      }
+    },
+    "ruleFrom": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "ruleTo": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "ruleMeta": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "rulePay": {
+      "type": "divider",
+      "props": {
+        "weight": 4,
+        "color": "text"
+      }
+    },
+    "business": {
+      "type": "business"
+    },
+    "client": {
+      "type": "client"
+    },
+    "meta": {
+      "type": "meta",
+      "variant": "inline"
+    },
+    "amountDue": {
+      "type": "amountDue",
+      "variant": "display"
+    },
+    "lineItems": {
+      "type": "lineItems",
+      "variant": "ruled"
+    },
+    "notes": {
+      "type": "notes"
+    },
+    "totals": {
+      "type": "totals",
+      "variant": "stack",
+      "props": {
+        "width": 100
+      }
+    },
+    "payment": {
+      "type": "payment"
+    }
+  },
+  "decorations": []
+}

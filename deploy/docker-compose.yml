@@ -1,0 +1,20 @@
+# Local install. The app is reachable only from this machine (127.0.0.1).
+# PostgreSQL is added in Phase 1, when the app starts storing data.
+name: invoice-studio
+
+services:
+  app:
+    image: invoice-studio:latest
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - app-data:/data
+    environment:
+      LOG_LEVEL: info
+
+volumes:
+  app-data:

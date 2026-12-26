@@ -1,0 +1,116 @@
+{
+ "document": {
+  "kind": "invoice",
+  "title": "Invoice",
+  "number": "INV-2027-001",
+  "currency": "USD",
+  "lang": "en"
+ },
+ "labels": {
+  "from": "From",
+  "billedTo": "Billed to",
+  "description": "Description",
+  "quantity": "Qty",
+  "unitPrice": "Rate",
+  "amount": "Amount",
+  "notes": "Notes",
+  "pageOf": "Page {n} of {total}"
+ },
+ "business": {
+  "name": "Muzammil Loya",
+  "lines": [
+   "Software engineering",
+   "12 Canal View, Lahore 54000",
+   "Pakistan"
+  ],
+  "email": "muzammil@example.com",
+  "taxId": "NTN 1234567-8",
+  "logo": "logo.png"
+ },
+ "client": {
+  "name": "Lena Fischer",
+  "company": "Northwind Labs GmbH",
+  "lines": [
+   "Torstraße 101",
+   "10119 Berlin, Germany"
+  ],
+  "email": "accounts@northwind-labs.example",
+  "taxId": "VAT DE123456789"
+ },
+ "meta": [
+  {
+   "label": "Issued",
+   "value": "5 Jan 2027"
+  },
+  {
+   "label": "Due",
+   "value": "19 Jan 2027"
+  },
+  {
+   "label": "Currency",
+   "value": "USD"
+  },
+  {
+   "label": "Terms",
+   "value": "Net 14"
+  }
+ ],
+ "items": [
+  {
+   "description": "Backend development: payments service",
+   "detail": "API design, implementation and tests for the payout reconciliation endpoints",
+   "quantity": "20",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$950.00"
+  }
+ ],
+ "totals": {
+  "rows": [
+   {
+    "label": "Subtotal",
+    "value": "$950.00"
+   },
+   {
+    "label": "Tax (0%)",
+    "value": "$0.00"
+   }
+  ],
+  "total": {
+   "label": "Total due",
+   "value": "$950.00"
+  }
+ },
+ "amountDue": {
+  "label": "Amount due",
+  "value": "$950.00",
+  "note": "Due 19 Jan 2027"
+ },
+ "payment": {
+  "title": "Payment details",
+  "lines": [
+   {
+    "label": "Account name",
+    "value": "Muzammil Loya"
+   },
+   {
+    "label": "Bank",
+    "value": "Wise (USD account)"
+   },
+   {
+    "label": "Account no.",
+    "value": "8310 0000 1234 5678"
+   },
+   {
+    "label": "Routing (ACH)",
+    "value": "026073150"
+   },
+   {
+    "label": "Reference",
+    "value": "INV-2027-001"
+   }
+  ]
+ },
+ "notes": "Thank you for the continued collaboration. Please include the invoice number as the payment reference.",
+ "footer": "Muzammil Loya, muzammil@example.com"
+}

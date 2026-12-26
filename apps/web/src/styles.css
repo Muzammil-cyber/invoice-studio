@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+
+/*
+ * Invoice Studio app tokens.
+ * The invoice is the hero: it sits on a cool grey "desk" so the page reads as
+ * paper. The app chrome stays quiet; the ledger-green accent is used only for
+ * actions, selection and focus.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --desk: #e6e9ec;
+  --chrome: #f7f8f9;
+  --panel: #ffffff;
+  --ink: #1b1f24;
+  --ink-muted: #5f6670;
+  --line: #d9dde2;
+  --line-strong: #b9c0c8;
+  --accent: #17624a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2efe9;
+  --danger: #b4321f;
+  --danger-soft: #fbe9e6;
+  --warn: #8a5a00;
+  --warn-soft: #fdf3dc;
+  --paper-shadow: 0 1px 2px rgb(20 30 40 / 0.08), 0 8px 24px rgb(20 30 40 / 0.1);
+}
+
+.dark {
+  --desk: #0e1114;
+  --chrome: #15191d;
+  --panel: #1b2025;
+  --ink: #e7eaee;
+  --ink-muted: #98a1ab;
+  --line: #2a3037;
+  --line-strong: #3b434c;
+  --accent: #4fb38f;
+  --accent-ink: #08241b;
+  --accent-soft: #163a2e;
+  --danger: #f08a78;
+  --danger-soft: #3a1c17;
+  --warn: #e8b85c;
+  --warn-soft: #34290f;
+  --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-desk: var(--desk);
+  --color-chrome: var(--chrome);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --shadow-paper: var(--paper-shadow);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--chrome);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every animation */
+      transition-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: as above */
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

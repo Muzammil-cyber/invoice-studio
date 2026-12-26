@@ -1,0 +1,80 @@
+# Dependencies and builds
+node_modules/
+.pnpm-store/
+/apps/web/dist/
+/packages/*/dist/
+*.tsbuildinfo
+/apps/api/bin/
+apps/web/.tanstack/
+
+# Embedded web build (copied in at build time)
+/apps/api/internal/webui/dist/*
+!/apps/api/internal/webui/dist/README.md
+
+# Fonts are downloaded by scripts/fetch-fonts.sh from fonts/fonts.lock
+/fonts/*
+!/fonts/README.md
+!/fonts/fonts.lock
+
+# Local tools, data and output
+/.tools/
+/.out/
+/data/
+/apps/api/internal/render/typst/jobs/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Tests and coverage
+playwright-report/
+test-results/
+blob-report/
+coverage/
+coverage.out
+*.coverprofile
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.zed/
+.fleet/
+
+# AI coding assistants: development-time only, not part of the product.
+# (Invoice Studio's own runtime AI skills live under apps/api/ and stay tracked.)
+/.claude/
+/CLAUDE.md
+/CLAUDE.local.md
+**/CLAUDE.md
+**/CLAUDE.local.md
+/AGENTS.md
+**/AGENTS.md
+/GEMINI.md
+/.gemini/
+/.cursor/
+/.cursorrules
+/.cursorignore
+/.windsurf/
+/.windsurfrules
+/.codeium/
+/.continue/
+/.aider*
+/.codex/
+/.roo/
+/.clinerules
+/.github/copilot-instructions.md
+/.github/instructions/
+/.github/prompts/
+/.mcp.json
+/.specstory/

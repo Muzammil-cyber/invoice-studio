@@ -1,0 +1,73 @@
+{
+  "specVersion": 1,
+  "id": "spec",
+  "name": "Spec",
+  "description": "Technical and precise. A coloured masthead, a details grid, a striped table and monospaced figures.",
+  "page": {
+    "size": "a4",
+    "margins": { "top": 16, "right": 16, "bottom": 18, "left": 16 },
+    "footer": { "pageNumbers": true }
+  },
+  "theme": {
+    "fonts": { "heading": "Instrument Sans", "body": "Instrument Sans", "mono": "Geist Mono", "numbers": "mono" },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#24292F",
+      "muted": "#5E6670",
+      "accent": "#00796B",
+      "onAccent": "#FFFFFF",
+      "rule": "#D3D9DE",
+      "surface": "#EEF2F4"
+    },
+    "type": { "base": 8.8, "scale": 1.25, "headingWeight": "bold", "leading": 0.6 },
+    "ruleWeight": 0.6
+  },
+  "variants": {
+    "dark": {
+      "colors": {
+        "background": "#15191E",
+        "text": "#E6EAEE",
+        "muted": "#9AA4AE",
+        "accent": "#26A69A",
+        "onAccent": "#0B1F1C",
+        "rule": "#2C333B",
+        "surface": "#1E242B"
+      }
+    }
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 6,
+    "rows": [
+      { "cells": [{ "components": ["masthead"], "span": 12 }] },
+      {
+        "gap": 11,
+        "cells": [
+          { "components": ["business"], "span": 6 },
+          { "components": ["client"], "span": 6 }
+        ]
+      },
+      { "gap": 9, "cells": [{ "components": ["meta"], "span": 12 }] },
+      { "gap": 9, "cells": [{ "components": ["lineItems"], "span": 12 }] },
+      {
+        "gap": 7,
+        "cells": [
+          { "components": ["payment"], "span": 6 },
+          { "components": ["totals"], "span": 6 }
+        ]
+      },
+      { "gap": 10, "cells": [{ "components": ["notes"], "span": 8 }] }
+    ]
+  },
+  "components": {
+    "masthead": { "type": "masthead", "variant": "band" },
+    "business": { "type": "business" },
+    "client": { "type": "client" },
+    "meta": { "type": "meta", "variant": "cells", "props": { "columns": 4 } },
+    "lineItems": { "type": "lineItems", "variant": "striped" },
+    "payment": { "type": "payment" },
+    "totals": { "type": "totals", "variant": "boxed", "props": { "width": 100 } },
+    "notes": { "type": "notes" }
+  },
+  "decorations": []
+}

@@ -1,0 +1,127 @@
+{
+  "specVersion": 1,
+  "id": "margin",
+  "name": "Margin",
+  "description": "Quiet and whitespace-led. Details sit in a narrow left column; the work and the total take the wide right column.",
+  "page": {
+    "size": "a4",
+    "margins": {
+      "top": 24,
+      "right": 20,
+      "bottom": 22,
+      "left": 20
+    },
+    "footer": {
+      "pageNumbers": true
+    }
+  },
+  "theme": {
+    "fonts": {
+      "heading": "Instrument Sans",
+      "body": "Instrument Sans",
+      "mono": "Geist Mono",
+      "numbers": "body"
+    },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#2B2F36",
+      "muted": "#6B7078",
+      "accent": "#2B2F36",
+      "onAccent": "#FFFFFF",
+      "rule": "#D9DBDE",
+      "surface": "#F3F4F5"
+    },
+    "type": {
+      "base": 9,
+      "scale": 1.25,
+      "headingWeight": "regular",
+      "leading": 0.62
+    },
+    "ruleWeight": 0.6
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 8,
+    "rows": [
+      {
+        "cells": [
+          {
+            "components": [
+              "brand"
+            ],
+            "span": 4,
+            "align": "bottom"
+          },
+          {
+            "components": [
+              "title"
+            ],
+            "span": 8
+          }
+        ]
+      },
+      {
+        "gap": 18,
+        "cells": [
+          {
+            "components": [
+              "business",
+              "client",
+              "meta",
+              "payment"
+            ],
+            "span": 4,
+            "gap": 9
+          },
+          {
+            "components": [
+              "lineItems",
+              "totals",
+              "notes"
+            ],
+            "span": 8,
+            "gap": 10
+          }
+        ]
+      }
+    ]
+  },
+  "components": {
+    "brand": {
+      "type": "brand"
+    },
+    "title": {
+      "type": "title",
+      "variant": "plain"
+    },
+    "business": {
+      "type": "business"
+    },
+    "client": {
+      "type": "client"
+    },
+    "meta": {
+      "type": "meta",
+      "variant": "stack"
+    },
+    "payment": {
+      "type": "payment",
+      "variant": "stack"
+    },
+    "lineItems": {
+      "type": "lineItems",
+      "variant": "minimal"
+    },
+    "totals": {
+      "type": "totals",
+      "variant": "stack",
+      "props": {
+        "width": 70
+      }
+    },
+    "notes": {
+      "type": "notes"
+    }
+  },
+  "decorations": []
+}

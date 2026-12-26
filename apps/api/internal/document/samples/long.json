@@ -1,0 +1,330 @@
+{
+ "document": {
+  "kind": "invoice",
+  "title": "Invoice",
+  "number": "INV-2027-002",
+  "currency": "USD",
+  "lang": "en"
+ },
+ "labels": {
+  "from": "From",
+  "billedTo": "Billed to",
+  "description": "Description",
+  "quantity": "Qty",
+  "unitPrice": "Rate",
+  "amount": "Amount",
+  "notes": "Notes",
+  "pageOf": "Page {n} of {total}"
+ },
+ "business": {
+  "name": "Muzammil Loya",
+  "lines": [
+   "Software engineering",
+   "12 Canal View, Lahore 54000",
+   "Pakistan"
+  ],
+  "email": "muzammil@example.com",
+  "taxId": "NTN 1234567-8",
+  "logo": "logo.png"
+ },
+ "client": {
+  "name": "Lena Fischer",
+  "company": "Northwind Labs GmbH",
+  "lines": [
+   "Torstraße 101",
+   "10119 Berlin, Germany"
+  ],
+  "email": "accounts@northwind-labs.example",
+  "taxId": "VAT DE123456789"
+ },
+ "meta": [
+  {
+   "label": "Issued",
+   "value": "5 Jan 2027"
+  },
+  {
+   "label": "Due",
+   "value": "19 Jan 2027"
+  },
+  {
+   "label": "Currency",
+   "value": "USD"
+  },
+  {
+   "label": "Terms",
+   "value": "Net 14"
+  }
+ ],
+ "items": [
+  {
+   "description": "Code review and pairing, week 1",
+   "quantity": "2",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$95.00",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "Database migration planning, week 1",
+   "quantity": "9",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$427.50"
+  },
+  {
+   "description": "Payments API endpoints, week 1",
+   "quantity": "7",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$332.50"
+  },
+  {
+   "description": "Webhook retry worker, week 1",
+   "quantity": "5",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$237.50"
+  },
+  {
+   "description": "Integration tests, week 1",
+   "quantity": "3",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$142.50",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "Incident follow-up, week 1",
+   "quantity": "10",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$475.00"
+  },
+  {
+   "description": "Performance profiling, week 1",
+   "quantity": "8",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$380.00"
+  },
+  {
+   "description": "Release coordination, week 1",
+   "quantity": "6",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$285.00"
+  },
+  {
+   "description": "Documentation updates, week 1",
+   "quantity": "4",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$190.00",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "CI pipeline maintenance, week 1",
+   "quantity": "2",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$95.00"
+  },
+  {
+   "description": "Code review and pairing, week 2",
+   "quantity": "9",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$427.50"
+  },
+  {
+   "description": "Database migration planning, week 2",
+   "quantity": "7",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$332.50"
+  },
+  {
+   "description": "Payments API endpoints, week 2",
+   "quantity": "5",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$237.50",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "Webhook retry worker, week 2",
+   "quantity": "3",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$142.50"
+  },
+  {
+   "description": "Integration tests, week 2",
+   "quantity": "10",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$475.00"
+  },
+  {
+   "description": "Incident follow-up, week 2",
+   "quantity": "8",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$380.00"
+  },
+  {
+   "description": "Performance profiling, week 2",
+   "quantity": "6",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$285.00",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "Release coordination, week 2",
+   "quantity": "4",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$190.00"
+  },
+  {
+   "description": "Documentation updates, week 2",
+   "quantity": "2",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$95.00"
+  },
+  {
+   "description": "CI pipeline maintenance, week 2",
+   "quantity": "9",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$427.50"
+  },
+  {
+   "description": "Code review and pairing, week 3",
+   "quantity": "7",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$332.50",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "Database migration planning, week 3",
+   "quantity": "5",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$237.50"
+  },
+  {
+   "description": "Payments API endpoints, week 3",
+   "quantity": "3",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$142.50"
+  },
+  {
+   "description": "Webhook retry worker, week 3",
+   "quantity": "10",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$475.00"
+  },
+  {
+   "description": "Integration tests, week 3",
+   "quantity": "8",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$380.00",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "Incident follow-up, week 3",
+   "quantity": "6",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$285.00"
+  },
+  {
+   "description": "Performance profiling, week 3",
+   "quantity": "4",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$190.00"
+  },
+  {
+   "description": "Release coordination, week 3",
+   "quantity": "2",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$95.00"
+  },
+  {
+   "description": "Documentation updates, week 3",
+   "quantity": "9",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$427.50",
+   "detail": "Includes follow-up changes requested during review, a written summary of trade-offs considered, and handover notes for the on-call rotation so the team can operate the change without further support."
+  },
+  {
+   "description": "CI pipeline maintenance, week 3",
+   "quantity": "7",
+   "unit": "hrs",
+   "unitPrice": "$47.50",
+   "amount": "$332.50"
+  }
+ ],
+ "totals": {
+  "rows": [
+   {
+    "label": "Subtotal",
+    "value": "$8,550.00"
+   },
+   {
+    "label": "Discount (5%)",
+    "value": "−$427.50"
+   },
+   {
+    "label": "Tax (0%)",
+    "value": "$0.00"
+   }
+  ],
+  "total": {
+   "label": "Total due",
+   "value": "$8,122.50"
+  }
+ },
+ "amountDue": {
+  "label": "Amount due",
+  "value": "$8,122.50",
+  "note": "Due 19 Jan 2027"
+ },
+ "payment": {
+  "title": "Payment details",
+  "lines": [
+   {
+    "label": "Account name",
+    "value": "Muzammil Loya"
+   },
+   {
+    "label": "Bank",
+    "value": "Wise (USD account)"
+   },
+   {
+    "label": "Account no.",
+    "value": "8310 0000 1234 5678"
+   },
+   {
+    "label": "Routing (ACH)",
+    "value": "026073150"
+   },
+   {
+    "label": "Reference",
+    "value": "INV-2027-001"
+   }
+  ]
+ },
+ "notes": "Thank you for the continued collaboration. Please include the invoice number as the payment reference.",
+ "footer": "Muzammil Loya, muzammil@example.com"
+}
