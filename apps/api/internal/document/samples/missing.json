@@ -1,0 +1,89 @@
+{
+ "document": {
+  "kind": "invoice",
+  "title": "Invoice",
+  "number": "INV-2027-014",
+  "currency": "EUR",
+  "lang": "en"
+ },
+ "labels": {
+  "from": "From",
+  "billedTo": "Billed to",
+  "description": "Description",
+  "quantity": "Qty",
+  "unitPrice": "Rate",
+  "amount": "Amount",
+  "notes": "Notes",
+  "pageOf": "Page {n} of {total}"
+ },
+ "business": {
+  "name": "Muzammil Loya",
+  "lines": [
+   "Lahore, Pakistan"
+  ],
+  "email": "muzammil@example.com",
+  "logo": null
+ },
+ "client": {
+  "name": "Maximiliane Oberhauser-Kleinschmidt",
+  "company": "Internationale Gesellschaft für Angewandte Software- und Systementwicklung mbH & Co. KG",
+  "lines": [
+   "Abteilung Rechnungswesen und Kreditorenbuchhaltung, Gebäude C, 4. Obergeschoss, Raum 4.117",
+   "Friedrich-Wilhelm-von-Steuben-Straße 1234",
+   "60487 Frankfurt am Main, Hessen, Deutschland"
+  ],
+  "email": "kreditorenbuchhaltung.rechnungseingang@internationale-gesellschaft-software.example"
+ },
+ "meta": [
+  {
+   "label": "Issued",
+   "value": "2 Mar 2027"
+  },
+  {
+   "label": "Due",
+   "value": "1 Apr 2027"
+  }
+ ],
+ "items": [
+  {
+   "description": "Discovery workshop",
+   "quantity": "1",
+   "unitPrice": "€1,200.00",
+   "amount": "€1,200.00"
+  },
+  {
+   "description": "Interface design for the supplier onboarding flow, including responsive layouts, an accessibility review against WCAG 2.2 AA and a hand-off session with the in-house engineering team",
+   "quantity": "38",
+   "unit": "hrs",
+   "unitPrice": "€85.00",
+   "amount": "€3,230.00"
+  },
+  {
+   "description": "Prototype",
+   "detail": "Clickable",
+   "quantity": "1",
+   "unitPrice": "€950.00",
+   "amount": "€950.00"
+  }
+ ],
+ "totals": {
+  "rows": [
+   {
+    "label": "Subtotal",
+    "value": "€5,380.00"
+   },
+   {
+    "label": "Tax (0%)",
+    "value": "€0.00"
+   }
+  ],
+  "total": {
+   "label": "Total due",
+   "value": "€5,380.00"
+  }
+ },
+ "amountDue": {
+  "label": "Amount due",
+  "value": "€5,380.00"
+ }
+}

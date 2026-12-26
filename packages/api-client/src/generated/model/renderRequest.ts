@@ -10,6 +10,8 @@ import type { RenderRequestVariant } from './renderRequestVariant';
 import type { Spec } from './spec';
 
 export interface RenderRequest {
+  /** Business profile to show; defaults to the default profile */
+  businessProfileId?: string;
   /** Built-in sample document to render with */
   sample?: RenderRequestSample;
   spec: Spec;

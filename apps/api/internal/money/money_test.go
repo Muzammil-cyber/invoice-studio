@@ -112,13 +112,49 @@ func TestCalculate(t *testing.T) {
 		}
 	})
 
-	t.Run("overpayment gives negative balance", func(t *testing.T) {
-		r, err := Calculate(Input{Currency: usd, Lines: []Line{{d("1"), d("100")}}, Payments: []decimal.Decimal{d("60"), d("50")}})
+	t.Run("allocations cannot exceed the total", func(t *testing.T) {
+		_, err := Calculate(Input{Currency: usd, Lines: []Line{{d("1"), d("100")}}, Payments: []decimal.Decimal{d("60"), d("50")}})
+		if !errors.Is(err, ErrInvalid) {
+			t.Fatalf("over-allocation: got %v, want ErrInvalid", err)
+		}
+		r, err := Calculate(Input{Currency: usd, Lines: []Line{{d("1"), d("100")}}, Payments: []decimal.Decimal{d("60"), d("40")}})
+		if err != nil || !r.Balance.IsZero() {
+			t.Fatalf("exact payment: balance %s, err %v", r.Balance, err)
+		}
+	})
+
+	t.Run("tax base before or after discount", func(t *testing.T) {
+		in := Input{
+			Currency: usd,
+			Lines:    []Line{{d("1"), d("1000")}},
+			Discount: &Discount{Kind: DiscountPercent, Value: d("10")},
+			Taxes:    []Tax{{"GST", d("10")}},
+		}
+		after, err := Calculate(in) // default: tax on 900
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !r.Balance.Equal(d("-10")) {
-			t.Fatalf("balance %s, want -10", r.Balance)
+		if !after.TaxTotal.Equal(d("90")) || !after.Total.Equal(d("990")) {
+			t.Fatalf("after discount: tax %s total %s, want 90 / 990", after.TaxTotal, after.Total)
+		}
+		in.TaxBase = TaxBeforeDiscount // tax on 1000
+		before, err := Calculate(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !before.TaxTotal.Equal(d("100")) || !before.Total.Equal(d("1000")) || !before.Taxable.Equal(d("1000")) {
+			t.Fatalf("before discount: tax %s total %s taxable %s, want 100 / 1000 / 1000", before.TaxTotal, before.Total, before.Taxable)
+		}
+		in.TaxBase = "sideways"
+		if _, err := Calculate(in); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("unknown tax base: got %v", err)
+		}
+	})
+
+	t.Run("no tax at all", func(t *testing.T) {
+		r, err := Calculate(Input{Currency: usd, Lines: []Line{{d("2"), d("50")}}})
+		if err != nil || !r.TaxTotal.IsZero() || !r.Total.Equal(d("100")) || len(r.Taxes) != 0 {
+			t.Fatalf("untaxed: %+v, %v", r, err)
 		}
 	})
 

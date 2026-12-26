@@ -12,6 +12,10 @@ export function useFitZoom(pageWidthPt: number | undefined) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !pageWidthPt) return;
+    // Always reserve the scrollbar's space. Otherwise a page that only just
+    // needs a scrollbar loops: the scrollbar narrows the desk, the page zooms
+    // out and fits, the scrollbar goes, the page zooms back in, and it shakes.
+    el.style.scrollbarGutter = 'stable';
     const ro = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const available = entry.contentRect.width - 96;

@@ -8,6 +8,1637 @@
 import * as zod from 'zod';
 
 /**
+ * After 5 failed attempts from one address, or 20 for one email, within 15m0s, further attempts are refused with 429 and Retry-After.
+ * @summary Sign in
+ */
+export const loginBodyEmailMax = 254;
+
+export const loginBodyPasswordMax = 1024;
+
+
+
+export const LoginBody = zod.object({
+  "email": zod.string().max(loginBodyEmailMax),
+  "password": zod.string().max(loginBodyPasswordMax)
+})
+
+export const LoginResponse = zod.object({
+  "email": zod.string(),
+  "name": zod.string()
+})
+
+
+/**
+ * @summary Sign out
+ */
+export const LogoutResponse = zod.void()
+
+
+/**
+ * @summary The signed-in owner
+ */
+export const GetMeResponse = zod.object({
+  "email": zod.string(),
+  "name": zod.string()
+})
+
+
+/**
+ * Signs out every other session.
+ * @summary Change your password
+ */
+export const changePasswordBodyCurrentPasswordMax = 1024;
+
+export const changePasswordBodyNewPasswordMax = 1024;
+
+
+
+export const ChangePasswordBody = zod.object({
+  "currentPassword": zod.string().max(changePasswordBodyCurrentPasswordMax),
+  "newPassword": zod.string().max(changePasswordBodyNewPasswordMax)
+})
+
+export const ChangePasswordResponse = zod.void()
+
+
+/**
+ * Only allowed once, while no owner exists. Signs you in.
+ * @summary Create the owner account and first business profile
+ */
+export const setupBodyBusinessNameMax = 200;
+
+export const setupBodyDefaultCurrencyMax = 3;
+
+export const setupBodyEmailMax = 254;
+
+export const setupBodyNameMax = 200;
+
+export const setupBodyPasswordMax = 1024;
+
+
+
+export const SetupBody = zod.object({
+  "businessName": zod.string().max(setupBodyBusinessNameMax).describe('Name of the first business profile'),
+  "defaultCurrency": zod.string().max(setupBodyDefaultCurrencyMax).describe('ISO 4217 code, e.g. USD'),
+  "email": zod.string().max(setupBodyEmailMax),
+  "name": zod.string().max(setupBodyNameMax).describe('Your name'),
+  "password": zod.string().max(setupBodyPasswordMax)
+})
+
+export const SetupResponse = zod.object({
+  "email": zod.string(),
+  "name": zod.string()
+})
+
+
+/**
+ * @summary Whether setup is needed and whether you are signed in
+ */
+export const GetAuthStatusResponse = zod.object({
+  "owner": zod.object({
+  "email": zod.string(),
+  "name": zod.string()
+}).optional().describe('The signed-in owner'),
+  "setupRequired": zod.boolean().describe('No owner account exists yet: run the setup wizard'),
+  "signedIn": zod.boolean()
+})
+
+
+/**
+ * The default profile comes first. Archived profiles are left out unless archived=true.
+ * @summary List business profiles
+ */
+export const ListBusinessProfilesQueryParams = zod.object({
+  "archived": zod.boolean().optional().describe('Include archived profiles')
+})
+
+export const listBusinessProfilesResponseAddressMax = 1000;
+
+export const listBusinessProfilesResponseCountryMax = 2;
+
+export const listBusinessProfilesResponseDefaultCurrencyMin = 3;
+export const listBusinessProfilesResponseDefaultCurrencyMax = 3;
+
+export const listBusinessProfilesResponseDefaultFooterMax = 1000;
+
+export const listBusinessProfilesResponseDefaultNotesMax = 2000;
+
+export const listBusinessProfilesResponseDefaultPaymentTermsMin = 0;
+export const listBusinessProfilesResponseDefaultPaymentTermsMax = 365;
+
+export const listBusinessProfilesResponseEmailMax = 254;
+
+export const listBusinessProfilesResponseInvoiceNumberFormatMin = 1;
+export const listBusinessProfilesResponseInvoiceNumberFormatMax = 60;
+
+export const listBusinessProfilesResponseInvoicePrefixMax = 20;
+
+export const listBusinessProfilesResponseLegalNameMax = 200;
+
+export const listBusinessProfilesResponseNameMin = 1;
+export const listBusinessProfilesResponseNameMax = 200;
+
+export const listBusinessProfilesResponsePaymentDetailsItemLabelMax = 60;
+
+export const listBusinessProfilesResponsePaymentDetailsItemValueMax = 300;
+
+export const listBusinessProfilesResponsePaymentDetailsMax = 12;
+
+export const listBusinessProfilesResponsePhoneMax = 50;
+
+export const listBusinessProfilesResponseTaglineMax = 200;
+
+export const listBusinessProfilesResponseTaxIdMax = 60;
+
+export const listBusinessProfilesResponseTaxIdLabelMax = 30;
+
+export const listBusinessProfilesResponseWebsiteMax = 200;
+
+
+
+export const ListBusinessProfilesResponseItem = zod.object({
+  "address": zod.string().max(listBusinessProfilesResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(listBusinessProfilesResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(listBusinessProfilesResponseDefaultCurrencyMin).max(listBusinessProfilesResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(listBusinessProfilesResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(listBusinessProfilesResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(listBusinessProfilesResponseDefaultPaymentTermsMin).max(listBusinessProfilesResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(listBusinessProfilesResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(listBusinessProfilesResponseInvoiceNumberFormatMin).max(listBusinessProfilesResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(listBusinessProfilesResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(listBusinessProfilesResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(listBusinessProfilesResponseNameMin).max(listBusinessProfilesResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(listBusinessProfilesResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(listBusinessProfilesResponsePaymentDetailsItemValueMax)
+})).max(listBusinessProfilesResponsePaymentDetailsMax),
+  "phone": zod.string().max(listBusinessProfilesResponsePhoneMax).optional(),
+  "tagline": zod.string().max(listBusinessProfilesResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(listBusinessProfilesResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(listBusinessProfilesResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(listBusinessProfilesResponseWebsiteMax).optional()
+})
+export const ListBusinessProfilesResponse = zod.array(ListBusinessProfilesResponseItem)
+
+
+/**
+ * The first profile becomes the default.
+ * @summary Create a business profile
+ */
+export const createBusinessProfileBodyAddressMax = 1000;
+
+export const createBusinessProfileBodyCountryMax = 2;
+
+export const createBusinessProfileBodyDefaultCurrencyMin = 3;
+export const createBusinessProfileBodyDefaultCurrencyMax = 3;
+
+export const createBusinessProfileBodyDefaultFooterMax = 1000;
+
+export const createBusinessProfileBodyDefaultNotesMax = 2000;
+
+export const createBusinessProfileBodyDefaultPaymentTermsMin = 0;
+export const createBusinessProfileBodyDefaultPaymentTermsMax = 365;
+
+export const createBusinessProfileBodyEmailMax = 254;
+
+export const createBusinessProfileBodyInvoiceNumberFormatMin = 1;
+export const createBusinessProfileBodyInvoiceNumberFormatMax = 60;
+
+export const createBusinessProfileBodyInvoicePrefixMax = 20;
+
+export const createBusinessProfileBodyLegalNameMax = 200;
+
+export const createBusinessProfileBodyNameMin = 1;
+export const createBusinessProfileBodyNameMax = 200;
+
+export const createBusinessProfileBodyPaymentDetailsItemLabelMax = 60;
+
+export const createBusinessProfileBodyPaymentDetailsItemValueMax = 300;
+
+export const createBusinessProfileBodyPaymentDetailsMax = 12;
+
+export const createBusinessProfileBodyPhoneMax = 50;
+
+export const createBusinessProfileBodyTaglineMax = 200;
+
+export const createBusinessProfileBodyTaxIdMax = 60;
+
+export const createBusinessProfileBodyTaxIdLabelMax = 30;
+
+export const createBusinessProfileBodyWebsiteMax = 200;
+
+
+
+export const CreateBusinessProfileBody = zod.object({
+  "address": zod.string().max(createBusinessProfileBodyAddressMax).optional().describe('Multi-line, as printed'),
+  "country": zod.string().max(createBusinessProfileBodyCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "defaultCurrency": zod.string().min(createBusinessProfileBodyDefaultCurrencyMin).max(createBusinessProfileBodyDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(createBusinessProfileBodyDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(createBusinessProfileBodyDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(createBusinessProfileBodyDefaultPaymentTermsMin).max(createBusinessProfileBodyDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(createBusinessProfileBodyEmailMax).optional(),
+  "invoiceNumberFormat": zod.string().min(createBusinessProfileBodyInvoiceNumberFormatMin).max(createBusinessProfileBodyInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(createBusinessProfileBodyInvoicePrefixMax),
+  "legalName": zod.string().max(createBusinessProfileBodyLegalNameMax).optional(),
+  "name": zod.string().min(createBusinessProfileBodyNameMin).max(createBusinessProfileBodyNameMax).describe('Name printed on invoices'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(createBusinessProfileBodyPaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(createBusinessProfileBodyPaymentDetailsItemValueMax)
+})).max(createBusinessProfileBodyPaymentDetailsMax),
+  "phone": zod.string().max(createBusinessProfileBodyPhoneMax).optional(),
+  "tagline": zod.string().max(createBusinessProfileBodyTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(createBusinessProfileBodyTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(createBusinessProfileBodyTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "website": zod.string().max(createBusinessProfileBodyWebsiteMax).optional()
+})
+
+export const createBusinessProfileResponseAddressMax = 1000;
+
+export const createBusinessProfileResponseCountryMax = 2;
+
+export const createBusinessProfileResponseDefaultCurrencyMin = 3;
+export const createBusinessProfileResponseDefaultCurrencyMax = 3;
+
+export const createBusinessProfileResponseDefaultFooterMax = 1000;
+
+export const createBusinessProfileResponseDefaultNotesMax = 2000;
+
+export const createBusinessProfileResponseDefaultPaymentTermsMin = 0;
+export const createBusinessProfileResponseDefaultPaymentTermsMax = 365;
+
+export const createBusinessProfileResponseEmailMax = 254;
+
+export const createBusinessProfileResponseInvoiceNumberFormatMin = 1;
+export const createBusinessProfileResponseInvoiceNumberFormatMax = 60;
+
+export const createBusinessProfileResponseInvoicePrefixMax = 20;
+
+export const createBusinessProfileResponseLegalNameMax = 200;
+
+export const createBusinessProfileResponseNameMin = 1;
+export const createBusinessProfileResponseNameMax = 200;
+
+export const createBusinessProfileResponsePaymentDetailsItemLabelMax = 60;
+
+export const createBusinessProfileResponsePaymentDetailsItemValueMax = 300;
+
+export const createBusinessProfileResponsePaymentDetailsMax = 12;
+
+export const createBusinessProfileResponsePhoneMax = 50;
+
+export const createBusinessProfileResponseTaglineMax = 200;
+
+export const createBusinessProfileResponseTaxIdMax = 60;
+
+export const createBusinessProfileResponseTaxIdLabelMax = 30;
+
+export const createBusinessProfileResponseWebsiteMax = 200;
+
+
+
+export const CreateBusinessProfileResponse = zod.object({
+  "address": zod.string().max(createBusinessProfileResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(createBusinessProfileResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(createBusinessProfileResponseDefaultCurrencyMin).max(createBusinessProfileResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(createBusinessProfileResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(createBusinessProfileResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(createBusinessProfileResponseDefaultPaymentTermsMin).max(createBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(createBusinessProfileResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(createBusinessProfileResponseInvoiceNumberFormatMin).max(createBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(createBusinessProfileResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(createBusinessProfileResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(createBusinessProfileResponseNameMin).max(createBusinessProfileResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(createBusinessProfileResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(createBusinessProfileResponsePaymentDetailsItemValueMax)
+})).max(createBusinessProfileResponsePaymentDetailsMax),
+  "phone": zod.string().max(createBusinessProfileResponsePhoneMax).optional(),
+  "tagline": zod.string().max(createBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(createBusinessProfileResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(createBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(createBusinessProfileResponseWebsiteMax).optional()
+})
+
+
+/**
+ * Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.
+ * @summary Preview an invoice number format
+ */
+export const exampleInvoiceNumberQueryFormatMax = 60;
+
+export const exampleInvoiceNumberQueryPrefixMax = 20;
+
+
+
+export const ExampleInvoiceNumberQueryParams = zod.object({
+  "format": zod.string().max(exampleInvoiceNumberQueryFormatMax).optional(),
+  "prefix": zod.string().max(exampleInvoiceNumberQueryPrefixMax).optional(),
+  "profileId": zod.uuid().optional().describe('Continue this profile\'s numbering')
+})
+
+export const ExampleInvoiceNumberResponse = zod.object({
+  "example": zod.string().optional().describe('The next invoice number, when the format is valid'),
+  "message": zod.string().optional().describe('What is wrong with the format, when it is not valid'),
+  "valid": zod.boolean()
+})
+
+
+/**
+ * @summary Get a business profile
+ */
+export const GetBusinessProfileParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getBusinessProfileResponseAddressMax = 1000;
+
+export const getBusinessProfileResponseCountryMax = 2;
+
+export const getBusinessProfileResponseDefaultCurrencyMin = 3;
+export const getBusinessProfileResponseDefaultCurrencyMax = 3;
+
+export const getBusinessProfileResponseDefaultFooterMax = 1000;
+
+export const getBusinessProfileResponseDefaultNotesMax = 2000;
+
+export const getBusinessProfileResponseDefaultPaymentTermsMin = 0;
+export const getBusinessProfileResponseDefaultPaymentTermsMax = 365;
+
+export const getBusinessProfileResponseEmailMax = 254;
+
+export const getBusinessProfileResponseInvoiceNumberFormatMin = 1;
+export const getBusinessProfileResponseInvoiceNumberFormatMax = 60;
+
+export const getBusinessProfileResponseInvoicePrefixMax = 20;
+
+export const getBusinessProfileResponseLegalNameMax = 200;
+
+export const getBusinessProfileResponseNameMin = 1;
+export const getBusinessProfileResponseNameMax = 200;
+
+export const getBusinessProfileResponsePaymentDetailsItemLabelMax = 60;
+
+export const getBusinessProfileResponsePaymentDetailsItemValueMax = 300;
+
+export const getBusinessProfileResponsePaymentDetailsMax = 12;
+
+export const getBusinessProfileResponsePhoneMax = 50;
+
+export const getBusinessProfileResponseTaglineMax = 200;
+
+export const getBusinessProfileResponseTaxIdMax = 60;
+
+export const getBusinessProfileResponseTaxIdLabelMax = 30;
+
+export const getBusinessProfileResponseWebsiteMax = 200;
+
+
+
+export const GetBusinessProfileResponse = zod.object({
+  "address": zod.string().max(getBusinessProfileResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(getBusinessProfileResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(getBusinessProfileResponseDefaultCurrencyMin).max(getBusinessProfileResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(getBusinessProfileResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(getBusinessProfileResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(getBusinessProfileResponseDefaultPaymentTermsMin).max(getBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(getBusinessProfileResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(getBusinessProfileResponseInvoiceNumberFormatMin).max(getBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(getBusinessProfileResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(getBusinessProfileResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(getBusinessProfileResponseNameMin).max(getBusinessProfileResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(getBusinessProfileResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(getBusinessProfileResponsePaymentDetailsItemValueMax)
+})).max(getBusinessProfileResponsePaymentDetailsMax),
+  "phone": zod.string().max(getBusinessProfileResponsePhoneMax).optional(),
+  "tagline": zod.string().max(getBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(getBusinessProfileResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(getBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(getBusinessProfileResponseWebsiteMax).optional()
+})
+
+
+/**
+ * Replaces every editable field. Issued invoices keep the details they were issued with.
+ * @summary Update a business profile
+ */
+export const UpdateBusinessProfileParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateBusinessProfileBodyAddressMax = 1000;
+
+export const updateBusinessProfileBodyCountryMax = 2;
+
+export const updateBusinessProfileBodyDefaultCurrencyMin = 3;
+export const updateBusinessProfileBodyDefaultCurrencyMax = 3;
+
+export const updateBusinessProfileBodyDefaultFooterMax = 1000;
+
+export const updateBusinessProfileBodyDefaultNotesMax = 2000;
+
+export const updateBusinessProfileBodyDefaultPaymentTermsMin = 0;
+export const updateBusinessProfileBodyDefaultPaymentTermsMax = 365;
+
+export const updateBusinessProfileBodyEmailMax = 254;
+
+export const updateBusinessProfileBodyInvoiceNumberFormatMin = 1;
+export const updateBusinessProfileBodyInvoiceNumberFormatMax = 60;
+
+export const updateBusinessProfileBodyInvoicePrefixMax = 20;
+
+export const updateBusinessProfileBodyLegalNameMax = 200;
+
+export const updateBusinessProfileBodyNameMin = 1;
+export const updateBusinessProfileBodyNameMax = 200;
+
+export const updateBusinessProfileBodyPaymentDetailsItemLabelMax = 60;
+
+export const updateBusinessProfileBodyPaymentDetailsItemValueMax = 300;
+
+export const updateBusinessProfileBodyPaymentDetailsMax = 12;
+
+export const updateBusinessProfileBodyPhoneMax = 50;
+
+export const updateBusinessProfileBodyTaglineMax = 200;
+
+export const updateBusinessProfileBodyTaxIdMax = 60;
+
+export const updateBusinessProfileBodyTaxIdLabelMax = 30;
+
+export const updateBusinessProfileBodyWebsiteMax = 200;
+
+
+
+export const UpdateBusinessProfileBody = zod.object({
+  "address": zod.string().max(updateBusinessProfileBodyAddressMax).optional().describe('Multi-line, as printed'),
+  "country": zod.string().max(updateBusinessProfileBodyCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "defaultCurrency": zod.string().min(updateBusinessProfileBodyDefaultCurrencyMin).max(updateBusinessProfileBodyDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(updateBusinessProfileBodyDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(updateBusinessProfileBodyDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(updateBusinessProfileBodyDefaultPaymentTermsMin).max(updateBusinessProfileBodyDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(updateBusinessProfileBodyEmailMax).optional(),
+  "invoiceNumberFormat": zod.string().min(updateBusinessProfileBodyInvoiceNumberFormatMin).max(updateBusinessProfileBodyInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(updateBusinessProfileBodyInvoicePrefixMax),
+  "legalName": zod.string().max(updateBusinessProfileBodyLegalNameMax).optional(),
+  "name": zod.string().min(updateBusinessProfileBodyNameMin).max(updateBusinessProfileBodyNameMax).describe('Name printed on invoices'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(updateBusinessProfileBodyPaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(updateBusinessProfileBodyPaymentDetailsItemValueMax)
+})).max(updateBusinessProfileBodyPaymentDetailsMax),
+  "phone": zod.string().max(updateBusinessProfileBodyPhoneMax).optional(),
+  "tagline": zod.string().max(updateBusinessProfileBodyTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(updateBusinessProfileBodyTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(updateBusinessProfileBodyTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "website": zod.string().max(updateBusinessProfileBodyWebsiteMax).optional()
+})
+
+export const updateBusinessProfileResponseAddressMax = 1000;
+
+export const updateBusinessProfileResponseCountryMax = 2;
+
+export const updateBusinessProfileResponseDefaultCurrencyMin = 3;
+export const updateBusinessProfileResponseDefaultCurrencyMax = 3;
+
+export const updateBusinessProfileResponseDefaultFooterMax = 1000;
+
+export const updateBusinessProfileResponseDefaultNotesMax = 2000;
+
+export const updateBusinessProfileResponseDefaultPaymentTermsMin = 0;
+export const updateBusinessProfileResponseDefaultPaymentTermsMax = 365;
+
+export const updateBusinessProfileResponseEmailMax = 254;
+
+export const updateBusinessProfileResponseInvoiceNumberFormatMin = 1;
+export const updateBusinessProfileResponseInvoiceNumberFormatMax = 60;
+
+export const updateBusinessProfileResponseInvoicePrefixMax = 20;
+
+export const updateBusinessProfileResponseLegalNameMax = 200;
+
+export const updateBusinessProfileResponseNameMin = 1;
+export const updateBusinessProfileResponseNameMax = 200;
+
+export const updateBusinessProfileResponsePaymentDetailsItemLabelMax = 60;
+
+export const updateBusinessProfileResponsePaymentDetailsItemValueMax = 300;
+
+export const updateBusinessProfileResponsePaymentDetailsMax = 12;
+
+export const updateBusinessProfileResponsePhoneMax = 50;
+
+export const updateBusinessProfileResponseTaglineMax = 200;
+
+export const updateBusinessProfileResponseTaxIdMax = 60;
+
+export const updateBusinessProfileResponseTaxIdLabelMax = 30;
+
+export const updateBusinessProfileResponseWebsiteMax = 200;
+
+
+
+export const UpdateBusinessProfileResponse = zod.object({
+  "address": zod.string().max(updateBusinessProfileResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(updateBusinessProfileResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(updateBusinessProfileResponseDefaultCurrencyMin).max(updateBusinessProfileResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(updateBusinessProfileResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(updateBusinessProfileResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(updateBusinessProfileResponseDefaultPaymentTermsMin).max(updateBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(updateBusinessProfileResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(updateBusinessProfileResponseInvoiceNumberFormatMin).max(updateBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(updateBusinessProfileResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(updateBusinessProfileResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(updateBusinessProfileResponseNameMin).max(updateBusinessProfileResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(updateBusinessProfileResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(updateBusinessProfileResponsePaymentDetailsItemValueMax)
+})).max(updateBusinessProfileResponsePaymentDetailsMax),
+  "phone": zod.string().max(updateBusinessProfileResponsePhoneMax).optional(),
+  "tagline": zod.string().max(updateBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(updateBusinessProfileResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(updateBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(updateBusinessProfileResponseWebsiteMax).optional()
+})
+
+
+/**
+ * Archived profiles are hidden from pickers. The default profile can't be archived.
+ * @summary Archive a business profile
+ */
+export const ArchiveBusinessProfileParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const archiveBusinessProfileResponseAddressMax = 1000;
+
+export const archiveBusinessProfileResponseCountryMax = 2;
+
+export const archiveBusinessProfileResponseDefaultCurrencyMin = 3;
+export const archiveBusinessProfileResponseDefaultCurrencyMax = 3;
+
+export const archiveBusinessProfileResponseDefaultFooterMax = 1000;
+
+export const archiveBusinessProfileResponseDefaultNotesMax = 2000;
+
+export const archiveBusinessProfileResponseDefaultPaymentTermsMin = 0;
+export const archiveBusinessProfileResponseDefaultPaymentTermsMax = 365;
+
+export const archiveBusinessProfileResponseEmailMax = 254;
+
+export const archiveBusinessProfileResponseInvoiceNumberFormatMin = 1;
+export const archiveBusinessProfileResponseInvoiceNumberFormatMax = 60;
+
+export const archiveBusinessProfileResponseInvoicePrefixMax = 20;
+
+export const archiveBusinessProfileResponseLegalNameMax = 200;
+
+export const archiveBusinessProfileResponseNameMin = 1;
+export const archiveBusinessProfileResponseNameMax = 200;
+
+export const archiveBusinessProfileResponsePaymentDetailsItemLabelMax = 60;
+
+export const archiveBusinessProfileResponsePaymentDetailsItemValueMax = 300;
+
+export const archiveBusinessProfileResponsePaymentDetailsMax = 12;
+
+export const archiveBusinessProfileResponsePhoneMax = 50;
+
+export const archiveBusinessProfileResponseTaglineMax = 200;
+
+export const archiveBusinessProfileResponseTaxIdMax = 60;
+
+export const archiveBusinessProfileResponseTaxIdLabelMax = 30;
+
+export const archiveBusinessProfileResponseWebsiteMax = 200;
+
+
+
+export const ArchiveBusinessProfileResponse = zod.object({
+  "address": zod.string().max(archiveBusinessProfileResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(archiveBusinessProfileResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(archiveBusinessProfileResponseDefaultCurrencyMin).max(archiveBusinessProfileResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(archiveBusinessProfileResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(archiveBusinessProfileResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(archiveBusinessProfileResponseDefaultPaymentTermsMin).max(archiveBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(archiveBusinessProfileResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(archiveBusinessProfileResponseInvoiceNumberFormatMin).max(archiveBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(archiveBusinessProfileResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(archiveBusinessProfileResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(archiveBusinessProfileResponseNameMin).max(archiveBusinessProfileResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(archiveBusinessProfileResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(archiveBusinessProfileResponsePaymentDetailsItemValueMax)
+})).max(archiveBusinessProfileResponsePaymentDetailsMax),
+  "phone": zod.string().max(archiveBusinessProfileResponsePhoneMax).optional(),
+  "tagline": zod.string().max(archiveBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(archiveBusinessProfileResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(archiveBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(archiveBusinessProfileResponseWebsiteMax).optional()
+})
+
+
+/**
+ * New invoices and the Design Studio use the default profile.
+ * @summary Make a business profile the default
+ */
+export const SetDefaultBusinessProfileParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const setDefaultBusinessProfileResponseAddressMax = 1000;
+
+export const setDefaultBusinessProfileResponseCountryMax = 2;
+
+export const setDefaultBusinessProfileResponseDefaultCurrencyMin = 3;
+export const setDefaultBusinessProfileResponseDefaultCurrencyMax = 3;
+
+export const setDefaultBusinessProfileResponseDefaultFooterMax = 1000;
+
+export const setDefaultBusinessProfileResponseDefaultNotesMax = 2000;
+
+export const setDefaultBusinessProfileResponseDefaultPaymentTermsMin = 0;
+export const setDefaultBusinessProfileResponseDefaultPaymentTermsMax = 365;
+
+export const setDefaultBusinessProfileResponseEmailMax = 254;
+
+export const setDefaultBusinessProfileResponseInvoiceNumberFormatMin = 1;
+export const setDefaultBusinessProfileResponseInvoiceNumberFormatMax = 60;
+
+export const setDefaultBusinessProfileResponseInvoicePrefixMax = 20;
+
+export const setDefaultBusinessProfileResponseLegalNameMax = 200;
+
+export const setDefaultBusinessProfileResponseNameMin = 1;
+export const setDefaultBusinessProfileResponseNameMax = 200;
+
+export const setDefaultBusinessProfileResponsePaymentDetailsItemLabelMax = 60;
+
+export const setDefaultBusinessProfileResponsePaymentDetailsItemValueMax = 300;
+
+export const setDefaultBusinessProfileResponsePaymentDetailsMax = 12;
+
+export const setDefaultBusinessProfileResponsePhoneMax = 50;
+
+export const setDefaultBusinessProfileResponseTaglineMax = 200;
+
+export const setDefaultBusinessProfileResponseTaxIdMax = 60;
+
+export const setDefaultBusinessProfileResponseTaxIdLabelMax = 30;
+
+export const setDefaultBusinessProfileResponseWebsiteMax = 200;
+
+
+
+export const SetDefaultBusinessProfileResponse = zod.object({
+  "address": zod.string().max(setDefaultBusinessProfileResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(setDefaultBusinessProfileResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(setDefaultBusinessProfileResponseDefaultCurrencyMin).max(setDefaultBusinessProfileResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(setDefaultBusinessProfileResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(setDefaultBusinessProfileResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(setDefaultBusinessProfileResponseDefaultPaymentTermsMin).max(setDefaultBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(setDefaultBusinessProfileResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(setDefaultBusinessProfileResponseInvoiceNumberFormatMin).max(setDefaultBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(setDefaultBusinessProfileResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(setDefaultBusinessProfileResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(setDefaultBusinessProfileResponseNameMin).max(setDefaultBusinessProfileResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(setDefaultBusinessProfileResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(setDefaultBusinessProfileResponsePaymentDetailsItemValueMax)
+})).max(setDefaultBusinessProfileResponsePaymentDetailsMax),
+  "phone": zod.string().max(setDefaultBusinessProfileResponsePhoneMax).optional(),
+  "tagline": zod.string().max(setDefaultBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(setDefaultBusinessProfileResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(setDefaultBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(setDefaultBusinessProfileResponseWebsiteMax).optional()
+})
+
+
+/**
+ * Invoices already issued keep the logo they were issued with.
+ * @summary Remove a business logo
+ */
+export const DeleteBusinessLogoParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const deleteBusinessLogoResponseAddressMax = 1000;
+
+export const deleteBusinessLogoResponseCountryMax = 2;
+
+export const deleteBusinessLogoResponseDefaultCurrencyMin = 3;
+export const deleteBusinessLogoResponseDefaultCurrencyMax = 3;
+
+export const deleteBusinessLogoResponseDefaultFooterMax = 1000;
+
+export const deleteBusinessLogoResponseDefaultNotesMax = 2000;
+
+export const deleteBusinessLogoResponseDefaultPaymentTermsMin = 0;
+export const deleteBusinessLogoResponseDefaultPaymentTermsMax = 365;
+
+export const deleteBusinessLogoResponseEmailMax = 254;
+
+export const deleteBusinessLogoResponseInvoiceNumberFormatMin = 1;
+export const deleteBusinessLogoResponseInvoiceNumberFormatMax = 60;
+
+export const deleteBusinessLogoResponseInvoicePrefixMax = 20;
+
+export const deleteBusinessLogoResponseLegalNameMax = 200;
+
+export const deleteBusinessLogoResponseNameMin = 1;
+export const deleteBusinessLogoResponseNameMax = 200;
+
+export const deleteBusinessLogoResponsePaymentDetailsItemLabelMax = 60;
+
+export const deleteBusinessLogoResponsePaymentDetailsItemValueMax = 300;
+
+export const deleteBusinessLogoResponsePaymentDetailsMax = 12;
+
+export const deleteBusinessLogoResponsePhoneMax = 50;
+
+export const deleteBusinessLogoResponseTaglineMax = 200;
+
+export const deleteBusinessLogoResponseTaxIdMax = 60;
+
+export const deleteBusinessLogoResponseTaxIdLabelMax = 30;
+
+export const deleteBusinessLogoResponseWebsiteMax = 200;
+
+
+
+export const DeleteBusinessLogoResponse = zod.object({
+  "address": zod.string().max(deleteBusinessLogoResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(deleteBusinessLogoResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(deleteBusinessLogoResponseDefaultCurrencyMin).max(deleteBusinessLogoResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(deleteBusinessLogoResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(deleteBusinessLogoResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(deleteBusinessLogoResponseDefaultPaymentTermsMin).max(deleteBusinessLogoResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(deleteBusinessLogoResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(deleteBusinessLogoResponseInvoiceNumberFormatMin).max(deleteBusinessLogoResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(deleteBusinessLogoResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(deleteBusinessLogoResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(deleteBusinessLogoResponseNameMin).max(deleteBusinessLogoResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(deleteBusinessLogoResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(deleteBusinessLogoResponsePaymentDetailsItemValueMax)
+})).max(deleteBusinessLogoResponsePaymentDetailsMax),
+  "phone": zod.string().max(deleteBusinessLogoResponsePhoneMax).optional(),
+  "tagline": zod.string().max(deleteBusinessLogoResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(deleteBusinessLogoResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(deleteBusinessLogoResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(deleteBusinessLogoResponseWebsiteMax).optional()
+})
+
+
+/**
+ * PNG or JPEG, at most 5 MB and 4000 pixels on each side. Transparent borders are trimmed from PNGs. SVG is not accepted.
+ * @summary Upload a business logo
+ */
+export const UploadBusinessLogoParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const UploadBusinessLogoBody = zod.object({
+  "file": zod.instanceof(Blob)
+})
+
+export const uploadBusinessLogoResponseAddressMax = 1000;
+
+export const uploadBusinessLogoResponseCountryMax = 2;
+
+export const uploadBusinessLogoResponseDefaultCurrencyMin = 3;
+export const uploadBusinessLogoResponseDefaultCurrencyMax = 3;
+
+export const uploadBusinessLogoResponseDefaultFooterMax = 1000;
+
+export const uploadBusinessLogoResponseDefaultNotesMax = 2000;
+
+export const uploadBusinessLogoResponseDefaultPaymentTermsMin = 0;
+export const uploadBusinessLogoResponseDefaultPaymentTermsMax = 365;
+
+export const uploadBusinessLogoResponseEmailMax = 254;
+
+export const uploadBusinessLogoResponseInvoiceNumberFormatMin = 1;
+export const uploadBusinessLogoResponseInvoiceNumberFormatMax = 60;
+
+export const uploadBusinessLogoResponseInvoicePrefixMax = 20;
+
+export const uploadBusinessLogoResponseLegalNameMax = 200;
+
+export const uploadBusinessLogoResponseNameMin = 1;
+export const uploadBusinessLogoResponseNameMax = 200;
+
+export const uploadBusinessLogoResponsePaymentDetailsItemLabelMax = 60;
+
+export const uploadBusinessLogoResponsePaymentDetailsItemValueMax = 300;
+
+export const uploadBusinessLogoResponsePaymentDetailsMax = 12;
+
+export const uploadBusinessLogoResponsePhoneMax = 50;
+
+export const uploadBusinessLogoResponseTaglineMax = 200;
+
+export const uploadBusinessLogoResponseTaxIdMax = 60;
+
+export const uploadBusinessLogoResponseTaxIdLabelMax = 30;
+
+export const uploadBusinessLogoResponseWebsiteMax = 200;
+
+
+
+export const UploadBusinessLogoResponse = zod.object({
+  "address": zod.string().max(uploadBusinessLogoResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(uploadBusinessLogoResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(uploadBusinessLogoResponseDefaultCurrencyMin).max(uploadBusinessLogoResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(uploadBusinessLogoResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(uploadBusinessLogoResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(uploadBusinessLogoResponseDefaultPaymentTermsMin).max(uploadBusinessLogoResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(uploadBusinessLogoResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(uploadBusinessLogoResponseInvoiceNumberFormatMin).max(uploadBusinessLogoResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(uploadBusinessLogoResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(uploadBusinessLogoResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(uploadBusinessLogoResponseNameMin).max(uploadBusinessLogoResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(uploadBusinessLogoResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(uploadBusinessLogoResponsePaymentDetailsItemValueMax)
+})).max(uploadBusinessLogoResponsePaymentDetailsMax),
+  "phone": zod.string().max(uploadBusinessLogoResponsePhoneMax).optional(),
+  "tagline": zod.string().max(uploadBusinessLogoResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(uploadBusinessLogoResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(uploadBusinessLogoResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(uploadBusinessLogoResponseWebsiteMax).optional()
+})
+
+
+/**
+ * @summary Restore an archived business profile
+ */
+export const UnarchiveBusinessProfileParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const unarchiveBusinessProfileResponseAddressMax = 1000;
+
+export const unarchiveBusinessProfileResponseCountryMax = 2;
+
+export const unarchiveBusinessProfileResponseDefaultCurrencyMin = 3;
+export const unarchiveBusinessProfileResponseDefaultCurrencyMax = 3;
+
+export const unarchiveBusinessProfileResponseDefaultFooterMax = 1000;
+
+export const unarchiveBusinessProfileResponseDefaultNotesMax = 2000;
+
+export const unarchiveBusinessProfileResponseDefaultPaymentTermsMin = 0;
+export const unarchiveBusinessProfileResponseDefaultPaymentTermsMax = 365;
+
+export const unarchiveBusinessProfileResponseEmailMax = 254;
+
+export const unarchiveBusinessProfileResponseInvoiceNumberFormatMin = 1;
+export const unarchiveBusinessProfileResponseInvoiceNumberFormatMax = 60;
+
+export const unarchiveBusinessProfileResponseInvoicePrefixMax = 20;
+
+export const unarchiveBusinessProfileResponseLegalNameMax = 200;
+
+export const unarchiveBusinessProfileResponseNameMin = 1;
+export const unarchiveBusinessProfileResponseNameMax = 200;
+
+export const unarchiveBusinessProfileResponsePaymentDetailsItemLabelMax = 60;
+
+export const unarchiveBusinessProfileResponsePaymentDetailsItemValueMax = 300;
+
+export const unarchiveBusinessProfileResponsePaymentDetailsMax = 12;
+
+export const unarchiveBusinessProfileResponsePhoneMax = 50;
+
+export const unarchiveBusinessProfileResponseTaglineMax = 200;
+
+export const unarchiveBusinessProfileResponseTaxIdMax = 60;
+
+export const unarchiveBusinessProfileResponseTaxIdLabelMax = 30;
+
+export const unarchiveBusinessProfileResponseWebsiteMax = 200;
+
+
+
+export const UnarchiveBusinessProfileResponse = zod.object({
+  "address": zod.string().max(unarchiveBusinessProfileResponseAddressMax).optional().describe('Multi-line, as printed'),
+  "archivedAt": zod.iso.datetime({"offset":true}).optional(),
+  "country": zod.string().max(unarchiveBusinessProfileResponseCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "defaultCurrency": zod.string().min(unarchiveBusinessProfileResponseDefaultCurrencyMin).max(unarchiveBusinessProfileResponseDefaultCurrencyMax).describe('ISO 4217 code'),
+  "defaultFooter": zod.string().max(unarchiveBusinessProfileResponseDefaultFooterMax).optional(),
+  "defaultNotes": zod.string().max(unarchiveBusinessProfileResponseDefaultNotesMax).optional(),
+  "defaultPaymentTerms": zod.int().min(unarchiveBusinessProfileResponseDefaultPaymentTermsMin).max(unarchiveBusinessProfileResponseDefaultPaymentTermsMax).describe('Days until an invoice is due'),
+  "defaultTemplateId": zod.string().describe('A built-in template id'),
+  "email": zod.string().max(unarchiveBusinessProfileResponseEmailMax).optional(),
+  "id": zod.uuid(),
+  "invoiceNumberFormat": zod.string().min(unarchiveBusinessProfileResponseInvoiceNumberFormatMin).max(unarchiveBusinessProfileResponseInvoiceNumberFormatMax).describe('Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)'),
+  "invoicePrefix": zod.string().max(unarchiveBusinessProfileResponseInvoicePrefixMax),
+  "isDefault": zod.boolean(),
+  "legalName": zod.string().max(unarchiveBusinessProfileResponseLegalNameMax).optional(),
+  "logoFileId": zod.uuid().optional(),
+  "logoUrl": zod.string().optional().describe('Where to download the logo, when there is one'),
+  "name": zod.string().min(unarchiveBusinessProfileResponseNameMin).max(unarchiveBusinessProfileResponseNameMax).describe('Name printed on invoices'),
+  "numberExample": zod.string().describe('The number the next invoice issued this year would get'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(unarchiveBusinessProfileResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(unarchiveBusinessProfileResponsePaymentDetailsItemValueMax)
+})).max(unarchiveBusinessProfileResponsePaymentDetailsMax),
+  "phone": zod.string().max(unarchiveBusinessProfileResponsePhoneMax).optional(),
+  "tagline": zod.string().max(unarchiveBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
+  "taxId": zod.string().max(unarchiveBusinessProfileResponseTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(unarchiveBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "website": zod.string().max(unarchiveBusinessProfileResponseWebsiteMax).optional()
+})
+
+
+/**
+ * Sorted by name. Search matches name, contact name and email.
+ * @summary List clients
+ */
+export const listClientsQueryQMax = 200;
+
+export const listClientsQueryArchivedDefault = `exclude`;
+export const listClientsQueryLimitDefault = 50;
+export const listClientsQueryLimitMin = 1;
+export const listClientsQueryLimitMax = 200;
+
+
+
+export const ListClientsQueryParams = zod.object({
+  "q": zod.string().max(listClientsQueryQMax).optional().describe('Search text'),
+  "archived": zod.enum(['exclude', 'include', 'only']).default(listClientsQueryArchivedDefault).describe('Whether to list archived clients'),
+  "cursor": zod.string().optional().describe('nextCursor from the previous page'),
+  "limit": zod.int().min(listClientsQueryLimitMin).max(listClientsQueryLimitMax).default(listClientsQueryLimitDefault)
+})
+
+export const ListClientsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "address": zod.string(),
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "contactName": zod.string(),
+  "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "credit": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Payments not yet applied to invoices, per currency'),
+  "defaultCurrency": zod.string().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string(),
+  "id": zod.string(),
+  "name": zod.string(),
+  "notes": zod.string().describe('Private notes, never printed'),
+  "outstanding": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Still owed on issued invoices, per currency'),
+  "paymentTerms": zod.int().nullable().describe('Days until due; null to use the business profile\'s'),
+  "phone": zod.string(),
+  "taxId": zod.string(),
+  "taxIdLabel": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "nextCursor": zod.string().optional().describe('Pass as cursor to get the next page; absent on the last page')
+})
+
+
+/**
+ * @summary Add a client
+ */
+export const createClientBodyAddressMax = 1000;
+
+export const createClientBodyContactNameMax = 200;
+
+export const createClientBodyCountryMax = 2;
+
+export const createClientBodyDefaultCurrencyMax = 3;
+
+export const createClientBodyEmailMax = 254;
+
+export const createClientBodyNameMax = 200;
+
+export const createClientBodyNotesMax = 5000;
+
+export const createClientBodyPaymentTermsMin = 0;
+export const createClientBodyPaymentTermsMax = 365;
+
+export const createClientBodyPhoneMax = 50;
+
+export const createClientBodyTaxIdMax = 60;
+
+export const createClientBodyTaxIdLabelMax = 30;
+
+
+
+export const CreateClientBody = zod.object({
+  "address": zod.string().max(createClientBodyAddressMax).optional().describe('Multi-line, as printed'),
+  "contactName": zod.string().max(createClientBodyContactNameMax).optional(),
+  "country": zod.string().max(createClientBodyCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "defaultCurrency": zod.string().max(createClientBodyDefaultCurrencyMax).optional().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string().max(createClientBodyEmailMax).optional(),
+  "name": zod.string().max(createClientBodyNameMax).describe('Company or person billed'),
+  "notes": zod.string().max(createClientBodyNotesMax).optional().describe('Private notes, never printed'),
+  "paymentTerms": zod.int().min(createClientBodyPaymentTermsMin).max(createClientBodyPaymentTermsMax).optional().describe('Days until due; empty to use the business profile\'s'),
+  "phone": zod.string().max(createClientBodyPhoneMax).optional(),
+  "taxId": zod.string().max(createClientBodyTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(createClientBodyTaxIdLabelMax).optional().describe('e.g. VAT, GSTIN, EIN')
+})
+
+export const CreateClientResponse = zod.object({
+  "address": zod.string(),
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "contactName": zod.string(),
+  "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "credit": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Payments not yet applied to invoices, per currency'),
+  "defaultCurrency": zod.string().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string(),
+  "id": zod.string(),
+  "invoiceCounts": zod.object({
+  "draft": zod.int(),
+  "issued": zod.int(),
+  "void": zod.int()
+}),
+  "name": zod.string(),
+  "notes": zod.string().describe('Private notes, never printed'),
+  "outstanding": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Still owed on issued invoices, per currency'),
+  "paymentTerms": zod.int().nullable().describe('Days until due; null to use the business profile\'s'),
+  "phone": zod.string(),
+  "taxId": zod.string(),
+  "taxIdLabel": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Validates the file again with the chosen mapping and adds every valid row in one transaction. Rows with problems, and rows with the same name and email as an existing client or an earlier row, are skipped and reported.
+ * @summary Import clients from a CSV file
+ */
+export const CommitClientImportBody = zod.object({
+  "file": zod.string().describe('CSV file, at most 2 MB and 5000 rows'),
+  "mapping": zod.instanceof(Blob).or(zod.string()).optional()
+})
+
+export const commitClientImportResponseSkippedItemClientAddressMax = 1000;
+
+export const commitClientImportResponseSkippedItemClientContactNameMax = 200;
+
+export const commitClientImportResponseSkippedItemClientCountryMax = 2;
+
+export const commitClientImportResponseSkippedItemClientDefaultCurrencyMax = 3;
+
+export const commitClientImportResponseSkippedItemClientEmailMax = 254;
+
+export const commitClientImportResponseSkippedItemClientNameMax = 200;
+
+export const commitClientImportResponseSkippedItemClientNotesMax = 5000;
+
+export const commitClientImportResponseSkippedItemClientPaymentTermsMin = 0;
+export const commitClientImportResponseSkippedItemClientPaymentTermsMax = 365;
+
+export const commitClientImportResponseSkippedItemClientPhoneMax = 50;
+
+export const commitClientImportResponseSkippedItemClientTaxIdMax = 60;
+
+export const commitClientImportResponseSkippedItemClientTaxIdLabelMax = 30;
+
+
+
+export const CommitClientImportResponse = zod.object({
+  "duplicates": zod.int(),
+  "imported": zod.int(),
+  "invalid": zod.int(),
+  "skipped": zod.array(zod.object({
+  "client": zod.object({
+  "address": zod.string().max(commitClientImportResponseSkippedItemClientAddressMax).optional().describe('Multi-line, as printed'),
+  "contactName": zod.string().max(commitClientImportResponseSkippedItemClientContactNameMax).optional(),
+  "country": zod.string().max(commitClientImportResponseSkippedItemClientCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "defaultCurrency": zod.string().max(commitClientImportResponseSkippedItemClientDefaultCurrencyMax).optional().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string().max(commitClientImportResponseSkippedItemClientEmailMax).optional(),
+  "name": zod.string().max(commitClientImportResponseSkippedItemClientNameMax).describe('Company or person billed'),
+  "notes": zod.string().max(commitClientImportResponseSkippedItemClientNotesMax).optional().describe('Private notes, never printed'),
+  "paymentTerms": zod.int().min(commitClientImportResponseSkippedItemClientPaymentTermsMin).max(commitClientImportResponseSkippedItemClientPaymentTermsMax).optional().describe('Days until due; empty to use the business profile\'s'),
+  "phone": zod.string().max(commitClientImportResponseSkippedItemClientPhoneMax).optional(),
+  "taxId": zod.string().max(commitClientImportResponseSkippedItemClientTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(commitClientImportResponseSkippedItemClientTaxIdLabelMax).optional().describe('e.g. VAT, GSTIN, EIN')
+}),
+  "errors": zod.array(zod.object({
+  "field": zod.string(),
+  "message": zod.string()
+})),
+  "row": zod.int(),
+  "status": zod.enum(['ok', 'invalid', 'duplicate'])
+})).describe('Rows that were not imported, and why'),
+  "truncated": zod.boolean()
+})
+
+
+/**
+ * Reads the file, suggests which column holds each field and validates every row (a dry run). Nothing is saved.
+ * @summary Check a CSV file of clients before importing
+ */
+export const PreviewClientImportBody = zod.object({
+  "file": zod.string().describe('CSV file, at most 2 MB and 5000 rows'),
+  "mapping": zod.instanceof(Blob).or(zod.string()).optional()
+})
+
+export const previewClientImportResponseMappingAddressMin = 0;
+
+export const previewClientImportResponseMappingContactNameMin = 0;
+
+export const previewClientImportResponseMappingCountryMin = 0;
+
+export const previewClientImportResponseMappingDefaultCurrencyMin = 0;
+
+export const previewClientImportResponseMappingEmailMin = 0;
+
+export const previewClientImportResponseMappingNameMin = 0;
+
+export const previewClientImportResponseMappingNotesMin = 0;
+
+export const previewClientImportResponseMappingPaymentTermsMin = 0;
+
+export const previewClientImportResponseMappingPhoneMin = 0;
+
+export const previewClientImportResponseMappingTaxIdMin = 0;
+
+export const previewClientImportResponseMappingTaxIdLabelMin = 0;
+
+export const previewClientImportResponseRowsItemClientAddressMax = 1000;
+
+export const previewClientImportResponseRowsItemClientContactNameMax = 200;
+
+export const previewClientImportResponseRowsItemClientCountryMax = 2;
+
+export const previewClientImportResponseRowsItemClientDefaultCurrencyMax = 3;
+
+export const previewClientImportResponseRowsItemClientEmailMax = 254;
+
+export const previewClientImportResponseRowsItemClientNameMax = 200;
+
+export const previewClientImportResponseRowsItemClientNotesMax = 5000;
+
+export const previewClientImportResponseRowsItemClientPaymentTermsMin = 0;
+export const previewClientImportResponseRowsItemClientPaymentTermsMax = 365;
+
+export const previewClientImportResponseRowsItemClientPhoneMax = 50;
+
+export const previewClientImportResponseRowsItemClientTaxIdMax = 60;
+
+export const previewClientImportResponseRowsItemClientTaxIdLabelMax = 30;
+
+export const previewClientImportResponseSuggestedMappingAddressMin = 0;
+
+export const previewClientImportResponseSuggestedMappingContactNameMin = 0;
+
+export const previewClientImportResponseSuggestedMappingCountryMin = 0;
+
+export const previewClientImportResponseSuggestedMappingDefaultCurrencyMin = 0;
+
+export const previewClientImportResponseSuggestedMappingEmailMin = 0;
+
+export const previewClientImportResponseSuggestedMappingNameMin = 0;
+
+export const previewClientImportResponseSuggestedMappingNotesMin = 0;
+
+export const previewClientImportResponseSuggestedMappingPaymentTermsMin = 0;
+
+export const previewClientImportResponseSuggestedMappingPhoneMin = 0;
+
+export const previewClientImportResponseSuggestedMappingTaxIdMin = 0;
+
+export const previewClientImportResponseSuggestedMappingTaxIdLabelMin = 0;
+
+
+
+export const PreviewClientImportResponse = zod.object({
+  "delimiter": zod.string().describe('",", ";" or "tab"'),
+  "headers": zod.array(zod.string()),
+  "mapping": zod.object({
+  "address": zod.int().min(previewClientImportResponseMappingAddressMin).optional(),
+  "contactName": zod.int().min(previewClientImportResponseMappingContactNameMin).optional(),
+  "country": zod.int().min(previewClientImportResponseMappingCountryMin).optional(),
+  "defaultCurrency": zod.int().min(previewClientImportResponseMappingDefaultCurrencyMin).optional(),
+  "email": zod.int().min(previewClientImportResponseMappingEmailMin).optional(),
+  "name": zod.int().min(previewClientImportResponseMappingNameMin).optional(),
+  "notes": zod.int().min(previewClientImportResponseMappingNotesMin).optional(),
+  "paymentTerms": zod.int().min(previewClientImportResponseMappingPaymentTermsMin).optional(),
+  "phone": zod.int().min(previewClientImportResponseMappingPhoneMin).optional(),
+  "taxId": zod.int().min(previewClientImportResponseMappingTaxIdMin).optional(),
+  "taxIdLabel": zod.int().min(previewClientImportResponseMappingTaxIdLabelMin).optional()
+}).describe('The mapping the dry run used'),
+  "mappingErrors": zod.array(zod.object({
+  "field": zod.string(),
+  "message": zod.string()
+})),
+  "rows": zod.array(zod.object({
+  "client": zod.object({
+  "address": zod.string().max(previewClientImportResponseRowsItemClientAddressMax).optional().describe('Multi-line, as printed'),
+  "contactName": zod.string().max(previewClientImportResponseRowsItemClientContactNameMax).optional(),
+  "country": zod.string().max(previewClientImportResponseRowsItemClientCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "defaultCurrency": zod.string().max(previewClientImportResponseRowsItemClientDefaultCurrencyMax).optional().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string().max(previewClientImportResponseRowsItemClientEmailMax).optional(),
+  "name": zod.string().max(previewClientImportResponseRowsItemClientNameMax).describe('Company or person billed'),
+  "notes": zod.string().max(previewClientImportResponseRowsItemClientNotesMax).optional().describe('Private notes, never printed'),
+  "paymentTerms": zod.int().min(previewClientImportResponseRowsItemClientPaymentTermsMin).max(previewClientImportResponseRowsItemClientPaymentTermsMax).optional().describe('Days until due; empty to use the business profile\'s'),
+  "phone": zod.string().max(previewClientImportResponseRowsItemClientPhoneMax).optional(),
+  "taxId": zod.string().max(previewClientImportResponseRowsItemClientTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(previewClientImportResponseRowsItemClientTaxIdLabelMax).optional().describe('e.g. VAT, GSTIN, EIN')
+}),
+  "errors": zod.array(zod.object({
+  "field": zod.string(),
+  "message": zod.string()
+})),
+  "row": zod.int(),
+  "status": zod.enum(['ok', 'invalid', 'duplicate'])
+})).describe('The first rows, and every row that won\'t be imported'),
+  "sampleRows": zod.array(zod.array(zod.string())).describe('The first rows as they are in the file'),
+  "suggestedMapping": zod.object({
+  "address": zod.int().min(previewClientImportResponseSuggestedMappingAddressMin).optional(),
+  "contactName": zod.int().min(previewClientImportResponseSuggestedMappingContactNameMin).optional(),
+  "country": zod.int().min(previewClientImportResponseSuggestedMappingCountryMin).optional(),
+  "defaultCurrency": zod.int().min(previewClientImportResponseSuggestedMappingDefaultCurrencyMin).optional(),
+  "email": zod.int().min(previewClientImportResponseSuggestedMappingEmailMin).optional(),
+  "name": zod.int().min(previewClientImportResponseSuggestedMappingNameMin).optional(),
+  "notes": zod.int().min(previewClientImportResponseSuggestedMappingNotesMin).optional(),
+  "paymentTerms": zod.int().min(previewClientImportResponseSuggestedMappingPaymentTermsMin).optional(),
+  "phone": zod.int().min(previewClientImportResponseSuggestedMappingPhoneMin).optional(),
+  "taxId": zod.int().min(previewClientImportResponseSuggestedMappingTaxIdMin).optional(),
+  "taxIdLabel": zod.int().min(previewClientImportResponseSuggestedMappingTaxIdLabelMin).optional()
+}),
+  "summary": zod.object({
+  "duplicates": zod.int(),
+  "invalid": zod.int(),
+  "total": zod.int(),
+  "valid": zod.int()
+}).describe('Only total is set while the mapping has problems'),
+  "truncated": zod.boolean().describe('True when some rows with problems are left out of rows')
+})
+
+
+/**
+ * Only for clients without invoices or payments. Archive the others.
+ * @summary Delete a client
+ */
+export const DeleteClientParams = zod.object({
+  "id": zod.string()
+})
+
+export const DeleteClientResponse = zod.void()
+
+
+/**
+ * @summary Get a client
+ */
+export const GetClientParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetClientResponse = zod.object({
+  "address": zod.string(),
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "contactName": zod.string(),
+  "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "credit": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Payments not yet applied to invoices, per currency'),
+  "defaultCurrency": zod.string().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string(),
+  "id": zod.string(),
+  "invoiceCounts": zod.object({
+  "draft": zod.int(),
+  "issued": zod.int(),
+  "void": zod.int()
+}),
+  "name": zod.string(),
+  "notes": zod.string().describe('Private notes, never printed'),
+  "outstanding": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Still owed on issued invoices, per currency'),
+  "paymentTerms": zod.int().nullable().describe('Days until due; null to use the business profile\'s'),
+  "phone": zod.string(),
+  "taxId": zod.string(),
+  "taxIdLabel": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Replaces every field. Invoices already issued keep the details they were issued with.
+ * @summary Update a client
+ */
+export const UpdateClientParams = zod.object({
+  "id": zod.string()
+})
+
+export const updateClientBodyAddressMax = 1000;
+
+export const updateClientBodyContactNameMax = 200;
+
+export const updateClientBodyCountryMax = 2;
+
+export const updateClientBodyDefaultCurrencyMax = 3;
+
+export const updateClientBodyEmailMax = 254;
+
+export const updateClientBodyNameMax = 200;
+
+export const updateClientBodyNotesMax = 5000;
+
+export const updateClientBodyPaymentTermsMin = 0;
+export const updateClientBodyPaymentTermsMax = 365;
+
+export const updateClientBodyPhoneMax = 50;
+
+export const updateClientBodyTaxIdMax = 60;
+
+export const updateClientBodyTaxIdLabelMax = 30;
+
+
+
+export const UpdateClientBody = zod.object({
+  "address": zod.string().max(updateClientBodyAddressMax).optional().describe('Multi-line, as printed'),
+  "contactName": zod.string().max(updateClientBodyContactNameMax).optional(),
+  "country": zod.string().max(updateClientBodyCountryMax).optional().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "defaultCurrency": zod.string().max(updateClientBodyDefaultCurrencyMax).optional().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string().max(updateClientBodyEmailMax).optional(),
+  "name": zod.string().max(updateClientBodyNameMax).describe('Company or person billed'),
+  "notes": zod.string().max(updateClientBodyNotesMax).optional().describe('Private notes, never printed'),
+  "paymentTerms": zod.int().min(updateClientBodyPaymentTermsMin).max(updateClientBodyPaymentTermsMax).optional().describe('Days until due; empty to use the business profile\'s'),
+  "phone": zod.string().max(updateClientBodyPhoneMax).optional(),
+  "taxId": zod.string().max(updateClientBodyTaxIdMax).optional(),
+  "taxIdLabel": zod.string().max(updateClientBodyTaxIdLabelMax).optional().describe('e.g. VAT, GSTIN, EIN')
+})
+
+export const UpdateClientResponse = zod.object({
+  "address": zod.string(),
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "contactName": zod.string(),
+  "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "credit": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Payments not yet applied to invoices, per currency'),
+  "defaultCurrency": zod.string().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string(),
+  "id": zod.string(),
+  "invoiceCounts": zod.object({
+  "draft": zod.int(),
+  "issued": zod.int(),
+  "void": zod.int()
+}),
+  "name": zod.string(),
+  "notes": zod.string().describe('Private notes, never printed'),
+  "outstanding": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Still owed on issued invoices, per currency'),
+  "paymentTerms": zod.int().nullable().describe('Days until due; null to use the business profile\'s'),
+  "phone": zod.string(),
+  "taxId": zod.string(),
+  "taxIdLabel": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Applies the client's credit in the invoice's currency, drawing from the oldest payments first.
+ * @summary Apply client credit to an invoice
+ */
+export const ApplyClientCreditParams = zod.object({
+  "id": zod.string().describe('Client ID')
+})
+
+export const ApplyClientCreditBody = zod.object({
+  "amount": zod.string().optional().describe('Decimal string. Leave out to apply as much credit as the invoice can take.'),
+  "invoiceId": zod.string()
+})
+
+export const ApplyClientCreditResponse = zod.object({
+  "allocations": zod.array(zod.object({
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "invoiceId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "invoiceStatus": zod.enum(['draft', 'issued', 'void']),
+  "paymentId": zod.string(),
+  "released": zod.boolean().describe('The payment was voided, so this no longer counts towards the invoice')
+})).describe('One per payment the credit was drawn from, oldest first'),
+  "amountPaid": zod.string(),
+  "applied": zod.string().describe('Total credit applied'),
+  "balance": zod.string().describe('Left to pay on the invoice'),
+  "currency": zod.string(),
+  "invoiceId": zod.string(),
+  "remainingCredit": zod.string().describe('The client\'s credit in this currency afterwards')
+})
+
+
+/**
+ * Hides the client from lists and pickers. Their invoices and payments are kept.
+ * @summary Archive a client
+ */
+export const ArchiveClientParams = zod.object({
+  "id": zod.string()
+})
+
+export const ArchiveClientResponse = zod.object({
+  "address": zod.string(),
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "contactName": zod.string(),
+  "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "credit": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Payments not yet applied to invoices, per currency'),
+  "defaultCurrency": zod.string().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string(),
+  "id": zod.string(),
+  "invoiceCounts": zod.object({
+  "draft": zod.int(),
+  "issued": zod.int(),
+  "void": zod.int()
+}),
+  "name": zod.string(),
+  "notes": zod.string().describe('Private notes, never printed'),
+  "outstanding": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Still owed on issued invoices, per currency'),
+  "paymentTerms": zod.int().nullable().describe('Days until due; null to use the business profile\'s'),
+  "phone": zod.string(),
+  "taxId": zod.string(),
+  "taxIdLabel": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary A client's credit per currency
+ */
+export const GetClientCreditParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetClientCreditResponse = zod.object({
+  "clientId": zod.string(),
+  "credits": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string(),
+  "payments": zod.array(zod.object({
+  "amount": zod.string(),
+  "method": zod.string(),
+  "paymentId": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "unallocated": zod.string().describe('Credit left on this payment')
+})).describe('Payments the credit comes from, oldest first (the order it is applied in)')
+}))
+})
+
+
+/**
+ * @summary Restore an archived client
+ */
+export const UnarchiveClientParams = zod.object({
+  "id": zod.string()
+})
+
+export const UnarchiveClientResponse = zod.object({
+  "address": zod.string(),
+  "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "contactName": zod.string(),
+  "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "credit": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Payments not yet applied to invoices, per currency'),
+  "defaultCurrency": zod.string().describe('ISO 4217 code, or empty to use the business profile\'s'),
+  "email": zod.string(),
+  "id": zod.string(),
+  "invoiceCounts": zod.object({
+  "draft": zod.int(),
+  "issued": zod.int(),
+  "void": zod.int()
+}),
+  "name": zod.string(),
+  "notes": zod.string().describe('Private notes, never printed'),
+  "outstanding": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('Still owed on issued invoices, per currency'),
+  "paymentTerms": zod.int().nullable().describe('Days until due; null to use the business profile\'s'),
+  "phone": zod.string(),
+  "taxId": zod.string(),
+  "taxIdLabel": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Countries that can be printed in addresses
+ */
+export const ListCountriesResponseItem = zod.object({
+  "code": zod.string().describe('ISO 3166-1 alpha-2'),
+  "name": zod.string()
+})
+export const ListCountriesResponse = zod.array(ListCountriesResponseItem)
+
+
+/**
  * @summary Supported currencies
  */
 export const ListCurrenciesResponseItem = zod.object({
@@ -126,6 +1757,7 @@ export const designPDFBodySpecVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A
 export const designPDFBodyVariantDefault = `default`;
 
 export const DesignPDFBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Business profile to show; defaults to the default profile'),
   "sample": zod.enum(['short', 'long']).default(designPDFBodySampleDefault).describe('Built-in sample document to render with'),
   "spec": zod.object({
   "components": zod.record(zod.string(), zod.object({
@@ -330,6 +1962,7 @@ export const previewDesignBodySpecVariantsDarkColorsTextRegExp = new RegExp('^#[
 export const previewDesignBodyVariantDefault = `default`;
 
 export const PreviewDesignBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Business profile to show; defaults to the default profile'),
   "sample": zod.enum(['short', 'long']).default(previewDesignBodySampleDefault).describe('Built-in sample document to render with'),
   "spec": zod.object({
   "components": zod.record(zod.string(), zod.object({
@@ -424,6 +2057,10 @@ export const PreviewDesignBody = zod.object({
 })
 
 export const PreviewDesignResponse = zod.object({
+  "business": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string()
+}).optional().describe('The business profile shown; absent when the sample business is shown'),
   "elements": zod.array(zod.object({
   "height": zod.number(),
   "id": zod.string(),
@@ -472,20 +2109,247 @@ export const GetDesignRegistryResponse = zod.object({
 
 
 /**
- * @summary List built-in templates
+ * @summary List templates: built-in ones first, then your saved ones by name
  */
 export const ListTemplatesResponseItem = zod.object({
+  "basedOn": zod.string().optional().describe('Saved templates: the built-in template it started from'),
+  "builtin": zod.boolean().describe('Built-in templates can\'t be changed; save a copy instead'),
   "description": zod.string(),
   "hasDark": zod.boolean().describe('Whether the design has a dark variant'),
   "id": zod.string(),
   "name": zod.string(),
-  "pageSize": zod.enum(['a4', 'letter'])
+  "pageSize": zod.enum(['a4', 'letter']),
+  "version": zod.int().describe('Saved templates: how many times it has been saved')
 })
 export const ListTemplatesResponse = zod.array(ListTemplatesResponseItem)
 
 
 /**
- * @summary Get a built-in template's design spec
+ * Usually a built-in template with your changes. The spec's id and name are set by the server.
+ * @summary Save a design as a new template
+ */
+export const createTemplateBodyNameMax = 80;
+
+export const createTemplateBodySpecDecorationsItemAngleMin = -360;
+export const createTemplateBodySpecDecorationsItemAngleMax = 360;
+
+export const createTemplateBodySpecDecorationsItemHMin = 0;
+export const createTemplateBodySpecDecorationsItemHMax = 400;
+
+export const createTemplateBodySpecDecorationsItemOpacityMin = 0;
+export const createTemplateBodySpecDecorationsItemOpacityMax = 1;
+
+export const createTemplateBodySpecDecorationsItemThicknessMin = 0;
+export const createTemplateBodySpecDecorationsItemThicknessMax = 20;
+
+export const createTemplateBodySpecDecorationsItemWMin = 0;
+export const createTemplateBodySpecDecorationsItemWMax = 400;
+
+export const createTemplateBodySpecDecorationsItemXMin = -50;
+export const createTemplateBodySpecDecorationsItemXMax = 300;
+
+export const createTemplateBodySpecDecorationsItemYMin = -50;
+export const createTemplateBodySpecDecorationsItemYMax = 350;
+
+export const createTemplateBodySpecDecorationsMax = 40;
+
+export const createTemplateBodySpecDescriptionMax = 300;
+
+export const createTemplateBodySpecIdMax = 64;
+
+
+export const createTemplateBodySpecIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const createTemplateBodySpecLayoutColumnsMin = 1;
+export const createTemplateBodySpecLayoutColumnsMax = 12;
+
+export const createTemplateBodySpecLayoutGutterMin = 0;
+export const createTemplateBodySpecLayoutGutterMax = 20;
+
+export const createTemplateBodySpecLayoutRowsItemCellsItemComponentsMin = 1;
+export const createTemplateBodySpecLayoutRowsItemCellsItemComponentsMax = 12;
+
+export const createTemplateBodySpecLayoutRowsItemCellsItemGapMin = 0;
+export const createTemplateBodySpecLayoutRowsItemCellsItemGapMax = 40;
+
+export const createTemplateBodySpecLayoutRowsItemCellsItemOffsetMin = 0;
+export const createTemplateBodySpecLayoutRowsItemCellsItemOffsetMax = 11;
+
+export const createTemplateBodySpecLayoutRowsItemCellsItemSpanMin = 1;
+export const createTemplateBodySpecLayoutRowsItemCellsItemSpanMax = 12;
+
+export const createTemplateBodySpecLayoutRowsItemCellsMin = 1;
+export const createTemplateBodySpecLayoutRowsItemCellsMax = 12;
+
+export const createTemplateBodySpecLayoutRowsItemGapMin = 0;
+export const createTemplateBodySpecLayoutRowsItemGapMax = 60;
+
+export const createTemplateBodySpecLayoutRowsMin = 1;
+export const createTemplateBodySpecLayoutRowsMax = 30;
+
+export const createTemplateBodySpecNameMin = 1;
+export const createTemplateBodySpecNameMax = 80;
+
+export const createTemplateBodySpecPageMarginsBottomMin = 5;
+export const createTemplateBodySpecPageMarginsBottomMax = 60;
+
+export const createTemplateBodySpecPageMarginsLeftMin = 5;
+export const createTemplateBodySpecPageMarginsLeftMax = 60;
+
+export const createTemplateBodySpecPageMarginsRightMin = 5;
+export const createTemplateBodySpecPageMarginsRightMax = 60;
+
+export const createTemplateBodySpecPageMarginsTopMin = 5;
+export const createTemplateBodySpecPageMarginsTopMax = 60;
+
+export const createTemplateBodySpecThemeColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecThemeColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecThemeColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecThemeColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecThemeColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecThemeColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecThemeColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecThemeRuleWeightMin = 0.25;
+export const createTemplateBodySpecThemeRuleWeightMax = 3;
+
+export const createTemplateBodySpecThemeTypeBaseMin = 7;
+export const createTemplateBodySpecThemeTypeBaseMax = 14;
+
+export const createTemplateBodySpecThemeTypeDisplayMin = 20;
+export const createTemplateBodySpecThemeTypeDisplayMax = 120;
+
+export const createTemplateBodySpecThemeTypeLeadingMin = 0.3;
+export const createTemplateBodySpecThemeTypeLeadingMax = 1.2;
+
+export const createTemplateBodySpecThemeTypeScaleMin = 1.05;
+export const createTemplateBodySpecThemeTypeScaleMax = 1.6;
+
+export const createTemplateBodySpecVariantsDarkColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecVariantsDarkColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecVariantsDarkColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecVariantsDarkColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecVariantsDarkColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecVariantsDarkColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createTemplateBodySpecVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const CreateTemplateBody = zod.object({
+  "name": zod.string().max(createTemplateBodyNameMax).describe('The name shown in template lists'),
+  "spec": zod.object({
+  "components": zod.record(zod.string(), zod.object({
+  "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "type": zod.string().describe('Component type from the registry'),
+  "variant": zod.string().optional(),
+  "visible": zod.boolean().optional()
+})).describe('Components by id; ids are referenced from layout cells'),
+  "decorations": zod.array(zod.object({
+  "angle": zod.number().min(createTemplateBodySpecDecorationsItemAngleMin).max(createTemplateBodySpecDecorationsItemAngleMax).optional(),
+  "fill": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "h": zod.number().min(createTemplateBodySpecDecorationsItemHMin).max(createTemplateBodySpecDecorationsItemHMax).optional(),
+  "opacity": zod.number().min(createTemplateBodySpecDecorationsItemOpacityMin).max(createTemplateBodySpecDecorationsItemOpacityMax).optional(),
+  "pages": zod.enum(['all', 'first']).optional(),
+  "stroke": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "thickness": zod.number().min(createTemplateBodySpecDecorationsItemThicknessMin).max(createTemplateBodySpecDecorationsItemThicknessMax).optional(),
+  "type": zod.enum(['rect', 'circle', 'line']),
+  "w": zod.number().min(createTemplateBodySpecDecorationsItemWMin).max(createTemplateBodySpecDecorationsItemWMax).optional(),
+  "x": zod.number().min(createTemplateBodySpecDecorationsItemXMin).max(createTemplateBodySpecDecorationsItemXMax).describe('Millimetres from the page\'s left edge'),
+  "y": zod.number().min(createTemplateBodySpecDecorationsItemYMin).max(createTemplateBodySpecDecorationsItemYMax).describe('Millimetres from the page\'s top edge')
+})).max(createTemplateBodySpecDecorationsMax).optional().describe('Background shapes drawn behind content'),
+  "description": zod.string().max(createTemplateBodySpecDescriptionMax).optional(),
+  "id": zod.string().max(createTemplateBodySpecIdMax).regex(createTemplateBodySpecIdRegExp).optional(),
+  "layout": zod.object({
+  "columns": zod.int().min(createTemplateBodySpecLayoutColumnsMin).max(createTemplateBodySpecLayoutColumnsMax),
+  "gutter": zod.number().min(createTemplateBodySpecLayoutGutterMin).max(createTemplateBodySpecLayoutGutterMax).describe('Millimetres between columns'),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.object({
+  "align": zod.enum(['top', 'bottom']).optional(),
+  "components": zod.array(zod.string()).min(createTemplateBodySpecLayoutRowsItemCellsItemComponentsMin).max(createTemplateBodySpecLayoutRowsItemCellsItemComponentsMax).describe('Component ids stacked top to bottom'),
+  "gap": zod.number().min(createTemplateBodySpecLayoutRowsItemCellsItemGapMin).max(createTemplateBodySpecLayoutRowsItemCellsItemGapMax).optional().describe('Millimetres between stacked components'),
+  "offset": zod.int().min(createTemplateBodySpecLayoutRowsItemCellsItemOffsetMin).max(createTemplateBodySpecLayoutRowsItemCellsItemOffsetMax).optional().describe('Empty columns before this cell'),
+  "span": zod.int().min(createTemplateBodySpecLayoutRowsItemCellsItemSpanMin).max(createTemplateBodySpecLayoutRowsItemCellsItemSpanMax)
+})).min(createTemplateBodySpecLayoutRowsItemCellsMin).max(createTemplateBodySpecLayoutRowsItemCellsMax),
+  "gap": zod.number().min(createTemplateBodySpecLayoutRowsItemGapMin).max(createTemplateBodySpecLayoutRowsItemGapMax).optional().describe('Millimetres above this row')
+})).min(createTemplateBodySpecLayoutRowsMin).max(createTemplateBodySpecLayoutRowsMax)
+}),
+  "name": zod.string().min(createTemplateBodySpecNameMin).max(createTemplateBodySpecNameMax),
+  "page": zod.object({
+  "footer": zod.object({
+  "pageNumbers": zod.boolean().describe('Show \'Page n of total\' when there is more than one page')
+}).optional(),
+  "margins": zod.object({
+  "bottom": zod.number().min(createTemplateBodySpecPageMarginsBottomMin).max(createTemplateBodySpecPageMarginsBottomMax),
+  "left": zod.number().min(createTemplateBodySpecPageMarginsLeftMin).max(createTemplateBodySpecPageMarginsLeftMax),
+  "right": zod.number().min(createTemplateBodySpecPageMarginsRightMin).max(createTemplateBodySpecPageMarginsRightMax),
+  "top": zod.number().min(createTemplateBodySpecPageMarginsTopMin).max(createTemplateBodySpecPageMarginsTopMax)
+}).describe('Millimetres'),
+  "size": zod.enum(['a4', 'letter'])
+}),
+  "specVersion": zod.literal(1).describe('Spec format version'),
+  "theme": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(createTemplateBodySpecThemeColorsAccentRegExp),
+  "background": zod.string().regex(createTemplateBodySpecThemeColorsBackgroundRegExp),
+  "muted": zod.string().regex(createTemplateBodySpecThemeColorsMutedRegExp),
+  "onAccent": zod.string().regex(createTemplateBodySpecThemeColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(createTemplateBodySpecThemeColorsRuleRegExp),
+  "surface": zod.string().regex(createTemplateBodySpecThemeColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(createTemplateBodySpecThemeColorsTextRegExp)
+}),
+  "fonts": zod.object({
+  "body": zod.string().describe('A bundled font family'),
+  "heading": zod.string().describe('A bundled font family'),
+  "mono": zod.string().describe('A bundled font family'),
+  "numbers": zod.enum(['body', 'mono']).optional().describe('Font used for amounts and figures')
+}),
+  "ruleWeight": zod.number().min(createTemplateBodySpecThemeRuleWeightMin).max(createTemplateBodySpecThemeRuleWeightMax).describe('Base rule thickness in points'),
+  "type": zod.object({
+  "base": zod.number().min(createTemplateBodySpecThemeTypeBaseMin).max(createTemplateBodySpecThemeTypeBaseMax).describe('Body size in points'),
+  "display": zod.number().min(createTemplateBodySpecThemeTypeDisplayMin).max(createTemplateBodySpecThemeTypeDisplayMax).optional().describe('Display heading size in points'),
+  "headingWeight": zod.enum(['regular', 'bold']).optional(),
+  "leading": zod.number().min(createTemplateBodySpecThemeTypeLeadingMin).max(createTemplateBodySpecThemeTypeLeadingMax).optional().describe('Line spacing in em'),
+  "scale": zod.number().min(createTemplateBodySpecThemeTypeScaleMin).max(createTemplateBodySpecThemeTypeScaleMax).describe('Ratio between heading sizes')
+})
+}),
+  "variants": zod.object({
+  "dark": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(createTemplateBodySpecVariantsDarkColorsAccentRegExp),
+  "background": zod.string().regex(createTemplateBodySpecVariantsDarkColorsBackgroundRegExp),
+  "muted": zod.string().regex(createTemplateBodySpecVariantsDarkColorsMutedRegExp),
+  "onAccent": zod.string().regex(createTemplateBodySpecVariantsDarkColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(createTemplateBodySpecVariantsDarkColorsRuleRegExp),
+  "surface": zod.string().regex(createTemplateBodySpecVariantsDarkColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(createTemplateBodySpecVariantsDarkColorsTextRegExp)
+})
+}).optional()
+}).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+})
+})
+
+export const CreateTemplateResponse = zod.object({
+  "basedOn": zod.string().optional().describe('Saved templates: the built-in template it started from'),
+  "builtin": zod.boolean().describe('Built-in templates can\'t be changed; save a copy instead'),
+  "description": zod.string(),
+  "hasDark": zod.boolean().describe('Whether the design has a dark variant'),
+  "id": zod.string(),
+  "name": zod.string(),
+  "pageSize": zod.enum(['a4', 'letter']),
+  "version": zod.int().describe('Saved templates: how many times it has been saved')
+})
+
+
+/**
+ * Drafts that use it keep it until you pick another; issued invoices are unaffected.
+ * @summary Remove one of your templates from the lists
+ */
+export const DeleteTemplateParams = zod.object({
+  "id": zod.string()
+})
+
+export const DeleteTemplateResponse = zod.void()
+
+
+/**
+ * @summary Get a template's current design spec
  */
 export const GetTemplateParams = zod.object({
   "id": zod.string()
@@ -681,6 +2545,223 @@ export const GetTemplateResponse = zod.object({
 })
 }).optional()
 }).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+})
+
+
+/**
+ * Invoices already issued keep the design they were issued with.
+ * @summary Save a new version of one of your templates
+ */
+export const SaveTemplateParams = zod.object({
+  "id": zod.string()
+})
+
+export const saveTemplateBodyNameMax = 80;
+
+export const saveTemplateBodySpecDecorationsItemAngleMin = -360;
+export const saveTemplateBodySpecDecorationsItemAngleMax = 360;
+
+export const saveTemplateBodySpecDecorationsItemHMin = 0;
+export const saveTemplateBodySpecDecorationsItemHMax = 400;
+
+export const saveTemplateBodySpecDecorationsItemOpacityMin = 0;
+export const saveTemplateBodySpecDecorationsItemOpacityMax = 1;
+
+export const saveTemplateBodySpecDecorationsItemThicknessMin = 0;
+export const saveTemplateBodySpecDecorationsItemThicknessMax = 20;
+
+export const saveTemplateBodySpecDecorationsItemWMin = 0;
+export const saveTemplateBodySpecDecorationsItemWMax = 400;
+
+export const saveTemplateBodySpecDecorationsItemXMin = -50;
+export const saveTemplateBodySpecDecorationsItemXMax = 300;
+
+export const saveTemplateBodySpecDecorationsItemYMin = -50;
+export const saveTemplateBodySpecDecorationsItemYMax = 350;
+
+export const saveTemplateBodySpecDecorationsMax = 40;
+
+export const saveTemplateBodySpecDescriptionMax = 300;
+
+export const saveTemplateBodySpecIdMax = 64;
+
+
+export const saveTemplateBodySpecIdRegExp = new RegExp('^[a-z0-9-]+$');
+export const saveTemplateBodySpecLayoutColumnsMin = 1;
+export const saveTemplateBodySpecLayoutColumnsMax = 12;
+
+export const saveTemplateBodySpecLayoutGutterMin = 0;
+export const saveTemplateBodySpecLayoutGutterMax = 20;
+
+export const saveTemplateBodySpecLayoutRowsItemCellsItemComponentsMin = 1;
+export const saveTemplateBodySpecLayoutRowsItemCellsItemComponentsMax = 12;
+
+export const saveTemplateBodySpecLayoutRowsItemCellsItemGapMin = 0;
+export const saveTemplateBodySpecLayoutRowsItemCellsItemGapMax = 40;
+
+export const saveTemplateBodySpecLayoutRowsItemCellsItemOffsetMin = 0;
+export const saveTemplateBodySpecLayoutRowsItemCellsItemOffsetMax = 11;
+
+export const saveTemplateBodySpecLayoutRowsItemCellsItemSpanMin = 1;
+export const saveTemplateBodySpecLayoutRowsItemCellsItemSpanMax = 12;
+
+export const saveTemplateBodySpecLayoutRowsItemCellsMin = 1;
+export const saveTemplateBodySpecLayoutRowsItemCellsMax = 12;
+
+export const saveTemplateBodySpecLayoutRowsItemGapMin = 0;
+export const saveTemplateBodySpecLayoutRowsItemGapMax = 60;
+
+export const saveTemplateBodySpecLayoutRowsMin = 1;
+export const saveTemplateBodySpecLayoutRowsMax = 30;
+
+export const saveTemplateBodySpecNameMin = 1;
+export const saveTemplateBodySpecNameMax = 80;
+
+export const saveTemplateBodySpecPageMarginsBottomMin = 5;
+export const saveTemplateBodySpecPageMarginsBottomMax = 60;
+
+export const saveTemplateBodySpecPageMarginsLeftMin = 5;
+export const saveTemplateBodySpecPageMarginsLeftMax = 60;
+
+export const saveTemplateBodySpecPageMarginsRightMin = 5;
+export const saveTemplateBodySpecPageMarginsRightMax = 60;
+
+export const saveTemplateBodySpecPageMarginsTopMin = 5;
+export const saveTemplateBodySpecPageMarginsTopMax = 60;
+
+export const saveTemplateBodySpecThemeColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecThemeColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecThemeColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecThemeColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecThemeColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecThemeColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecThemeColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecThemeRuleWeightMin = 0.25;
+export const saveTemplateBodySpecThemeRuleWeightMax = 3;
+
+export const saveTemplateBodySpecThemeTypeBaseMin = 7;
+export const saveTemplateBodySpecThemeTypeBaseMax = 14;
+
+export const saveTemplateBodySpecThemeTypeDisplayMin = 20;
+export const saveTemplateBodySpecThemeTypeDisplayMax = 120;
+
+export const saveTemplateBodySpecThemeTypeLeadingMin = 0.3;
+export const saveTemplateBodySpecThemeTypeLeadingMax = 1.2;
+
+export const saveTemplateBodySpecThemeTypeScaleMin = 1.05;
+export const saveTemplateBodySpecThemeTypeScaleMax = 1.6;
+
+export const saveTemplateBodySpecVariantsDarkColorsAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecVariantsDarkColorsBackgroundRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecVariantsDarkColorsMutedRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecVariantsDarkColorsOnAccentRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecVariantsDarkColorsRuleRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecVariantsDarkColorsSurfaceRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const saveTemplateBodySpecVariantsDarkColorsTextRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const SaveTemplateBody = zod.object({
+  "name": zod.string().max(saveTemplateBodyNameMax).describe('The name shown in template lists'),
+  "spec": zod.object({
+  "components": zod.record(zod.string(), zod.object({
+  "props": zod.record(zod.string(), zod.unknown()).optional(),
+  "type": zod.string().describe('Component type from the registry'),
+  "variant": zod.string().optional(),
+  "visible": zod.boolean().optional()
+})).describe('Components by id; ids are referenced from layout cells'),
+  "decorations": zod.array(zod.object({
+  "angle": zod.number().min(saveTemplateBodySpecDecorationsItemAngleMin).max(saveTemplateBodySpecDecorationsItemAngleMax).optional(),
+  "fill": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "h": zod.number().min(saveTemplateBodySpecDecorationsItemHMin).max(saveTemplateBodySpecDecorationsItemHMax).optional(),
+  "opacity": zod.number().min(saveTemplateBodySpecDecorationsItemOpacityMin).max(saveTemplateBodySpecDecorationsItemOpacityMax).optional(),
+  "pages": zod.enum(['all', 'first']).optional(),
+  "stroke": zod.string().optional().describe('Colour token name or #RRGGBB'),
+  "thickness": zod.number().min(saveTemplateBodySpecDecorationsItemThicknessMin).max(saveTemplateBodySpecDecorationsItemThicknessMax).optional(),
+  "type": zod.enum(['rect', 'circle', 'line']),
+  "w": zod.number().min(saveTemplateBodySpecDecorationsItemWMin).max(saveTemplateBodySpecDecorationsItemWMax).optional(),
+  "x": zod.number().min(saveTemplateBodySpecDecorationsItemXMin).max(saveTemplateBodySpecDecorationsItemXMax).describe('Millimetres from the page\'s left edge'),
+  "y": zod.number().min(saveTemplateBodySpecDecorationsItemYMin).max(saveTemplateBodySpecDecorationsItemYMax).describe('Millimetres from the page\'s top edge')
+})).max(saveTemplateBodySpecDecorationsMax).optional().describe('Background shapes drawn behind content'),
+  "description": zod.string().max(saveTemplateBodySpecDescriptionMax).optional(),
+  "id": zod.string().max(saveTemplateBodySpecIdMax).regex(saveTemplateBodySpecIdRegExp).optional(),
+  "layout": zod.object({
+  "columns": zod.int().min(saveTemplateBodySpecLayoutColumnsMin).max(saveTemplateBodySpecLayoutColumnsMax),
+  "gutter": zod.number().min(saveTemplateBodySpecLayoutGutterMin).max(saveTemplateBodySpecLayoutGutterMax).describe('Millimetres between columns'),
+  "rows": zod.array(zod.object({
+  "cells": zod.array(zod.object({
+  "align": zod.enum(['top', 'bottom']).optional(),
+  "components": zod.array(zod.string()).min(saveTemplateBodySpecLayoutRowsItemCellsItemComponentsMin).max(saveTemplateBodySpecLayoutRowsItemCellsItemComponentsMax).describe('Component ids stacked top to bottom'),
+  "gap": zod.number().min(saveTemplateBodySpecLayoutRowsItemCellsItemGapMin).max(saveTemplateBodySpecLayoutRowsItemCellsItemGapMax).optional().describe('Millimetres between stacked components'),
+  "offset": zod.int().min(saveTemplateBodySpecLayoutRowsItemCellsItemOffsetMin).max(saveTemplateBodySpecLayoutRowsItemCellsItemOffsetMax).optional().describe('Empty columns before this cell'),
+  "span": zod.int().min(saveTemplateBodySpecLayoutRowsItemCellsItemSpanMin).max(saveTemplateBodySpecLayoutRowsItemCellsItemSpanMax)
+})).min(saveTemplateBodySpecLayoutRowsItemCellsMin).max(saveTemplateBodySpecLayoutRowsItemCellsMax),
+  "gap": zod.number().min(saveTemplateBodySpecLayoutRowsItemGapMin).max(saveTemplateBodySpecLayoutRowsItemGapMax).optional().describe('Millimetres above this row')
+})).min(saveTemplateBodySpecLayoutRowsMin).max(saveTemplateBodySpecLayoutRowsMax)
+}),
+  "name": zod.string().min(saveTemplateBodySpecNameMin).max(saveTemplateBodySpecNameMax),
+  "page": zod.object({
+  "footer": zod.object({
+  "pageNumbers": zod.boolean().describe('Show \'Page n of total\' when there is more than one page')
+}).optional(),
+  "margins": zod.object({
+  "bottom": zod.number().min(saveTemplateBodySpecPageMarginsBottomMin).max(saveTemplateBodySpecPageMarginsBottomMax),
+  "left": zod.number().min(saveTemplateBodySpecPageMarginsLeftMin).max(saveTemplateBodySpecPageMarginsLeftMax),
+  "right": zod.number().min(saveTemplateBodySpecPageMarginsRightMin).max(saveTemplateBodySpecPageMarginsRightMax),
+  "top": zod.number().min(saveTemplateBodySpecPageMarginsTopMin).max(saveTemplateBodySpecPageMarginsTopMax)
+}).describe('Millimetres'),
+  "size": zod.enum(['a4', 'letter'])
+}),
+  "specVersion": zod.literal(1).describe('Spec format version'),
+  "theme": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(saveTemplateBodySpecThemeColorsAccentRegExp),
+  "background": zod.string().regex(saveTemplateBodySpecThemeColorsBackgroundRegExp),
+  "muted": zod.string().regex(saveTemplateBodySpecThemeColorsMutedRegExp),
+  "onAccent": zod.string().regex(saveTemplateBodySpecThemeColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(saveTemplateBodySpecThemeColorsRuleRegExp),
+  "surface": zod.string().regex(saveTemplateBodySpecThemeColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(saveTemplateBodySpecThemeColorsTextRegExp)
+}),
+  "fonts": zod.object({
+  "body": zod.string().describe('A bundled font family'),
+  "heading": zod.string().describe('A bundled font family'),
+  "mono": zod.string().describe('A bundled font family'),
+  "numbers": zod.enum(['body', 'mono']).optional().describe('Font used for amounts and figures')
+}),
+  "ruleWeight": zod.number().min(saveTemplateBodySpecThemeRuleWeightMin).max(saveTemplateBodySpecThemeRuleWeightMax).describe('Base rule thickness in points'),
+  "type": zod.object({
+  "base": zod.number().min(saveTemplateBodySpecThemeTypeBaseMin).max(saveTemplateBodySpecThemeTypeBaseMax).describe('Body size in points'),
+  "display": zod.number().min(saveTemplateBodySpecThemeTypeDisplayMin).max(saveTemplateBodySpecThemeTypeDisplayMax).optional().describe('Display heading size in points'),
+  "headingWeight": zod.enum(['regular', 'bold']).optional(),
+  "leading": zod.number().min(saveTemplateBodySpecThemeTypeLeadingMin).max(saveTemplateBodySpecThemeTypeLeadingMax).optional().describe('Line spacing in em'),
+  "scale": zod.number().min(saveTemplateBodySpecThemeTypeScaleMin).max(saveTemplateBodySpecThemeTypeScaleMax).describe('Ratio between heading sizes')
+})
+}),
+  "variants": zod.object({
+  "dark": zod.object({
+  "colors": zod.object({
+  "accent": zod.string().regex(saveTemplateBodySpecVariantsDarkColorsAccentRegExp),
+  "background": zod.string().regex(saveTemplateBodySpecVariantsDarkColorsBackgroundRegExp),
+  "muted": zod.string().regex(saveTemplateBodySpecVariantsDarkColorsMutedRegExp),
+  "onAccent": zod.string().regex(saveTemplateBodySpecVariantsDarkColorsOnAccentRegExp).describe('Text drawn on the accent colour'),
+  "rule": zod.string().regex(saveTemplateBodySpecVariantsDarkColorsRuleRegExp),
+  "surface": zod.string().regex(saveTemplateBodySpecVariantsDarkColorsSurfaceRegExp).describe('Tinted backgrounds such as boxes and stripes'),
+  "text": zod.string().regex(saveTemplateBodySpecVariantsDarkColorsTextRegExp)
+})
+}).optional()
+}).optional().describe('Optional extra colour variants. Without a dark variant the design looks the same in both app themes.')
+})
+})
+
+export const SaveTemplateResponse = zod.object({
+  "basedOn": zod.string().optional().describe('Saved templates: the built-in template it started from'),
+  "builtin": zod.boolean().describe('Built-in templates can\'t be changed; save a copy instead'),
+  "description": zod.string(),
+  "hasDark": zod.boolean().describe('Whether the design has a dark variant'),
+  "id": zod.string(),
+  "name": zod.string(),
+  "pageSize": zod.enum(['a4', 'letter']),
+  "version": zod.int().describe('Saved templates: how many times it has been saved')
 })
 
 
@@ -892,10 +2973,1112 @@ export const ValidateDesignResponse = zod.object({
 
 
 /**
+ * Logos and invoice PDFs. Files never change, so they can be cached for a long time.
+ * @summary Download a stored file
+ */
+export const GetFileParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetFileResponse = zod.unknown()
+
+
+/**
  * @summary Health check
  */
 export const GetHealthResponse = zod.object({
   "status": zod.enum(['ok', 'degraded']),
   "typst": zod.string().optional().describe('Renderer version'),
   "version": zod.string()
+})
+
+
+/**
+ * Newest first, with cursor pagination. totals sums the whole filtered set per currency.
+ * @summary List invoices
+ */
+export const listInvoicesQueryQMax = 100;
+
+export const listInvoicesQueryLimitDefault = 50;
+export const listInvoicesQueryLimitMin = 1;
+export const listInvoicesQueryLimitMax = 200;
+
+
+
+export const ListInvoicesQueryParams = zod.object({
+  "status": zod.enum(['draft', 'issued', 'void', 'overdue', 'paid', 'unpaid']).optional().describe('overdue = issued, unpaid and past due'),
+  "client": zod.uuid().optional(),
+  "businessProfile": zod.uuid().optional(),
+  "issuedFrom": zod.iso.date().optional(),
+  "issuedTo": zod.iso.date().optional(),
+  "q": zod.string().max(listInvoicesQueryQMax).optional().describe('Matches the number, client name or title'),
+  "cursor": zod.string().optional().describe('nextCursor from the previous page'),
+  "limit": zod.int().min(listInvoicesQueryLimitMin).max(listInvoicesQueryLimitMax).default(listInvoicesQueryLimitDefault)
+})
+
+export const ListInvoicesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "currency": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']),
+  "dueDate": zod.iso.date().nullable(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "number": zod.string().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "title": zod.string(),
+  "total": zod.string()
+})),
+  "nextCursor": zod.string().nullable().describe('Pass as cursor to get the next page; null on the last page'),
+  "totals": zod.array(zod.object({
+  "currency": zod.string(),
+  "invoiceCount": zod.int(),
+  "outstanding": zod.string().describe('Unpaid balance of issued invoices'),
+  "overdue": zod.string().describe('Unpaid balance of issued invoices past their due date')
+}))
+})
+
+
+/**
+ * Fields left out are filled from the business profile and client: currency, due date (payment terms), notes, footer and template.
+ * @summary Create a draft invoice
+ */
+export const createInvoiceBodyChargesItemNameMax = 100;
+
+export const createInvoiceBodyChargesMax = 20;
+
+export const createInvoiceBodyCurrencyMin = 3;
+export const createInvoiceBodyCurrencyMax = 3;
+
+export const createInvoiceBodyFooterMax = 1000;
+
+export const createInvoiceBodyLinesItemDescriptionMax = 500;
+
+export const createInvoiceBodyLinesItemDetailsMax = 4000;
+
+export const createInvoiceBodyLinesItemUnitMax = 30;
+
+export const createInvoiceBodyLinesMax = 500;
+
+export const createInvoiceBodyNotesMax = 4000;
+
+export const createInvoiceBodyReferenceMax = 200;
+
+export const createInvoiceBodyTaxesItemNameMax = 100;
+
+export const createInvoiceBodyTaxesMax = 10;
+
+export const createInvoiceBodyTemplateIdMax = 100;
+
+export const createInvoiceBodyTitleMax = 100;
+
+
+
+export const CreateInvoiceBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
+  "charges": zod.array(zod.object({
+  "amount": zod.string().describe('Decimal string in the invoice currency'),
+  "name": zod.string().max(createInvoiceBodyChargesItemNameMax)
+})).max(createInvoiceBodyChargesMax).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().min(createInvoiceBodyCurrencyMin).max(createInvoiceBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then the profile\'s'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Leave out for no discount'),
+  "dueDate": zod.iso.date().optional().describe('Defaults to the issue date plus the payment terms'),
+  "footer": zod.string().max(createInvoiceBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
+  "issueDate": zod.iso.date().optional().describe('Defaults to today'),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(createInvoiceBodyLinesItemDescriptionMax),
+  "details": zod.string().max(createInvoiceBodyLinesItemDetailsMax).optional(),
+  "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "unit": zod.string().max(createInvoiceBodyLinesItemUnitMax).optional(),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency')
+})).max(createInvoiceBodyLinesMax),
+  "notes": zod.string().max(createInvoiceBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
+  "reference": zod.string().max(createInvoiceBodyReferenceMax).optional().describe('The client\'s PO number or similar'),
+  "taxBase": zod.enum(['after_discount', 'before_discount']).optional().describe('What taxes are charged on; after_discount by default'),
+  "taxes": zod.array(zod.object({
+  "name": zod.string().max(createInvoiceBodyTaxesItemNameMax),
+  "rate": zod.string().describe('Percent, 0–100')
+})).max(createInvoiceBodyTaxesMax).optional(),
+  "templateId": zod.string().max(createInvoiceBodyTemplateIdMax).optional().describe('Defaults to the profile\'s template'),
+  "title": zod.string().max(createInvoiceBodyTitleMax).optional().describe('Defaults to "Invoice"')
+})
+
+export const CreateInvoiceResponse = zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary Dashboard figures per currency
+ */
+export const GetInvoiceSummaryResponse = zod.object({
+  "currencies": zod.array(zod.object({
+  "collectedThisMonth": zod.string().describe('Payments received this month and applied to invoices'),
+  "currency": zod.string(),
+  "issuedThisMonth": zod.string(),
+  "issuedThisMonthCount": zod.int(),
+  "outstanding": zod.string(),
+  "outstandingCount": zod.int(),
+  "overdue": zod.string(),
+  "overdueCount": zod.int()
+})),
+  "draftCount": zod.int(),
+  "month": zod.string().describe('The month the \'this month\' figures cover, YYYY-MM')
+})
+
+
+/**
+ * Only drafts can be deleted. Void an issued invoice instead.
+ * @summary Delete a draft invoice
+ */
+export const DeleteInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteInvoiceResponse = zod.void()
+
+
+/**
+ * @summary Get an invoice
+ */
+export const GetInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetInvoiceResponse = zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * Replaces the draft wholesale, including its lines, taxes and charges. Issued and void invoices can't be changed (409).
+ * @summary Replace a draft invoice
+ */
+export const UpdateInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateInvoiceBodyChargesItemNameMax = 100;
+
+export const updateInvoiceBodyChargesMax = 20;
+
+export const updateInvoiceBodyCurrencyMin = 3;
+export const updateInvoiceBodyCurrencyMax = 3;
+
+export const updateInvoiceBodyFooterMax = 1000;
+
+export const updateInvoiceBodyLinesItemDescriptionMax = 500;
+
+export const updateInvoiceBodyLinesItemDetailsMax = 4000;
+
+export const updateInvoiceBodyLinesItemUnitMax = 30;
+
+export const updateInvoiceBodyLinesMax = 500;
+
+export const updateInvoiceBodyNotesMax = 4000;
+
+export const updateInvoiceBodyReferenceMax = 200;
+
+export const updateInvoiceBodyTaxesItemNameMax = 100;
+
+export const updateInvoiceBodyTaxesMax = 10;
+
+export const updateInvoiceBodyTemplateIdMax = 100;
+
+export const updateInvoiceBodyTitleMax = 100;
+
+
+
+export const UpdateInvoiceBody = zod.object({
+  "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
+  "charges": zod.array(zod.object({
+  "amount": zod.string().describe('Decimal string in the invoice currency'),
+  "name": zod.string().max(updateInvoiceBodyChargesItemNameMax)
+})).max(updateInvoiceBodyChargesMax).optional(),
+  "clientId": zod.uuid(),
+  "currency": zod.string().min(updateInvoiceBodyCurrencyMin).max(updateInvoiceBodyCurrencyMax).optional().describe('Defaults to the client\'s currency, then the profile\'s'),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Leave out for no discount'),
+  "dueDate": zod.iso.date().optional().describe('Defaults to the issue date plus the payment terms'),
+  "footer": zod.string().max(updateInvoiceBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
+  "issueDate": zod.iso.date().optional().describe('Defaults to today'),
+  "lines": zod.array(zod.object({
+  "description": zod.string().max(updateInvoiceBodyLinesItemDescriptionMax),
+  "details": zod.string().max(updateInvoiceBodyLinesItemDetailsMax).optional(),
+  "quantity": zod.string().describe('Decimal string, greater than 0'),
+  "unit": zod.string().max(updateInvoiceBodyLinesItemUnitMax).optional(),
+  "unitPrice": zod.string().describe('Decimal string in the invoice currency')
+})).max(updateInvoiceBodyLinesMax),
+  "notes": zod.string().max(updateInvoiceBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
+  "reference": zod.string().max(updateInvoiceBodyReferenceMax).optional().describe('The client\'s PO number or similar'),
+  "taxBase": zod.enum(['after_discount', 'before_discount']).optional().describe('What taxes are charged on; after_discount by default'),
+  "taxes": zod.array(zod.object({
+  "name": zod.string().max(updateInvoiceBodyTaxesItemNameMax),
+  "rate": zod.string().describe('Percent, 0–100')
+})).max(updateInvoiceBodyTaxesMax).optional(),
+  "templateId": zod.string().max(updateInvoiceBodyTemplateIdMax).optional().describe('Defaults to the profile\'s template'),
+  "title": zod.string().max(updateInvoiceBodyTitleMax).optional().describe('Defaults to "Invoice"')
+})
+
+export const UpdateInvoiceResponse = zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary Copy an invoice into a new draft
+ */
+export const DuplicateInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DuplicateInvoiceResponse = zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * Assigns the next number, freezes the business, client and design, and makes the invoice read-only. Send an Idempotency-Key header so a retried request returns the same result.
+ * @summary Issue a draft invoice
+ */
+export const IssueInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const issueInvoiceHeaderIdempotencyKeyMax = 200;
+
+
+
+export const IssueInvoiceHeader = zod.object({
+  "Idempotency-Key": zod.string().max(issueInvoiceHeaderIdempotencyKeyMax).optional()
+})
+
+export const IssueInvoiceBody = zod.object({
+  "issueDate": zod.iso.date().optional().describe('Defaults to today. The due date moves with it, keeping the same terms.')
+})
+
+export const IssueInvoiceResponse = zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * Also returns the client's available credit in the invoice's currency.
+ * @summary Payments applied to an invoice
+ */
+export const ListInvoicePaymentsParams = zod.object({
+  "id": zod.string()
+})
+
+export const ListInvoicePaymentsResponse = zod.object({
+  "amountPaid": zod.string(),
+  "availableCredit": zod.string().describe('The client\'s unallocated credit in the invoice\'s currency'),
+  "balance": zod.string(),
+  "clientId": zod.string(),
+  "currency": zod.string(),
+  "invoiceId": zod.string(),
+  "payments": zod.array(zod.object({
+  "allocationId": zod.string(),
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "method": zod.string(),
+  "paymentId": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string()
+})),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "total": zod.string()
+})
+
+
+/**
+ * @summary Download an invoice as a PDF
+ */
+export const InvoicePDFParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const InvoicePDFQueryParams = zod.object({
+  "download": zod.boolean().optional().describe('Send as an attachment instead of inline')
+})
+
+export const InvoicePDFResponse = zod.unknown()
+
+
+/**
+ * @summary Render an invoice as SVG pages
+ */
+export const PreviewInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const PreviewInvoiceResponse = zod.object({
+  "elements": zod.array(zod.object({
+  "height": zod.number(),
+  "id": zod.string(),
+  "page": zod.int(),
+  "width": zod.number(),
+  "x": zod.number(),
+  "y": zod.number()
+})).describe('Component boxes'),
+  "pageSize": zod.object({
+  "height": zod.number().describe('Points'),
+  "width": zod.number().describe('Points')
+}),
+  "pages": zod.array(zod.string()).describe('One SVG document per page'),
+  "variant": zod.string().describe('Always \'default\': invoices print the design\'s primary variant')
+})
+
+
+/**
+ * Only issued invoices without payments applied can be voided. With replace, a corrected draft copy is created too.
+ * @summary Void an issued invoice
+ */
+export const VoidInvoiceParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const voidInvoiceBodyReasonMin = 1;
+export const voidInvoiceBodyReasonMax = 500;
+
+
+
+export const VoidInvoiceBody = zod.object({
+  "reason": zod.string().min(voidInvoiceBodyReasonMin).max(voidInvoiceBodyReasonMax).describe('Why the invoice is void; kept on the record'),
+  "replace": zod.boolean().optional().describe('Also create a corrected draft copy that replaces this invoice')
+})
+
+export const VoidInvoiceResponse = zod.object({
+  "invoice": zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+}),
+  "replacement": zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "businessName": zod.string(),
+  "businessProfileId": zod.uuid(),
+  "chargeTotal": zod.string(),
+  "charges": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string()
+})),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "discount": zod.object({
+  "kind": zod.enum(['percent', 'fixed']),
+  "value": zod.string().describe('A percentage (0–100) or a fixed amount in the invoice currency')
+}).optional().describe('Absent when there is no discount'),
+  "discountTotal": zod.string(),
+  "displayStatus": zod.enum(['draft', 'unpaid', 'partial', 'overdue', 'paid', 'void']).describe('Status as shown to people, including payment state'),
+  "dueDate": zod.iso.date().nullable(),
+  "footer": zod.string(),
+  "id": zod.uuid(),
+  "issueDate": zod.iso.date().nullable(),
+  "issuedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lines": zod.array(zod.object({
+  "amount": zod.string(),
+  "description": zod.string(),
+  "details": zod.string(),
+  "quantity": zod.string(),
+  "unit": zod.string(),
+  "unitPrice": zod.string()
+})),
+  "notes": zod.string(),
+  "number": zod.string().nullable().describe('Assigned when the invoice is issued'),
+  "reference": zod.string(),
+  "replacesInvoiceId": zod.uuid().nullable(),
+  "status": zod.enum(['draft', 'issued', 'void']),
+  "subtotal": zod.string(),
+  "taxBase": zod.enum(['after_discount', 'before_discount']),
+  "taxTotal": zod.string(),
+  "taxable": zod.string().describe('The amount taxes were charged on'),
+  "taxes": zod.array(zod.object({
+  "amount": zod.string(),
+  "name": zod.string(),
+  "rate": zod.string()
+})),
+  "templateId": zod.string(),
+  "title": zod.string(),
+  "total": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).nullable()
+}).optional().describe('The corrected draft, when replace was asked for')
+})
+
+
+/**
+ * Newest first. Voided payments are left out unless includeVoided is set.
+ * @summary List payments
+ */
+export const listPaymentsQueryLimitDefault = 50;
+export const listPaymentsQueryLimitMin = 1;
+export const listPaymentsQueryLimitMax = 200;
+
+
+
+export const ListPaymentsQueryParams = zod.object({
+  "clientId": zod.string().optional().describe('Only this client\'s payments'),
+  "currency": zod.string().optional().describe('Only payments in this currency'),
+  "from": zod.string().optional().describe('Received on or after (YYYY-MM-DD)'),
+  "to": zod.string().optional().describe('Received on or before (YYYY-MM-DD)'),
+  "includeVoided": zod.boolean().optional().describe('Include voided payments'),
+  "cursor": zod.string().optional().describe('nextCursor from the previous page'),
+  "limit": zod.int().min(listPaymentsQueryLimitMin).max(listPaymentsQueryLimitMax).default(listPaymentsQueryLimitDefault)
+})
+
+export const ListPaymentsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "allocated": zod.string().describe('Applied to invoices. 0 once the payment is voided.'),
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "method": zod.string(),
+  "notes": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "status": zod.enum(['unallocated', 'partial', 'allocated', 'voided']),
+  "unallocated": zod.string().describe('Left on this payment as client credit. 0 once the payment is voided.'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})),
+  "nextCursor": zod.string().describe('Pass as cursor to get the next page; empty on the last page')
+})
+
+
+/**
+ * Records money received from a client and applies it to issued invoices. Whatever is not allocated becomes the client's credit in that currency. Send dryRun to check a payment and see the resulting allocations and credit without saving.
+ * @summary Record a payment
+ */
+export const recordPaymentHeaderIdempotencyKeyMax = 200;
+
+
+
+export const RecordPaymentHeader = zod.object({
+  "Idempotency-Key": zod.string().max(recordPaymentHeaderIdempotencyKeyMax).optional().describe('Retrying with the same key and body returns the first response instead of recording the payment twice')
+})
+
+export const recordPaymentBodyAllocationsMax = 100;
+
+export const recordPaymentBodyMethodMax = 100;
+
+export const recordPaymentBodyNotesMax = 2000;
+
+export const recordPaymentBodyReferenceMax = 200;
+
+
+
+export const RecordPaymentBody = zod.object({
+  "allocations": zod.array(zod.object({
+  "amount": zod.string().describe('Decimal string in the payment\'s currency'),
+  "invoiceId": zod.string()
+})).max(recordPaymentBodyAllocationsMax).optional().describe('How much goes to which invoice. Whatever is not allocated becomes client credit.'),
+  "amount": zod.string().describe('Decimal string, more than zero'),
+  "clientId": zod.string(),
+  "currency": zod.string(),
+  "dryRun": zod.boolean().optional().describe('Check the payment and return what would be recorded, without saving anything'),
+  "invoiceId": zod.string().optional().describe('Apply as much as the invoice\'s balance allows; the rest becomes client credit. Use instead of allocations.'),
+  "method": zod.string().max(recordPaymentBodyMethodMax).optional(),
+  "notes": zod.string().max(recordPaymentBodyNotesMax).optional(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string().max(recordPaymentBodyReferenceMax).optional()
+})
+
+export const RecordPaymentResponse = zod.object({
+  "allocated": zod.string().describe('Applied to invoices. 0 once the payment is voided.'),
+  "allocations": zod.array(zod.object({
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "invoiceId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "invoiceStatus": zod.enum(['draft', 'issued', 'void']),
+  "paymentId": zod.string(),
+  "released": zod.boolean().describe('The payment was voided, so this no longer counts towards the invoice')
+})),
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "method": zod.string(),
+  "notes": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "status": zod.enum(['unallocated', 'partial', 'allocated', 'voided']),
+  "unallocated": zod.string().describe('Left on this payment as client credit. 0 once the payment is voided.'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * Invoices a payment can be applied to, soonest due first.
+ * @summary Issued invoices with a balance
+ */
+export const ListOpenInvoicesQueryParams = zod.object({
+  "clientId": zod.string().optional().describe('Only this client\'s invoices'),
+  "currency": zod.string().optional().describe('Only invoices in this currency')
+})
+
+export const ListOpenInvoicesResponseItem = zod.object({
+  "amountPaid": zod.string(),
+  "balance": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "currency": zod.string(),
+  "dueDate": zod.iso.date().optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "total": zod.string()
+})
+export const ListOpenInvoicesResponse = zod.array(ListOpenInvoicesResponseItem)
+
+
+/**
+ * @summary Get a payment with its allocations
+ */
+export const GetPaymentParams = zod.object({
+  "id": zod.string()
+})
+
+export const GetPaymentResponse = zod.object({
+  "allocated": zod.string().describe('Applied to invoices. 0 once the payment is voided.'),
+  "allocations": zod.array(zod.object({
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "invoiceId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "invoiceStatus": zod.enum(['draft', 'issued', 'void']),
+  "paymentId": zod.string(),
+  "released": zod.boolean().describe('The payment was voided, so this no longer counts towards the invoice')
+})),
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "method": zod.string(),
+  "notes": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "status": zod.enum(['unallocated', 'partial', 'allocated', 'voided']),
+  "unallocated": zod.string().describe('Left on this payment as client credit. 0 once the payment is voided.'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * Edits the date, method, reference and notes. The amount and currency can change only while nothing is allocated.
+ * @summary Edit a payment
+ */
+export const UpdatePaymentParams = zod.object({
+  "id": zod.string()
+})
+
+export const updatePaymentBodyMethodMax = 100;
+
+export const updatePaymentBodyNotesMax = 2000;
+
+export const updatePaymentBodyReferenceMax = 200;
+
+
+
+export const UpdatePaymentBody = zod.object({
+  "amount": zod.string().optional().describe('New amount; only while nothing is allocated'),
+  "currency": zod.string().optional().describe('New currency; only while nothing is allocated'),
+  "method": zod.string().max(updatePaymentBodyMethodMax),
+  "notes": zod.string().max(updatePaymentBodyNotesMax),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string().max(updatePaymentBodyReferenceMax)
+})
+
+export const UpdatePaymentResponse = zod.object({
+  "allocated": zod.string().describe('Applied to invoices. 0 once the payment is voided.'),
+  "allocations": zod.array(zod.object({
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "invoiceId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "invoiceStatus": zod.enum(['draft', 'issued', 'void']),
+  "paymentId": zod.string(),
+  "released": zod.boolean().describe('The payment was voided, so this no longer counts towards the invoice')
+})),
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "method": zod.string(),
+  "notes": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "status": zod.enum(['unallocated', 'partial', 'allocated', 'voided']),
+  "unallocated": zod.string().describe('Left on this payment as client credit. 0 once the payment is voided.'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * @summary Apply a payment's credit to an invoice
+ */
+export const AllocatePaymentParams = zod.object({
+  "id": zod.string()
+})
+
+export const AllocatePaymentBody = zod.object({
+  "amount": zod.string().optional().describe('Decimal string. Leave out to apply as much as possible.'),
+  "invoiceId": zod.string()
+})
+
+export const AllocatePaymentResponse = zod.object({
+  "allocated": zod.string().describe('Applied to invoices. 0 once the payment is voided.'),
+  "allocations": zod.array(zod.object({
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "invoiceId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "invoiceStatus": zod.enum(['draft', 'issued', 'void']),
+  "paymentId": zod.string(),
+  "released": zod.boolean().describe('The payment was voided, so this no longer counts towards the invoice')
+})),
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "method": zod.string(),
+  "notes": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "status": zod.enum(['unallocated', 'partial', 'allocated', 'voided']),
+  "unallocated": zod.string().describe('Left on this payment as client credit. 0 once the payment is voided.'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * The amount returns to the payment as client credit.
+ * @summary Remove an allocation
+ */
+export const RemovePaymentAllocationParams = zod.object({
+  "id": zod.string(),
+  "allocationId": zod.string()
+})
+
+export const RemovePaymentAllocationResponse = zod.object({
+  "allocated": zod.string().describe('Applied to invoices. 0 once the payment is voided.'),
+  "allocations": zod.array(zod.object({
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "invoiceId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "invoiceStatus": zod.enum(['draft', 'issued', 'void']),
+  "paymentId": zod.string(),
+  "released": zod.boolean().describe('The payment was voided, so this no longer counts towards the invoice')
+})),
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "method": zod.string(),
+  "notes": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "status": zod.enum(['unallocated', 'partial', 'allocated', 'voided']),
+  "unallocated": zod.string().describe('Left on this payment as client credit. 0 once the payment is voided.'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
+
+
+/**
+ * Releases the payment's allocations, so the invoices it paid owe that money again. The payment stays on record with the reason.
+ * @summary Void a payment
+ */
+export const VoidPaymentParams = zod.object({
+  "id": zod.string()
+})
+
+export const voidPaymentBodyReasonMax = 500;
+
+
+
+export const VoidPaymentBody = zod.object({
+  "reason": zod.string().max(voidPaymentBodyReasonMax).describe('Why the payment is voided, e.g. "Payment bounced"')
+})
+
+export const VoidPaymentResponse = zod.object({
+  "allocated": zod.string().describe('Applied to invoices. 0 once the payment is voided.'),
+  "allocations": zod.array(zod.object({
+  "amount": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "invoiceId": zod.string(),
+  "invoiceNumber": zod.string(),
+  "invoiceStatus": zod.enum(['draft', 'issued', 'void']),
+  "paymentId": zod.string(),
+  "released": zod.boolean().describe('The payment was voided, so this no longer counts towards the invoice')
+})),
+  "amount": zod.string(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "currency": zod.string(),
+  "id": zod.string(),
+  "method": zod.string(),
+  "notes": zod.string(),
+  "receivedOn": zod.iso.date(),
+  "reference": zod.string(),
+  "status": zod.enum(['unallocated', 'partial', 'allocated', 'voided']),
+  "unallocated": zod.string().describe('Left on this payment as client credit. 0 once the payment is voided.'),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "voidReason": zod.string(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
 })

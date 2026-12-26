@@ -2,7 +2,7 @@
 // Each component: (t: tokens, d: document data, cfg: component config) -> content.
 // `cfg.variant` picks a structural variant; `cfg.props` holds component options.
 
-#import "util.typ": get, label, lines, num
+#import "util.typ": breakable-email, get, label, lines, num
 
 #let _props(cfg) = get(cfg, "props", default: (:))
 #let _variant(cfg, default) = get(cfg, "variant", default: default)
@@ -13,6 +13,8 @@
 #let title(t, d, cfg) = {
   let kind = _variant(cfg, "plain")
   let doc = d.document
+  let side = if get(_props(cfg), "align", default: "left") == "right" { right } else { left }
+  set align(side)
   if kind == "display" {
     block(text(font: t.fonts.heading, size: t.size.display, weight: t.heading-weight, tracking: -0.035em, top-edge: "bounds", bottom-edge: "baseline", fill: t.colors.text, doc.title))
     block(above: 5mm, text(size: t.size.h3, fill: t.colors.muted, num(t, doc.number)))
@@ -85,9 +87,53 @@
 }
 
 // ── Party (business or client) ──────────────────────────────────────────────
+// hero (client only): the company, or the client's name, set as a large
+// headline in the heading font; the contact details sit in two columns below.
+#let _party-hero(t, d, cfg, x) = {
+  let p = _props(cfg)
+  if get(p, "showLabel", default: true) {
+    label(t, d.labels.billedTo)
+    v(2.5mm, weak: true)
+  }
+  let company = get(x, "company", default: "")
+  let headline = if company != "" { company } else { x.name }
+  let set-headline(size) = text(
+    font: t.fonts.heading,
+    size: size,
+    weight: t.heading-weight,
+    tracking: -0.015em,
+    top-edge: "cap-height",
+    bottom-edge: "descender",
+    fill: t.colors.at(get(p, "color", default: "text")),
+    headline,
+  )
+  // Very long names shrink (to at most half size) so they stay within about
+  // two lines instead of taking over the page.
+  let full = get(p, "size", default: 40) * 1pt
+  layout(s => {
+    let w = measure(set-headline(full)).width
+    let size = if w > s.width * 1.8 { calc.max(full * 0.5, full * (s.width * 1.8 / w)) } else { full }
+    block(par(leading: 0.08em, set-headline(size)))
+  })
+  let who = (if company != "" { x.name },) + get(x, "lines", default: ())
+  let reach = (breakable-email(get(x, "email")), get(x, "taxId"))
+  let filled(xs) = xs.filter(r => r != none and r != "")
+  if filled(who).len() + filled(reach).len() > 0 {
+    block(above: 4mm, grid(
+      columns: (1fr, 1fr),
+      column-gutter: 6mm,
+      text(fill: t.colors.muted, lines(who)),
+      text(fill: t.colors.muted, lines(reach)),
+    ))
+  }
+}
+
 #let party(t, d, cfg, who) = {
   let p = _props(cfg)
   let x = d.at(who)
+  if who == "client" and _variant(cfg, "plain") == "hero" {
+    return _party-hero(t, d, cfg, x)
+  }
   let heading = if who == "business" { d.labels.from } else { d.labels.billedTo }
   if get(p, "showLabel", default: true) {
     label(t, heading)
@@ -100,7 +146,7 @@
   } else {
     text(weight: "bold", x.name)
   }
-  let rest = get(x, "lines", default: ()) + (get(x, "email"), get(x, "taxId"))
+  let rest = get(x, "lines", default: ()) + (breakable-email(get(x, "email")), get(x, "taxId"))
   if rest.filter(r => r != none and r != "").len() > 0 {
     linebreak()
     text(fill: t.colors.muted, lines(rest))
@@ -113,6 +159,8 @@
 // stack:  label above value, one per line.
 // inline: label left, value right.
 // cells:  a row of tinted cells (props.columns, default 4).
+// columns: label above value in plain columns (props.columns, default 4).
+// ledger: a ruled table, label left and value right.
 #let meta(t, d, cfg) = {
   let kind = _variant(cfg, "stack")
   let items = d.meta
@@ -120,6 +168,29 @@
     grid(
       columns: (1fr, auto),
       row-gutter: 0.75em,
+      ..items.map(i => (label(t, i.label), num(t, i.value))).flatten(),
+    )
+  } else if kind == "columns" {
+    // One column per item, label above value, no fills or rules.
+    let n = calc.min(items.len(), get(_props(cfg), "columns", default: 4))
+    if n == 0 { return }
+    grid(
+      columns: (1fr,) * n,
+      column-gutter: 5mm,
+      row-gutter: 4mm,
+      ..items.map(i => { label(t, i.label); linebreak(); num(t, i.value) }),
+    )
+  } else if kind == "ledger" {
+    // A ruled box: label left, value right, a rule between rows.
+    if items.len() == 0 { return }
+    table(
+      columns: (1fr, auto),
+      inset: (x: 3mm, y: 2.2mm),
+      align: (left + horizon, right + horizon),
+      stroke: (x, y) => (
+        top: if y == 0 { (paint: t.colors.text, thickness: t.rule * 1.6) } else { (paint: t.colors.rule, thickness: t.rule) },
+        bottom: if y == items.len() - 1 { (paint: t.colors.text, thickness: t.rule * 1.6) } else { none },
+      ),
       ..items.map(i => (label(t, i.label), num(t, i.value))).flatten(),
     )
   } else if kind == "cells" {
@@ -148,9 +219,64 @@
 // ── Amount due ───────────────────────────────────────────────────────────────
 // display: the amount due set very large in the accent colour.
 // compact: label and amount on one line.
+// panel:   a solid accent block holding the amount, its note and (props.showMeta)
+//          the dates and terms. Placed at the top of the page it bleeds to the
+//          top edge, and at the right of the grid to the right edge (props.bleed).
+#let _amount-panel(t, d, cfg) = {
+  let p = _props(cfg)
+  let due = d.amountDue
+  let fg = t.colors.on-accent
+  let soft = fg.transparentize(28%)
+  let figure(size) = text(font: t.fonts.heading, size: size, weight: t.heading-weight, tracking: -0.02em, top-edge: "bounds", bottom-edge: "baseline", fill: fg, num(t, due.value))
+  // The figure shrinks to fit narrow panels rather than overflowing them.
+  let body(inner) = {
+    let size = t.size.display * 0.62
+    let w = measure(figure(size)).width
+    if w > inner { size = size * (inner / w) }
+    block(text(fill: soft, due.label))
+    block(above: 3mm, figure(size))
+    if get(due, "note") != none {
+      block(above: 3mm, text(fill: fg, due.note))
+    }
+    if get(p, "showMeta", default: false) and d.meta.len() > 0 {
+      v(1fr)
+      block(above: 8mm, grid(
+        columns: (auto, 1fr),
+        row-gutter: 0.8em,
+        column-gutter: 6mm,
+        grid.hline(stroke: (paint: soft, thickness: t.rule)),
+        grid.cell(colspan: 2, v(0.1em)),
+        ..d.meta.map(i => (text(fill: soft, i.label), text(fill: fg, num(t, i.value)))).flatten(),
+      ))
+    }
+  }
+  let m = t.margins
+  let min-h = get(p, "minHeight", default: 0) * 1mm
+  let pad = 7mm
+  context {
+    let pos = here().position()
+    let bleed = get(p, "bleed", default: true)
+    let top = bleed and pos.page == 1 and calc.abs((pos.y - m.top * 1mm).pt()) < 0.5
+    layout(size => {
+      let right = bleed and calc.abs((page.width - m.right * 1mm - pos.x - size.width).pt()) < 0.5
+      let inner = size.width - 2 * pad
+      let natural = measure(block(width: inner, body(inner))).height + 2 * pad
+      block(
+        width: 100%,
+        height: calc.max(min-h, natural),
+        fill: t.colors.accent,
+        outset: (top: if top { m.top * 1mm } else { 0pt }, right: if right { m.right * 1mm } else { 0pt }),
+        inset: pad,
+        body(inner),
+      )
+    })
+  }
+}
+
 #let amount-due(t, d, cfg) = {
   let kind = _variant(cfg, "display")
   let due = d.amountDue
+  if kind == "panel" { return _amount-panel(t, d, cfg) }
   if kind == "compact" {
     grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
       label(t, due.label),
@@ -168,20 +294,29 @@
 // minimal: one strong rule under the header and one under the last row.
 // ruled:   a light rule between every row.
 // striped: alternate rows tinted, no rules.
-// The header repeats on every page.
+// ledger:  an accounting ruling: a tinted header over a strong accent rule,
+//          light rules between rows and between columns.
+// props.numbered adds a line-number column. The header repeats on every page.
 #let line-items(t, d, cfg) = {
   let kind = _variant(cfg, "minimal")
   let p = _props(cfg)
   let show-qty = get(p, "showQuantity", default: true)
+  let numbered = get(p, "numbered", default: false)
   let L = d.labels
   let striped = kind == "striped"
-  let pad-x = if striped { 2.4mm } else { 0pt }
+  let ledger = kind == "ledger"
+  let pad-x = if striped or ledger { 2.4mm } else { 0pt }
+  let off = if numbered { 1 } else { 0 }
 
   let head = if show-qty { (L.description, L.quantity, L.unitPrice, L.amount) } else { (L.description, L.amount) }
   let cols = if show-qty { (1fr, auto, auto, auto) } else { (1fr, auto) }
+  if numbered {
+    head = ("",) + head
+    cols = (auto,) + cols
+  }
   let n = cols.len()
 
-  let rows = d.items.map(it => {
+  let rows = d.items.enumerate().map(((k, it)) => {
     let desc = {
       it.description
       if get(it, "detail") != none {
@@ -190,28 +325,34 @@
       }
     }
     let qty = num(t, if get(it, "unit") != none { it.quantity + " " + it.unit } else { it.quantity })
-    if show-qty { (desc, qty, num(t, it.unitPrice), num(t, it.amount)) } else { (desc, num(t, it.amount)) }
+    let cells = if show-qty { (desc, qty, num(t, it.unitPrice), num(t, it.amount)) } else { (desc, num(t, it.amount)) }
+    if numbered { (text(fill: t.colors.muted, num(t, str(k + 1))),) + cells } else { cells }
   }).flatten()
 
   let strong-rule = (paint: t.colors.text, thickness: t.rule * 1.6)
   let light-rule = (paint: t.colors.rule, thickness: t.rule)
+  let gap = if ledger { 2.6mm } else { 5mm }
 
   table(
     columns: cols,
-    align: (x, y) => if x == 0 { left + top } else { right + top },
+    align: (x, y) => if x == off { left + top } else { right + top },
     inset: (x, y) => (
-      left: if x == 0 { pad-x } else { 5mm },
-      right: if x == n - 1 { pad-x } else { 0pt },
+      left: if x == 0 { pad-x } else if ledger { gap } else if x == off { 4mm } else { gap },
+      right: if x == n - 1 { pad-x } else if ledger { gap } else { 0pt },
       y: if striped { 2.6mm } else { 2.4mm },
     ),
     stroke: (x, y) => {
-      if kind == "minimal" and y == 0 { (bottom: strong-rule) }
-      else if kind == "ruled" and y == 0 { (bottom: strong-rule) }
-      else if kind == "striped" and y == 0 { (bottom: (paint: t.colors.accent, thickness: t.rule * 1.6)) }
-      else if kind == "ruled" and y > 0 { (bottom: light-rule) }
-      else { none }
+      let s = (:)
+      if y == 0 {
+        if ledger { s.top = light-rule }
+        s.bottom = if striped or ledger { (paint: t.colors.accent, thickness: t.rule * 1.6) } else { strong-rule }
+      } else if kind == "ruled" or ledger {
+        s.bottom = light-rule
+      }
+      if ledger and x > 0 { s.left = light-rule }
+      s
     },
-    fill: (x, y) => if striped and y > 0 and calc.even(y) { t.colors.surface } else { none },
+    fill: (x, y) => if striped and y > 0 and calc.even(y) { t.colors.surface } else if ledger and y == 0 { t.colors.surface } else { none },
     table.header(repeat: true, ..head.map(h => text(size: t.size.small, fill: t.colors.muted, h))),
     ..rows,
     ..if kind == "minimal" { (table.hline(stroke: light-rule),) } else { () },
@@ -222,6 +363,7 @@
 // stack: right-aligned rows, total emphasised under a rule.
 // boxed: rows inside a tinted box.
 // band:  the total sits on an accent band.
+// ledger: a rule above the total and a double rule under its figure.
 #let totals(t, d, cfg) = {
   let kind = _variant(cfg, "stack")
   let p = _props(cfg)
@@ -240,7 +382,25 @@
     text(weight: "bold", fill: fg, tot.total.label),
     text(size: t.size.h3, weight: "bold", fill: fg, num(t, tot.total.value)),
   )
-  let body = if kind == "boxed" {
+  let body = if kind == "ledger" {
+    // Accounting style: a single rule above the total, a double rule under its figure.
+    let figure = text(size: t.size.h3, weight: "bold", top-edge: "bounds", num(t, tot.total.value))
+    rows
+    v(0.9em)
+    line(length: 100%, stroke: (paint: t.colors.text, thickness: t.rule))
+    v(0.6em)
+    grid(
+      columns: (1fr, auto),
+      align: (left + top, right + top),
+      column-gutter: 6mm,
+      text(weight: "bold", top-edge: "bounds", tot.total.label),
+      context {
+        let w = measure(figure).width
+        let r = line(length: w, stroke: (paint: t.colors.text, thickness: t.rule * 1.2))
+        stack(dir: ttb, figure, v(1.6mm), r, v(1.2pt), r)
+      },
+    )
+  } else if kind == "boxed" {
     block(width: 100%, fill: t.colors.surface, inset: 4mm, {
       rows
       v(0.9em)
@@ -297,7 +457,12 @@
 // ── Generic pieces ───────────────────────────────────────────────────────────
 #let divider(t, d, cfg) = {
   let p = _props(cfg)
-  line(length: 100%, stroke: (paint: t.colors.at(get(p, "color", default: "rule")), thickness: get(p, "weight", default: 1) * t.rule))
+  let stroke = (paint: t.colors.at(get(p, "color", default: "rule")), thickness: get(p, "weight", default: 1) * t.rule)
+  if get(p, "double", default: false) {
+    stack(dir: ttb, spacing: calc.max(1.4pt, stroke.thickness), line(length: 100%, stroke: stroke), line(length: 100%, stroke: stroke))
+  } else {
+    line(length: 100%, stroke: stroke)
+  }
 }
 #let spacer(t, d, cfg) = v(get(_props(cfg), "height", default: 6) * 1mm)
 

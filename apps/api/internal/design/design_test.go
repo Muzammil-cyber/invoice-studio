@@ -1,6 +1,7 @@
 package design
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -10,8 +11,8 @@ import (
 )
 
 func TestBuiltinsAreValid(t *testing.T) {
-	if len(Builtins()) < 3 {
-		t.Fatalf("expected at least 3 built-in templates, got %d", len(Builtins()))
+	if len(Builtins()) < 6 {
+		t.Fatalf("expected at least 6 built-in templates, got %d", len(Builtins()))
 	}
 	for _, s := range Builtins() {
 		for _, is := range Validate(s) {
@@ -39,6 +40,50 @@ func TestRegistryMatchesTypst(t *testing.T) {
 	slices.Sort(goTypes)
 	if !slices.Equal(typst, goTypes) {
 		t.Fatalf("registries differ:\n typst: %v\n go:    %v", typst, goTypes)
+	}
+}
+
+// Every variant and prop the Go registry accepts must be handled by the Typst
+// library: its name has to appear there as a string literal.
+func TestRegistryVariantsAndPropsInTypst(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("..", "render", "typst", "lib", "components.typ"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range Registry() {
+		for _, v := range c.Variants {
+			if !strings.Contains(string(src), `"`+v+`"`) {
+				t.Errorf("%s: variant %q is not handled in components.typ", c.Type, v)
+			}
+		}
+		for p := range c.Props {
+			if !strings.Contains(string(src), `"`+p+`"`) {
+				t.Errorf("%s: prop %q is not read in components.typ", c.Type, p)
+			}
+		}
+	}
+}
+
+// Built-in templates must look different, not be recolours of each other:
+// no two may share the same layout skeleton (row and cell structure).
+func TestBuiltinsHaveDistinctLayouts(t *testing.T) {
+	seen := map[string]string{}
+	for _, s := range Builtins() {
+		var b strings.Builder
+		for _, r := range s.Layout.Rows {
+			b.WriteString("|")
+			for _, c := range r.Cells {
+				fmt.Fprintf(&b, "%d+%d:", c.Offset, c.Span)
+				for _, id := range c.Components {
+					comp := s.Components[id]
+					b.WriteString(comp.Type + "/" + comp.Variant + ",")
+				}
+			}
+		}
+		if other, ok := seen[b.String()]; ok {
+			t.Errorf("%s and %s have the same layout", s.ID, other)
+		}
+		seen[b.String()] = s.ID
 	}
 }
 
@@ -105,6 +150,15 @@ func TestValidateCatchesProblems(t *testing.T) {
 			c := s.Components["lineItems"]
 			c.Visible = &f
 			s.Components["lineItems"] = c
+		}),
+		"unknown client variant": mutate(func(s *Spec) {
+			s.Components["client"] = Component{Type: "client", Variant: "billboard"}
+		}),
+		"hero size out of range": mutate(func(s *Spec) {
+			s.Components["client"] = Component{Type: "client", Variant: "hero", Props: map[string]any{"size": 200.0}}
+		}),
+		"bad panel prop": mutate(func(s *Spec) {
+			s.Components["notes"] = Component{Type: "amountDue", Variant: "panel", Props: map[string]any{"showMeta": "yes"}}
 		}),
 		"unreadable text":    mutate(func(s *Spec) { s.Theme.Colors.Text = "#F5F5F5" }),
 		"band not first row": mutate(func(s *Spec) { s.Layout.Rows[0], s.Layout.Rows[1] = s.Layout.Rows[1], s.Layout.Rows[0] }),

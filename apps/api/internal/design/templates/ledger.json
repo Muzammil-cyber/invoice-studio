@@ -1,0 +1,67 @@
+{
+  "specVersion": 1,
+  "id": "ledger",
+  "name": "Ledger",
+  "description": "Bookkeeper's ruling. Serif figures in a table with column rules, numbered lines, and a double rule under the total.",
+  "page": {
+    "size": "a4",
+    "margins": { "top": 18, "right": 18, "bottom": 20, "left": 18 },
+    "footer": { "pageNumbers": true }
+  },
+  "theme": {
+    "fonts": { "heading": "Libre Baskerville", "body": "IBM Plex Serif", "mono": "JetBrains Mono", "numbers": "body" },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#17261F",
+      "muted": "#53625A",
+      "accent": "#1E5A43",
+      "onAccent": "#FFFFFF",
+      "rule": "#B7CCBF",
+      "surface": "#EBF3EE"
+    },
+    "type": { "base": 8.4, "scale": 1.25, "headingWeight": "regular", "leading": 0.6 },
+    "ruleWeight": 0.6
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 6,
+    "rows": [
+      {
+        "cells": [
+          { "components": ["brand", "business"], "span": 7, "gap": 6 },
+          { "components": ["meta"], "span": 4, "offset": 1 }
+        ]
+      },
+      { "gap": 9, "cells": [{ "components": ["ruleTop"], "span": 12 }] },
+      {
+        "gap": 7,
+        "cells": [
+          { "components": ["title"], "span": 7 },
+          { "components": ["client"], "span": 4, "offset": 1 }
+        ]
+      },
+      { "gap": 10, "cells": [{ "components": ["lineItems"], "span": 12 }] },
+      {
+        "gap": 7,
+        "cells": [
+          { "components": ["payment"], "span": 6 },
+          { "components": ["totals"], "span": 5, "offset": 1 }
+        ]
+      },
+      { "gap": 10, "cells": [{ "components": ["notes"], "span": 7 }] }
+    ]
+  },
+  "components": {
+    "brand": { "type": "brand", "props": { "logoHeight": 12, "showName": false } },
+    "business": { "type": "business", "props": { "showLabel": false } },
+    "meta": { "type": "meta", "variant": "ledger" },
+    "ruleTop": { "type": "divider", "props": { "weight": 1.2, "color": "accent", "double": true } },
+    "title": { "type": "title", "variant": "plain" },
+    "client": { "type": "client" },
+    "lineItems": { "type": "lineItems", "variant": "ledger", "props": { "numbered": true } },
+    "payment": { "type": "payment" },
+    "totals": { "type": "totals", "variant": "ledger", "props": { "width": 100 } },
+    "notes": { "type": "notes" }
+  },
+  "decorations": []
+}

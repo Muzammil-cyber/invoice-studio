@@ -6,16 +6,19 @@ import {
   type Spec,
   useGetDesignRegistry,
   useGetTemplate,
+  useListBusinessProfiles,
   useListTemplates,
 } from '@invoice-studio/api-client';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { Download, LoaderCircle, Minus, Plus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { z } from 'zod';
-import { Button, Segmented } from '@/components/ui/controls';
+import { Button, buttonVariants, Segmented } from '@/components/ui/controls';
+import { BusinessPicker } from '@/features/design-studio/business-picker';
 import { Canvas, useFitZoom } from '@/features/design-studio/canvas';
 import { Inspector } from '@/features/design-studio/inspector';
 import { usePreview } from '@/features/design-studio/preview';
+import { lastTemplate, rememberTemplate, SaveDesign, UnsavedChangesGuard } from '@/features/design-studio/save-design';
 import { StylePanel, type Update } from '@/features/design-studio/style-panel';
 import { errorMessage, unwrap } from '@/lib/api';
 import { useTheme } from '@/lib/theme';
@@ -26,13 +29,22 @@ export const Route = createFileRoute('/design')({
 });
 
 function DesignStudio() {
-  const { template = 'grid' } = Route.useSearch();
+  const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { isDark } = useTheme();
 
   const templates = useListTemplates();
+  const list = templates.data ? unwrap(templates.data) : undefined;
+  // Without ?template=, reopen the design used last (if it still exists).
+  const remembered = lastTemplate();
+  const template =
+    search.template ?? (remembered && (!list || list.some((t) => t.id === remembered)) ? remembered : 'grid');
+  useEffect(() => rememberTemplate(template), [template]);
+  const current = list?.find((t) => t.id === template);
   const registry = useGetDesignRegistry();
   const loaded = useGetTemplate(template);
+  const businesses = useListBusinessProfiles();
+  const profiles = businesses.data ? unwrap(businesses.data) : undefined;
 
   const [spec, setSpec] = useState<Spec>();
   const [selected, setSelected] = useState<string | null>(null);
@@ -40,6 +52,9 @@ function DesignStudio() {
   const [variantPref, setVariantPref] = useState<RenderRequestVariant | null>(null);
   const [zoomPref, setZoomPref] = useState<number | null>(null);
   const [downloading, setDownloading] = useState(false);
+  // Which business the preview shows; unset means the default profile.
+  const [businessPref, setBusinessPref] = useState<string | null>(null);
+  const businessId = businessPref && profiles?.some((p) => p.id === businessPref) ? businessPref : undefined;
 
   // Load the template's spec whenever the chosen template changes.
   const original = loaded.data ? unwrap(loaded.data) : undefined;
@@ -63,7 +78,7 @@ function DesignStudio() {
   const hasDark = Boolean(spec?.variants?.dark);
   const variant: RenderRequestVariant = hasDark ? (variantPref ?? (isDark ? 'dark' : 'default')) : 'default';
 
-  const preview = usePreview(spec, sample, variant);
+  const preview = usePreview(spec, sample, variant, businessId);
   const { ref: deskRef, fit } = useFitZoom(preview.data?.pageSize.width);
   const zoom = zoomPref ?? fit;
 
@@ -74,7 +89,7 @@ function DesignStudio() {
     if (!spec) return;
     setDownloading(true);
     try {
-      const res = await designPDF({ spec, sample, variant });
+      const res = await designPDF({ spec, sample, variant, businessProfileId: businessId });
       const blob = res.data as unknown as Blob;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -102,15 +117,36 @@ function DesignStudio() {
     <div className="grid h-full min-h-0 grid-cols-[272px_minmax(0,1fr)_288px] grid-rows-[48px_minmax(0,1fr)] overflow-hidden">
       <header className="col-span-3 flex items-center gap-3 border-b border-line bg-chrome px-4">
         <h1 className="text-[14px] font-semibold">{spec.name}</h1>
+        {current && !current.builtin && (
+          <span className="text-[12px] text-ink-muted" title={`Saved ${current.version} times`}>
+            Your design
+          </span>
+        )}
         {changed && (
           <>
-            <span className="text-[12px] text-ink-muted">Edited</span>
+            <span className="text-[12px] text-ink-muted">Unsaved changes</span>
             <Button variant="ghost" size="sm" onClick={() => original && setSpec(structuredClone(original))}>
               <RotateCcw className="size-3.5" /> Reset
             </Button>
           </>
         )}
         <div className="flex-1" />
+        {profiles && profiles.length > 1 && (
+          <BusinessPicker
+            profiles={profiles}
+            value={businessId ?? preview.data?.business?.id ?? profiles[0]?.id ?? ''}
+            onChange={setBusinessPref}
+          />
+        )}
+        {profiles && profiles.length === 0 && (
+          <Link
+            to="/settings/business/new"
+            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            title="The preview uses a sample business until you add yours"
+          >
+            Add your business
+          </Link>
+        )}
         <Segmented
           label="Sample invoice"
           value={sample}
@@ -164,13 +200,22 @@ function DesignStudio() {
           {downloading ? <LoaderCircle className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
           Download PDF
         </Button>
+        {current && (
+          <SaveDesign
+            spec={spec}
+            template={current}
+            changed={changed}
+            onOpen={(id) => navigate({ search: { template: id }, ignoreBlocker: true })}
+          />
+        )}
+        <UnsavedChangesGuard changed={changed} />
       </header>
 
       <aside className="min-h-0 overflow-hidden border-r border-line bg-chrome">
         <StylePanel
           spec={spec}
           update={update}
-          templates={unwrap(templates.data)}
+          templates={list ?? []}
           templateId={template}
           onTemplate={(id) => navigate({ search: { template: id } })}
           fonts={reg.fonts}

@@ -1,5 +1,5 @@
-# Local install. The app is reachable only from this machine (127.0.0.1).
-# PostgreSQL is added in Phase 1, when the app starts storing data.
+# Local install. Everything is reachable only from this machine (127.0.0.1).
+# Change POSTGRES_PASSWORD (here and in DATABASE_URL) before storing real data.
 name: invoice-studio
 
 services:
@@ -9,12 +9,35 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - app-data:/data
     environment:
+      DATABASE_URL: postgres://invoice:${POSTGRES_PASSWORD:-invoice}@db:5432/invoice_studio?sslmode=disable
       LOG_LEVEL: info
+      # The app is served over plain HTTP on localhost. Behind an HTTPS reverse
+      # proxy, remove this line so session cookies are marked Secure.
+      SECURE_COOKIES: "false"
+
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: invoice
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-invoice}
+      POSTGRES_DB: invoice_studio
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoice -d invoice_studio"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
 volumes:
   app-data:
+  db-data:

@@ -74,3 +74,12 @@
   let items = items.filter(x => x != none and x != "")
   items.join(linebreak())
 }
+
+// Long e-mail addresses have few places to wrap. Allow a break after "@" and
+// after dots in the part before it (zero-width spaces); the domain already
+// wraps at its hyphens. Short addresses are left untouched.
+#let breakable-email(e) = {
+  if e == none or e.len() <= 28 or not e.contains("@") { return e }
+  let at = e.position("@")
+  e.slice(0, at).replace(".", ".\u{200B}") + "@\u{200B}" + e.slice(at + 1)
+}

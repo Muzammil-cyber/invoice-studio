@@ -14,7 +14,11 @@ import (
 // repoRoot is relative to this package directory.
 const repoRoot = "../../../.."
 
-func newTestRenderer(t *testing.T) *Renderer {
+func newTestRenderer(t *testing.T) *Renderer { return newTestRendererPPI(t, 0) }
+
+// newTestRendererPPI skips the test when Typst or the bundled fonts are
+// missing, so a fresh checkout without `make setup` still passes.
+func newTestRendererPPI(t *testing.T, ppi int) *Renderer {
 	t.Helper()
 	bin := filepath.Join(repoRoot, ".tools", "bin", "typst")
 	if env := os.Getenv("TYPST_BIN"); env != "" {
@@ -25,7 +29,10 @@ func newTestRenderer(t *testing.T) *Renderer {
 	}
 	abs, _ := filepath.Abs(bin)
 	fonts, _ := filepath.Abs(filepath.Join(repoRoot, "fonts"))
-	r, err := New(Config{TypstBin: abs, FontDir: fonts, WorkDir: t.TempDir()})
+	if ttf, _ := filepath.Glob(filepath.Join(fonts, "*.ttf")); len(ttf) == 0 {
+		t.Skip("fonts not found; run scripts/fetch-fonts.sh")
+	}
+	r, err := New(Config{TypstBin: abs, FontDir: fonts, WorkDir: t.TempDir(), PNGPPI: ppi})
 	if err != nil {
 		t.Fatal(err)
 	}

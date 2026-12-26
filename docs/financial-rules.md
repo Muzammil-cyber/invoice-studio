@@ -24,10 +24,11 @@ results; they never calculate amounts.
 line      = round(quantity × unitPrice)          for each line item
 subtotal  = Σ line
 discount  = round(subtotal × percent / 100)       or a fixed amount
-taxable   = subtotal − discount
-tax_i     = round(taxable × rate_i / 100)         for each tax, on the whole invoice
-total     = taxable + Σ tax_i + Σ charges
-balance   = total − Σ payment allocations
+taxBase   = subtotal − discount                   tax after discount (default)
+          | subtotal                              tax before discount (chosen per invoice)
+tax_i     = round(taxBase × rate_i / 100)         for each tax, on the whole invoice
+total     = subtotal − discount + Σ tax_i + Σ charges
+balance   = total − Σ payment allocations         never below 0
 ```
 
 Validation:
@@ -40,9 +41,28 @@ Validation:
 | Tax rates 0–100                                   |                                                                                    |
 | Charges cannot be negative                        | Use a discount instead                                                             |
 | Payment allocations must be greater than 0        |                                                                                    |
-| Balance may be negative                           | That is an overpayment, shown as credit, never hidden                              |
+| Allocations cannot exceed the total               | An overpayment stays on the payment as client credit (see below)                   |
 
 Charges (courier, bank fees passed on) are **not taxed** in V1.
+
+### Taxes
+
+Taxes apply to the whole invoice. An invoice can have **no tax**, one tax, or several
+(e.g. sales tax and a withholding line). Each invoice records whether its taxes are charged
+**after the discount** (the default) or **before** it.
+
+### Overpayments and client credit
+
+A payment is applied to invoices through **allocations**. An allocation can never take an
+invoice past its total, so an invoice's balance is never negative. If a client pays more than
+they owe, the rest stays on the payment, unallocated: that is the client's **credit** in that
+currency. Credit can later be allocated to another invoice in the same currency.
+
+Example: INV-001 is $950 and the client pays $1,000. $950 is allocated to INV-001 (paid in
+full), and $50 remains as credit. INV-002 for $600 can then take that $50, leaving $550 due.
+
+Credit is never a separate stored balance: it is always _payments − allocations_, so it cannot
+drift from the payment records.
 
 ## Decisions recorded on each issued invoice
 
@@ -50,7 +70,7 @@ An issued invoice stores the rules it was calculated with, so it never changes w
 defaults change later:
 
 - rounding mode (`half_away_from_zero`),
-- tax mode (`per_invoice` in V1; `per_line` may be added later),
+- tax mode (`per_invoice` in V1; `per_line` may be added later) and tax base (`after_discount` or `before_discount`),
 - currency and its minor units,
 - every calculated amount (lines, subtotal, discount, taxes, total).
 
@@ -77,8 +97,8 @@ conversion. Each is its own record, linked to the others.
 Totals in different currencies are never added together. Reports either show each currency
 separately or convert to the reporting currency with the exchange-rate basis disclosed.
 
-## Open questions (to confirm before Phase 2)
+## Decisions (confirmed 2026-12-26)
 
-1. Is per-invoice tax enough for V1, or do you need per-line tax rates (different taxes on different lines)?
-2. Should discounts apply before tax (current rule) everywhere, or do some of your clients need tax on the pre-discount amount?
-3. Should overpayments be carried as client credit applicable to the next invoice in V1, or only shown?
+1. Taxes are per invoice, and optional.
+2. Tax before or after discount is chosen per invoice (after is the default).
+3. Overpayments become client credit, applicable to later invoices in the same currency.

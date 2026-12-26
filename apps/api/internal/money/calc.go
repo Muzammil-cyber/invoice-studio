@@ -12,10 +12,13 @@ import (
 //	line      = round(quantity × unitPrice)            per line, to minor units
 //	subtotal  = Σ line
 //	discount  = round(subtotal × pct / 100) | fixed      never more than subtotal
-//	taxable   = subtotal − discount
-//	tax_i     = round(taxable × rate_i / 100)            per tax, on the whole invoice
-//	total     = taxable + Σ tax_i + Σ charges
-//	balance   = total − Σ allocated payments             may be negative (overpaid)
+//	taxBase   = subtotal − discount   (TaxAfterDiscount, the default)
+//	          | subtotal              (TaxBeforeDiscount)
+//	tax_i     = round(taxBase × rate_i / 100)            per tax, on the whole invoice; none is fine
+//	total     = subtotal − discount + Σ tax_i + Σ charges
+//	balance   = total − Σ allocated payments             never negative: allocations cannot
+//	                                                     exceed the total; an overpayment stays
+//	                                                     unallocated on the payment as client credit
 //
 // Rounding is half away from zero at each step shown with round().
 
@@ -27,6 +30,14 @@ type DiscountKind string
 const (
 	DiscountPercent DiscountKind = "percent"
 	DiscountFixed   DiscountKind = "fixed"
+)
+
+// TaxBase says what taxes are charged on. Each invoice records its choice.
+type TaxBase string
+
+const (
+	TaxAfterDiscount  TaxBase = "after_discount"
+	TaxBeforeDiscount TaxBase = "before_discount"
 )
 
 type Line struct {
@@ -53,6 +64,7 @@ type Input struct {
 	Currency Currency
 	Lines    []Line
 	Discount *Discount
+	TaxBase  TaxBase // empty means TaxAfterDiscount
 	Taxes    []Tax
 	Charges  []Charge
 	Payments []decimal.Decimal // amounts allocated to this invoice, in invoice currency
@@ -68,7 +80,7 @@ type Result struct {
 	Lines       []decimal.Decimal
 	Subtotal    decimal.Decimal
 	Discount    decimal.Decimal
-	Taxable     decimal.Decimal
+	Taxable     decimal.Decimal // the amount taxes were charged on
 	Taxes       []TaxAmount
 	TaxTotal    decimal.Decimal
 	ChargeTotal decimal.Decimal
@@ -127,7 +139,14 @@ func Calculate(in Input) (Result, error) {
 			return Result{}, invalid("unknown discount kind %q", d.Kind)
 		}
 	}
-	r.Taxable = r.Subtotal.Sub(r.Discount)
+	switch in.TaxBase {
+	case "", TaxAfterDiscount:
+		r.Taxable = r.Subtotal.Sub(r.Discount)
+	case TaxBeforeDiscount:
+		r.Taxable = r.Subtotal
+	default:
+		return Result{}, invalid("unknown tax base %q", in.TaxBase)
+	}
 
 	for _, t := range in.Taxes {
 		if t.Rate.IsNegative() || t.Rate.GreaterThan(hundred) {
@@ -145,13 +164,16 @@ func Calculate(in Input) (Result, error) {
 		r.ChargeTotal = r.ChargeTotal.Add(c.Round(ch.Amount))
 	}
 
-	r.Total = r.Taxable.Add(r.TaxTotal).Add(r.ChargeTotal)
+	r.Total = r.Subtotal.Sub(r.Discount).Add(r.TaxTotal).Add(r.ChargeTotal)
 
 	for _, p := range in.Payments {
 		if !p.IsPositive() {
 			return Result{}, invalid("payment allocations must be greater than 0")
 		}
 		r.Paid = r.Paid.Add(c.Round(p))
+	}
+	if r.Paid.GreaterThan(r.Total) {
+		return Result{}, invalid("payments allocated (%s) exceed the invoice total (%s); the extra belongs on the payment as client credit", r.Paid, r.Total)
 	}
 	r.Balance = r.Total.Sub(r.Paid)
 	return r, nil

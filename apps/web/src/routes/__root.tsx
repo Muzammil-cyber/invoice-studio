@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router';
+import { createRootRouteWithContext, Link, Outlet, redirect, useLocation, useRouter } from '@tanstack/react-router';
 import {
   FileText,
   Landmark,
   LayoutDashboard,
+  LogOut,
   type LucideIcon,
   Monitor,
   Moon,
@@ -13,11 +14,22 @@ import {
   Sun,
   Users,
 } from 'lucide-react';
+import { Button } from '@/components/ui/controls';
+import { authRedirect, isAuthPage } from '@/features/auth/guard';
+import { authStatusQuery, useAuthStatus, useSignOut } from '@/features/auth/session';
 import { cn } from '@/lib/cn';
 import { type ThemePref, useTheme } from '@/lib/theme';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  component: AppShell,
+  // Every page needs setup done and a signed-in owner, except the sign-in and
+  // setup pages themselves (see features/auth/guard.ts).
+  beforeLoad: async ({ context, location }) => {
+    const status = await context.queryClient.ensureQueryData(authStatusQuery);
+    const target = authRedirect(status, location.pathname, location.href);
+    if (target) throw redirect(target);
+  },
+  component: Root,
+  errorComponent: ServerUnavailable,
   notFoundComponent: () => (
     <div className="grid h-full place-items-center text-ink-muted">This page does not exist.</div>
   ),
@@ -32,15 +44,37 @@ const nav: { group: string; items: NavItem[] }[] = [
   {
     group: 'Workspace',
     items: [
-      { label: 'Invoices', icon: FileText, phase: 'Phase 2' },
-      { label: 'Clients', icon: Users, phase: 'Phase 1' },
-      { label: 'Payments', icon: Receipt, phase: 'Phase 2' },
+      { to: '/invoices', label: 'Invoices', icon: FileText },
+      { to: '/clients', label: 'Clients', icon: Users },
+      { to: '/payments', label: 'Payments', icon: Receipt },
     ],
   },
   { group: 'Finance', items: [{ label: 'Money & accounts', icon: Landmark, phase: 'Phase 5' }] },
   { group: 'Create', items: [{ to: '/design', label: 'Design Studio', icon: Palette }] },
-  { group: 'Configuration', items: [{ label: 'Settings', icon: Settings, phase: 'Phase 1' }] },
+  { group: 'Configuration', items: [{ to: '/settings', label: 'Settings', icon: Settings }] },
 ];
+
+function Root() {
+  const { pathname } = useLocation();
+  return isAuthPage(pathname) ? <Outlet /> : <AppShell />;
+}
+
+function ServerUnavailable() {
+  const router = useRouter();
+  return (
+    <div className="grid min-h-dvh place-items-center bg-desk px-4">
+      <div className="max-w-sm">
+        <h1 className="text-[16px] font-semibold">Could not reach Invoice Studio</h1>
+        <p className="mt-1 text-[13px] text-ink-muted">
+          The server didn't respond. Check that it is running, then try again.
+        </p>
+        <Button className="mt-4" onClick={() => router.invalidate()}>
+          Try again
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function AppShell() {
   return (
@@ -80,11 +114,39 @@ function AppShell() {
             </div>
           ))}
         </nav>
+        <OwnerMenu />
         <ThemeSwitch />
       </aside>
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
         <Outlet />
       </main>
+    </div>
+  );
+}
+
+function OwnerMenu() {
+  const { data } = useAuthStatus();
+  const signOut = useSignOut();
+  const name = data?.owner?.name ?? '';
+  return (
+    <div className="flex items-center gap-2 border-t border-line py-2 pr-2 pl-4">
+      <Link
+        to="/settings/account"
+        title="Account settings"
+        className="min-w-0 flex-1 truncate rounded text-[13px] font-medium text-ink hover:underline"
+      >
+        {name}
+      </Link>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => signOut.mutate()}
+        disabled={signOut.isPending}
+        className="text-[12px]"
+      >
+        <LogOut className="size-3.5" aria-hidden />
+        Sign out
+      </Button>
     </div>
   );
 }

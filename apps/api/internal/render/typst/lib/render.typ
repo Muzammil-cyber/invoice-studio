@@ -3,6 +3,9 @@
 #import "util.typ": el, get, tokens
 #import "components.typ": registry
 
+// Component types that only decorate the content they sit with.
+#let _ornaments = ("divider", "spacer")
+
 #let _paper(size) = if size == "letter" { "us-letter" } else { "a4" }
 
 // A colour token name ("accent") or a hex string ("#1F2328").
@@ -74,12 +77,19 @@
     for cell in row.cells {
       x += get(cell, "offset", default: 0)
       let gap = get(cell, "gap", default: 8) * 1mm
-      let parts = cell.components
+      let shown = cell.components
         .filter(id => get(design.components.at(id), "visible", default: true))
         .map(id => {
           let cfg = design.components.at(id)
-          el(id, (registry.at(cfg.type))(t, data, cfg))
+          (id: id, type: cfg.type, body: (registry.at(cfg.type))(t, data, cfg))
         })
+      // A cell whose content is all empty (say, payment details on a document
+      // without any) is dropped, so its dividers and spacers don't stand alone.
+      let content = shown.filter(c => c.type not in _ornaments)
+      if content.len() > 0 and content.all(c => c.body == none) {
+        shown = ()
+      }
+      let parts = shown.map(c => el(c.id, c.body))
       let valign = if get(cell, "align", default: "top") == "bottom" { bottom } else { top }
       cells.push(grid.cell(x: x, y: 0, colspan: cell.span, align: left + valign, parts.join(v(gap))))
       x += cell.span

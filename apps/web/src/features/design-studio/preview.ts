@@ -13,8 +13,13 @@ import { useDebounced } from '@/lib/use-debounced';
  * Server-rendered preview. Edits are debounced, the previous render stays on
  * screen while the next one loads, and stale requests are cancelled.
  */
-export function usePreview(spec: Spec | undefined, sample: RenderRequestSample, variant: RenderRequestVariant) {
-  const req = useDebounced(spec ? { spec, sample, variant } : undefined, 250);
+export function usePreview(
+  spec: Spec | undefined,
+  sample: RenderRequestSample,
+  variant: RenderRequestVariant,
+  businessProfileId?: string,
+) {
+  const req = useDebounced(spec ? { spec, sample, variant, businessProfileId } : undefined, 250);
   return useQuery<PreviewOutputBody>({
     queryKey: ['design-preview', req],
     queryFn: async ({ signal }) => {

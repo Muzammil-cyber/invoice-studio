@@ -93,3 +93,23 @@ test('panels scroll on their own; the page and sidebar stay put', async ({ page 
   await expect(page.getByRole('link', { name: 'Design Studio' })).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Download PDF' })).toBeInViewport();
 });
+
+test('fit-to-width zoom settles instead of shaking, at any window height', async ({ page }) => {
+  const zoom = page.getByTitle('Fit to width');
+  const a4 = await zoom.textContent();
+  await page.getByText('US Letter', { exact: true }).click();
+  // Letter is wider than A4, so the fitted zoom drops once its preview arrives.
+  await expect(zoom).not.toHaveText(a4 ?? '');
+  // The page fits by width; at some heights it is just tall enough to need a
+  // scrollbar, which narrows the desk, which shrinks the page… Check many sizes.
+  for (let height = 640; height <= 1100; height += 15) {
+    await page.setViewportSize({ width: 1440, height });
+    await page.waitForTimeout(200);
+    const seen = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      seen.add((await zoom.textContent()) ?? '');
+      await page.waitForTimeout(60);
+    }
+    expect([...seen], `zoom keeps changing at ${height}px tall`).toHaveLength(1);
+  }
+});

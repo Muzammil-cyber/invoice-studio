@@ -1,0 +1,78 @@
+{
+  "specVersion": 1,
+  "id": "block",
+  "name": "Block",
+  "description": "Bold and modern. A tall block of colour holds the amount due and the dates; the rest of the page stays plain.",
+  "page": {
+    "size": "a4",
+    "margins": { "top": 16, "right": 16, "bottom": 18, "left": 16 },
+    "footer": { "pageNumbers": true }
+  },
+  "theme": {
+    "fonts": { "heading": "Outfit", "body": "Outfit", "mono": "Geist Mono", "numbers": "body" },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#1A1433",
+      "muted": "#5E5873",
+      "accent": "#4B2BD9",
+      "onAccent": "#FFFFFF",
+      "rule": "#DAD6E8",
+      "surface": "#F1EFF8"
+    },
+    "type": { "base": 8.8, "scale": 1.25, "headingWeight": "bold", "display": 52, "leading": 0.6 },
+    "ruleWeight": 0.6
+  },
+  "variants": {
+    "dark": {
+      "colors": {
+        "background": "#14111F",
+        "text": "#ECE9F5",
+        "muted": "#A49EB8",
+        "accent": "#7B63FF",
+        "onAccent": "#0E0A1F",
+        "rule": "#2E2942",
+        "surface": "#1E1A2C"
+      }
+    }
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 6,
+    "rows": [
+      {
+        "cells": [
+          { "components": ["brand", "title"], "span": 7, "gap": 26 },
+          { "components": ["amountDue"], "span": 5 }
+        ]
+      },
+      {
+        "gap": 12,
+        "cells": [
+          { "components": ["business"], "span": 4 },
+          { "components": ["client"], "span": 4 }
+        ]
+      },
+      { "gap": 12, "cells": [{ "components": ["lineItems"], "span": 12 }] },
+      {
+        "gap": 8,
+        "cells": [
+          { "components": ["payment"], "span": 6 },
+          { "components": ["totals"], "span": 5, "offset": 1 }
+        ]
+      },
+      { "gap": 10, "cells": [{ "components": ["notes"], "span": 7 }] }
+    ]
+  },
+  "components": {
+    "brand": { "type": "brand", "props": { "logoHeight": 12 } },
+    "title": { "type": "title", "variant": "display" },
+    "amountDue": { "type": "amountDue", "variant": "panel", "props": { "showMeta": true, "minHeight": 92 } },
+    "business": { "type": "business" },
+    "client": { "type": "client" },
+    "lineItems": { "type": "lineItems", "variant": "ruled" },
+    "payment": { "type": "payment" },
+    "totals": { "type": "totals", "variant": "stack", "props": { "width": 100 } },
+    "notes": { "type": "notes" }
+  },
+  "decorations": []
+}

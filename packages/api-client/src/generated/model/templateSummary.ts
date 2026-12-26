@@ -8,10 +8,16 @@
 import type { TemplateSummaryPageSize } from './templateSummaryPageSize';
 
 export interface TemplateSummary {
+  /** Saved templates: the built-in template it started from */
+  basedOn?: string;
+  /** Built-in templates can't be changed; save a copy instead */
+  builtin: boolean;
   description: string;
   /** Whether the design has a dark variant */
   hasDark: boolean;
   id: string;
   name: string;
   pageSize: TemplateSummaryPageSize;
+  /** Saved templates: how many times it has been saved */
+  version: number;
 }

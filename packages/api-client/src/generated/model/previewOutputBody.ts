@@ -8,8 +8,11 @@
 import type { Element } from './element';
 import type { Issue } from './issue';
 import type { PageSize } from './pageSize';
+import type { PreviewBusiness } from './previewBusiness';
 
 export interface PreviewOutputBody {
+  /** The business profile shown; absent when the sample business is shown */
+  business?: PreviewBusiness;
   /** Component boxes, for selection on the canvas */
   elements: Element[];
   issues: Issue[];

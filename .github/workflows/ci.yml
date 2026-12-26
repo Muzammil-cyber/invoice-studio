@@ -39,6 +39,8 @@ jobs:
         working-directory: .
         run: scripts/fetch-fonts.sh
       - run: go vet ./...
+      - name: Generated database code is up to date
+        run: go tool sqlc diff
       - name: Check formatting
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - run: go test -race ./...
@@ -73,6 +75,18 @@ jobs:
     name: Browser tests (Playwright, Chromium)
     runs-on: ubuntu-latest
     needs: [api, web]
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: invoice
+          POSTGRES_PASSWORD: invoice
+          POSTGRES_DB: invoice_studio_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U invoice" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      E2E_DATABASE_URL: postgres://invoice:invoice@127.0.0.1:5432/invoice_studio_e2e?sslmode=disable
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

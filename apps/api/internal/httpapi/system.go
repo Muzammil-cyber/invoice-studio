@@ -17,13 +17,13 @@ type HealthOutput struct {
 }
 
 func registerSystem(api huma.API, d Deps) {
-	huma.Register(api, huma.Operation{
+	huma.Register(api, public(huma.Operation{
 		OperationID: "getHealth",
 		Method:      http.MethodGet,
 		Path:        "/api/v1/health",
 		Summary:     "Health check",
 		Tags:        []string{"System"},
-	}, func(ctx context.Context, _ *struct{}) (*HealthOutput, error) {
+	}), func(ctx context.Context, _ *struct{}) (*HealthOutput, error) {
 		out := &HealthOutput{}
 		out.Body.Version = Version
 		out.Body.Status = "ok"
@@ -31,6 +31,9 @@ func registerSystem(api huma.API, d Deps) {
 			out.Body.Status = "degraded"
 		} else {
 			out.Body.Typst = d.Renderer.Version()
+		}
+		if d.DB == nil || d.DB.Ping(ctx) != nil {
+			out.Body.Status = "degraded"
 		}
 		out.Status = healthStatus(out.Body.Status == "ok")
 		return out, nil

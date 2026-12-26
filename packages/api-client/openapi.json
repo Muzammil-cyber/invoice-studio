@@ -1,6 +1,363 @@
 {
   "components": {
     "schemas": {
+      "AllocatePaymentInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Decimal string. Leave out to apply as much as possible.",
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId"
+        ],
+        "type": "object"
+      },
+      "ApplyCreditInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Decimal string. Leave out to apply as much credit as the invoice can take.",
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId"
+        ],
+        "type": "object"
+      },
+      "ApplyCreditResult": {
+        "additionalProperties": false,
+        "properties": {
+          "allocations": {
+            "description": "One per payment the credit was drawn from, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocation"
+            },
+            "type": "array"
+          },
+          "amountPaid": {
+            "type": "string"
+          },
+          "applied": {
+            "description": "Total credit applied",
+            "examples": [
+              "50.00"
+            ],
+            "type": "string"
+          },
+          "balance": {
+            "description": "Left to pay on the invoice",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "remainingCredit": {
+            "description": "The client's credit in this currency afterwards",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "currency",
+          "applied",
+          "allocations",
+          "amountPaid",
+          "balance",
+          "remainingCredit"
+        ],
+        "type": "object"
+      },
+      "AuthOwner": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email"
+        ],
+        "type": "object"
+      },
+      "AuthStatusOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/AuthOwner",
+            "description": "The signed-in owner"
+          },
+          "setupRequired": {
+            "description": "No owner account exists yet: run the setup wizard",
+            "type": "boolean"
+          },
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "setupRequired",
+          "signedIn"
+        ],
+        "type": "object"
+      },
+      "BusinessProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "Multi-line, as printed",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "archivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 code, or empty",
+            "maxLength": 2,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "defaultCurrency": {
+            "description": "ISO 4217 code",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "defaultFooter": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "defaultNotes": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "defaultPaymentTerms": {
+            "description": "Days until an invoice is due",
+            "format": "int64",
+            "maximum": 365,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "defaultTemplateId": {
+            "description": "A built-in template id",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoiceNumberFormat": {
+            "description": "Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)",
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "invoicePrefix": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "legalName": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "logoFileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "logoUrl": {
+            "description": "Where to download the logo, when there is one",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name printed on invoices",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "numberExample": {
+            "description": "The number the next invoice issued this year would get",
+            "type": "string"
+          },
+          "paymentDetails": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentLine"
+            },
+            "maxItems": 12,
+            "type": "array"
+          },
+          "phone": {
+            "maxLength": 50,
+            "type": "string"
+          },
+          "tagline": {
+            "description": "For example: Software engineering",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "taxId": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "taxIdLabel": {
+            "description": "For example: VAT, NTN, GSTIN",
+            "maxLength": 30,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "website": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "numberExample",
+          "name",
+          "defaultCurrency",
+          "defaultPaymentTerms",
+          "defaultTemplateId",
+          "paymentDetails",
+          "invoicePrefix",
+          "invoiceNumberFormat"
+        ],
+        "type": "object"
+      },
+      "BusinessProfileInput": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "Multi-line, as printed",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 code, or empty",
+            "maxLength": 2,
+            "type": "string"
+          },
+          "defaultCurrency": {
+            "description": "ISO 4217 code",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "defaultFooter": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "defaultNotes": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "defaultPaymentTerms": {
+            "description": "Days until an invoice is due",
+            "format": "int64",
+            "maximum": 365,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "defaultTemplateId": {
+            "description": "A built-in template id",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "invoiceNumberFormat": {
+            "description": "Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)",
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "invoicePrefix": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "legalName": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "name": {
+            "description": "Name printed on invoices",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "paymentDetails": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentLine"
+            },
+            "maxItems": 12,
+            "type": "array"
+          },
+          "phone": {
+            "maxLength": 50,
+            "type": "string"
+          },
+          "tagline": {
+            "description": "For example: Software engineering",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "taxId": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "taxIdLabel": {
+            "description": "For example: VAT, NTN, GSTIN",
+            "maxLength": 30,
+            "type": "string"
+          },
+          "website": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "defaultCurrency",
+          "defaultPaymentTerms",
+          "defaultTemplateId",
+          "paymentDetails",
+          "invoicePrefix",
+          "invoiceNumberFormat"
+        ],
+        "type": "object"
+      },
       "Cell": {
         "additionalProperties": false,
         "properties": {
@@ -44,6 +401,612 @@
         "required": [
           "components",
           "span"
+        ],
+        "type": "object"
+      },
+      "ChangePasswordInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "currentPassword": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 1024,
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object"
+      },
+      "Client": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 code, or empty",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credit": {
+            "description": "Payments not yet applied to invoices, per currency",
+            "items": {
+              "$ref": "#/components/schemas/ClientBalance"
+            },
+            "type": "array"
+          },
+          "defaultCurrency": {
+            "description": "ISO 4217 code, or empty to use the business profile's",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "description": "Private notes, never printed",
+            "type": "string"
+          },
+          "outstanding": {
+            "description": "Still owed on issued invoices, per currency",
+            "items": {
+              "$ref": "#/components/schemas/ClientBalance"
+            },
+            "type": "array"
+          },
+          "paymentTerms": {
+            "description": "Days until due; null to use the business profile's",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "taxIdLabel": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "contactName",
+          "email",
+          "phone",
+          "address",
+          "country",
+          "taxIdLabel",
+          "taxId",
+          "defaultCurrency",
+          "paymentTerms",
+          "notes",
+          "archivedAt",
+          "createdAt",
+          "updatedAt",
+          "outstanding",
+          "credit"
+        ],
+        "type": "object"
+      },
+      "ClientBalance": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "examples": [
+              "950.00"
+            ],
+            "type": "string"
+          },
+          "currency": {
+            "examples": [
+              "USD"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "ClientCredit": {
+        "additionalProperties": false,
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "credits": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencyCredit"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clientId",
+          "credits"
+        ],
+        "type": "object"
+      },
+      "ClientDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "canDelete": {
+            "description": "False once the client has invoices or payments; archive instead",
+            "type": "boolean"
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 code, or empty",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credit": {
+            "description": "Payments not yet applied to invoices, per currency",
+            "items": {
+              "$ref": "#/components/schemas/ClientBalance"
+            },
+            "type": "array"
+          },
+          "defaultCurrency": {
+            "description": "ISO 4217 code, or empty to use the business profile's",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "invoiceCounts": {
+            "$ref": "#/components/schemas/ClientInvoiceCounts"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "description": "Private notes, never printed",
+            "type": "string"
+          },
+          "outstanding": {
+            "description": "Still owed on issued invoices, per currency",
+            "items": {
+              "$ref": "#/components/schemas/ClientBalance"
+            },
+            "type": "array"
+          },
+          "paymentTerms": {
+            "description": "Days until due; null to use the business profile's",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "taxIdLabel": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceCounts",
+          "canDelete",
+          "id",
+          "name",
+          "contactName",
+          "email",
+          "phone",
+          "address",
+          "country",
+          "taxIdLabel",
+          "taxId",
+          "defaultCurrency",
+          "paymentTerms",
+          "notes",
+          "archivedAt",
+          "createdAt",
+          "updatedAt",
+          "outstanding",
+          "credit"
+        ],
+        "type": "object"
+      },
+      "ClientFieldError": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "type": "object"
+      },
+      "ClientFields": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "Multi-line, as printed",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "contactName": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 code, or empty",
+            "maxLength": 2,
+            "type": "string"
+          },
+          "defaultCurrency": {
+            "description": "ISO 4217 code, or empty to use the business profile's",
+            "maxLength": 3,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "name": {
+            "description": "Company or person billed",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "notes": {
+            "description": "Private notes, never printed",
+            "maxLength": 5000,
+            "type": "string"
+          },
+          "paymentTerms": {
+            "description": "Days until due; empty to use the business profile's",
+            "format": "int64",
+            "maximum": 365,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phone": {
+            "maxLength": 50,
+            "type": "string"
+          },
+          "taxId": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "taxIdLabel": {
+            "description": "e.g. VAT, GSTIN, EIN",
+            "maxLength": 30,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "ClientImportCommitOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "duplicates": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "imported": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "invalid": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "skipped": {
+            "description": "Rows that were not imported, and why",
+            "items": {
+              "$ref": "#/components/schemas/ClientImportRow"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "imported",
+          "duplicates",
+          "invalid",
+          "skipped",
+          "truncated"
+        ],
+        "type": "object"
+      },
+      "ClientImportMapping": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "contactName": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "country": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "defaultCurrency": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "email": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "notes": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "paymentTerms": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phone": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "taxId": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "taxIdLabel": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ClientImportPreviewOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "delimiter": {
+            "description": "\",\", \";\" or \"tab\"",
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/ClientImportMapping",
+            "description": "The mapping the dry run used"
+          },
+          "mappingErrors": {
+            "items": {
+              "$ref": "#/components/schemas/ClientFieldError"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "description": "The first rows, and every row that won't be imported",
+            "items": {
+              "$ref": "#/components/schemas/ClientImportRow"
+            },
+            "type": "array"
+          },
+          "sampleRows": {
+            "description": "The first rows as they are in the file",
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "suggestedMapping": {
+            "$ref": "#/components/schemas/ClientImportMapping"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ClientImportSummary",
+            "description": "Only total is set while the mapping has problems"
+          },
+          "truncated": {
+            "description": "True when some rows with problems are left out of rows",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "headers",
+          "delimiter",
+          "suggestedMapping",
+          "mapping",
+          "sampleRows",
+          "summary",
+          "rows",
+          "mappingErrors",
+          "truncated"
+        ],
+        "type": "object"
+      },
+      "ClientImportRow": {
+        "additionalProperties": false,
+        "properties": {
+          "client": {
+            "$ref": "#/components/schemas/ClientFields"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ClientFieldError"
+            },
+            "type": "array"
+          },
+          "row": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "invalid",
+              "duplicate"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "status",
+          "client",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "ClientImportSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "duplicates": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "invalid": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "valid": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "valid",
+          "invalid",
+          "duplicates"
+        ],
+        "type": "object"
+      },
+      "ClientInvoiceCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "issued": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "void": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draft",
+          "issued",
+          "void"
+        ],
+        "type": "object"
+      },
+      "ClientListOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Client"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Pass as cursor to get the next page; absent on the last page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -168,6 +1131,57 @@
         ],
         "type": "object"
       },
+      "Country": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "ISO 3166-1 alpha-2",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreditPayment": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "paymentId": {
+            "type": "string"
+          },
+          "receivedOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "unallocated": {
+            "description": "Credit left on this payment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentId",
+          "receivedOn",
+          "method",
+          "reference",
+          "amount",
+          "unallocated"
+        ],
+        "type": "object"
+      },
       "Currency": {
         "additionalProperties": false,
         "properties": {
@@ -203,6 +1217,30 @@
           "code",
           "name",
           "minorUnits"
+        ],
+        "type": "object"
+      },
+      "CurrencyCredit": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "payments": {
+            "description": "Payments the credit comes from, oldest first (the order it is applied in)",
+            "items": {
+              "$ref": "#/components/schemas/CreditPayment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "currency",
+          "amount",
+          "payments"
         ],
         "type": "object"
       },
@@ -458,6 +1496,895 @@
         ],
         "type": "object"
       },
+      "Invoice": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaid": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "businessName": {
+            "type": "string"
+          },
+          "businessProfileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "chargeTotal": {
+            "type": "string"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceCharge"
+            },
+            "type": "array"
+          },
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "examples": [
+              "USD"
+            ],
+            "type": "string"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/InvoiceDiscount",
+            "description": "Absent when there is no discount"
+          },
+          "discountTotal": {
+            "type": "string"
+          },
+          "displayStatus": {
+            "description": "Status as shown to people, including payment state",
+            "enum": [
+              "draft",
+              "unpaid",
+              "partial",
+              "overdue",
+              "paid",
+              "void"
+            ],
+            "type": "string"
+          },
+          "dueDate": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "footer": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issueDate": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "number": {
+            "description": "Assigned when the invoice is issued",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "replacesInvoiceId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "issued",
+              "void"
+            ],
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "string"
+          },
+          "taxBase": {
+            "enum": [
+              "after_discount",
+              "before_discount"
+            ],
+            "type": "string"
+          },
+          "taxTotal": {
+            "type": "string"
+          },
+          "taxable": {
+            "description": "The amount taxes were charged on",
+            "type": "string"
+          },
+          "taxes": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceTax"
+            },
+            "type": "array"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "voidReason": {
+            "type": "string"
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "businessProfileId",
+          "businessName",
+          "clientId",
+          "clientName",
+          "status",
+          "displayStatus",
+          "number",
+          "title",
+          "currency",
+          "issueDate",
+          "dueDate",
+          "reference",
+          "notes",
+          "footer",
+          "templateId",
+          "taxBase",
+          "lines",
+          "taxes",
+          "charges",
+          "subtotal",
+          "discountTotal",
+          "taxable",
+          "taxTotal",
+          "chargeTotal",
+          "total",
+          "amountPaid",
+          "balance",
+          "issuedAt",
+          "voidedAt",
+          "voidReason",
+          "replacesInvoiceId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "InvoiceCharge": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "InvoiceChargeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Decimal string in the invoice currency",
+            "examples": [
+              "25.00"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Courier"
+            ],
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "InvoiceCurrencySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "collectedThisMonth": {
+            "description": "Payments received this month and applied to invoices",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "issuedThisMonth": {
+            "type": "string"
+          },
+          "issuedThisMonthCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "outstanding": {
+            "type": "string"
+          },
+          "outstandingCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "overdue": {
+            "type": "string"
+          },
+          "overdueCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "outstanding",
+          "outstandingCount",
+          "overdue",
+          "overdueCount",
+          "issuedThisMonth",
+          "issuedThisMonthCount",
+          "collectedThisMonth"
+        ],
+        "type": "object"
+      },
+      "InvoiceCurrencyTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "invoiceCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "outstanding": {
+            "description": "Unpaid balance of issued invoices",
+            "type": "string"
+          },
+          "overdue": {
+            "description": "Unpaid balance of issued invoices past their due date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "invoiceCount",
+          "outstanding",
+          "overdue"
+        ],
+        "type": "object"
+      },
+      "InvoiceDiscount": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "percent",
+              "fixed"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "A percentage (0–100) or a fixed amount in the invoice currency",
+            "examples": [
+              "10"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      "InvoiceDraftInput": {
+        "additionalProperties": false,
+        "properties": {
+          "businessProfileId": {
+            "description": "Defaults to the default business profile",
+            "format": "uuid",
+            "type": "string"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceChargeInput"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Defaults to the client's currency, then the profile's",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/InvoiceDiscount",
+            "description": "Leave out for no discount"
+          },
+          "dueDate": {
+            "description": "Defaults to the issue date plus the payment terms",
+            "format": "date",
+            "type": "string"
+          },
+          "footer": {
+            "description": "Defaults to the profile's footer",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "issueDate": {
+            "description": "Defaults to today",
+            "format": "date",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineInput"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "notes": {
+            "description": "Defaults to the profile's notes",
+            "maxLength": 4000,
+            "type": "string"
+          },
+          "reference": {
+            "description": "The client's PO number or similar",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "taxBase": {
+            "description": "What taxes are charged on; after_discount by default",
+            "enum": [
+              "after_discount",
+              "before_discount"
+            ],
+            "type": "string"
+          },
+          "taxes": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceTaxInput"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "templateId": {
+            "description": "Defaults to the profile's template",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "title": {
+            "description": "Defaults to \"Invoice\"",
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "InvoiceIssueInput": {
+        "additionalProperties": false,
+        "properties": {
+          "issueDate": {
+            "description": "Defaults to today. The due date moves with it, keeping the same terms.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "InvoiceLine": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "examples": [
+              "950.00"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "quantity": {
+            "examples": [
+              "20"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "examples": [
+              "47.50"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "details",
+          "quantity",
+          "unit",
+          "unitPrice",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "InvoiceLineInput": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "examples": [
+              "Backend development"
+            ],
+            "maxLength": 500,
+            "type": "string"
+          },
+          "details": {
+            "maxLength": 4000,
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Decimal string, greater than 0",
+            "examples": [
+              "20"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "examples": [
+              "hrs"
+            ],
+            "maxLength": 30,
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "Decimal string in the invoice currency",
+            "examples": [
+              "47.50"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "quantity",
+          "unitPrice"
+        ],
+        "type": "object"
+      },
+      "InvoiceListItem": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaid": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "businessProfileId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "displayStatus": {
+            "enum": [
+              "draft",
+              "unpaid",
+              "partial",
+              "overdue",
+              "paid",
+              "void"
+            ],
+            "type": "string"
+          },
+          "dueDate": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issueDate": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "issued",
+              "void"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "businessProfileId",
+          "clientId",
+          "clientName",
+          "status",
+          "displayStatus",
+          "number",
+          "title",
+          "currency",
+          "issueDate",
+          "dueDate",
+          "total",
+          "amountPaid",
+          "balance"
+        ],
+        "type": "object"
+      },
+      "InvoiceListResult": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceListItem"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Pass as cursor to get the next page; null on the last page",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceCurrencyTotals"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "totals"
+        ],
+        "type": "object"
+      },
+      "InvoicePayment": {
+        "additionalProperties": false,
+        "properties": {
+          "allocationId": {
+            "type": "string"
+          },
+          "amount": {
+            "examples": [
+              "950.00"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "paymentId": {
+            "type": "string"
+          },
+          "receivedOn": {
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "allocationId",
+          "paymentId",
+          "receivedOn",
+          "method",
+          "reference",
+          "amount",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "InvoicePayments": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaid": {
+            "type": "string"
+          },
+          "availableCredit": {
+            "description": "The client's unallocated credit in the invoice's currency",
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicePayment"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "issued",
+              "void"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "clientId",
+          "status",
+          "currency",
+          "total",
+          "amountPaid",
+          "balance",
+          "payments",
+          "availableCredit"
+        ],
+        "type": "object"
+      },
+      "InvoicePreviewOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "elements": {
+            "description": "Component boxes",
+            "items": {
+              "$ref": "#/components/schemas/Element"
+            },
+            "type": "array"
+          },
+          "pageSize": {
+            "$ref": "#/components/schemas/PageSize"
+          },
+          "pages": {
+            "description": "One SVG document per page",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "variant": {
+            "description": "Always 'default': invoices print the design's primary variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pages",
+          "elements",
+          "pageSize",
+          "variant"
+        ],
+        "type": "object"
+      },
+      "InvoiceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceCurrencySummary"
+            },
+            "type": "array"
+          },
+          "draftCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "month": {
+            "description": "The month the 'this month' figures cover, YYYY-MM",
+            "examples": [
+              "2027-01"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "currencies",
+          "draftCount",
+          "month"
+        ],
+        "type": "object"
+      },
+      "InvoiceTax": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rate": {
+            "examples": [
+              "17"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "rate",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "InvoiceTaxInput": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "examples": [
+              "GST"
+            ],
+            "maxLength": 100,
+            "type": "string"
+          },
+          "rate": {
+            "description": "Percent, 0–100",
+            "examples": [
+              "17"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "rate"
+        ],
+        "type": "object"
+      },
+      "InvoiceVoidInput": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "Why the invoice is void; kept on the record",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "replace": {
+            "description": "Also create a corrected draft copy that replaces this invoice",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "InvoiceVoidOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "replacement": {
+            "$ref": "#/components/schemas/Invoice",
+            "description": "The corrected draft, when replace was asked for"
+          }
+        },
+        "required": [
+          "invoice"
+        ],
+        "type": "object"
+      },
       "Issue": {
         "additionalProperties": false,
         "properties": {
@@ -515,6 +2442,24 @@
         ],
         "type": "object"
       },
+      "LoginInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 1024,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
       "Margins": {
         "additionalProperties": false,
         "properties": {
@@ -548,6 +2493,70 @@
           "right",
           "bottom",
           "left"
+        ],
+        "type": "object"
+      },
+      "NumberExampleOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "example": {
+            "description": "The next invoice number, when the format is valid",
+            "type": "string"
+          },
+          "message": {
+            "description": "What is wrong with the format, when it is not valid",
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ],
+        "type": "object"
+      },
+      "OpenInvoice": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaid": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "dueDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clientId",
+          "clientName",
+          "number",
+          "currency",
+          "total",
+          "amountPaid",
+          "balance"
         ],
         "type": "object"
       },
@@ -595,9 +2604,460 @@
         ],
         "type": "object"
       },
+      "Payment": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated": {
+            "description": "Applied to invoices. 0 once the payment is voided.",
+            "examples": [
+              "950.00"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "examples": [
+              "1000.00"
+            ],
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "examples": [
+              "USD"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "examples": [
+              "Bank transfer"
+            ],
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "receivedOn": {
+            "examples": [
+              "2027-01-15"
+            ],
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unallocated",
+              "partial",
+              "allocated",
+              "voided"
+            ],
+            "type": "string"
+          },
+          "unallocated": {
+            "description": "Left on this payment as client credit. 0 once the payment is voided.",
+            "examples": [
+              "50.00"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "voidReason": {
+            "type": "string"
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clientId",
+          "clientName",
+          "currency",
+          "amount",
+          "allocated",
+          "unallocated",
+          "receivedOn",
+          "method",
+          "reference",
+          "notes",
+          "status",
+          "voidReason",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PaymentAllocation": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "examples": [
+              "950.00"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "examples": [
+              "INV-2027-001"
+            ],
+            "type": "string"
+          },
+          "invoiceStatus": {
+            "enum": [
+              "draft",
+              "issued",
+              "void"
+            ],
+            "type": "string"
+          },
+          "paymentId": {
+            "type": "string"
+          },
+          "released": {
+            "description": "The payment was voided, so this no longer counts towards the invoice",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "paymentId",
+          "invoiceId",
+          "invoiceNumber",
+          "invoiceStatus",
+          "currency",
+          "amount",
+          "released",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "PaymentAllocationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Decimal string in the payment's currency",
+            "examples": [
+              "950.00"
+            ],
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "PaymentDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "allocated": {
+            "description": "Applied to invoices. 0 once the payment is voided.",
+            "examples": [
+              "950.00"
+            ],
+            "type": "string"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocation"
+            },
+            "type": "array"
+          },
+          "amount": {
+            "examples": [
+              "1000.00"
+            ],
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "examples": [
+              "USD"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "examples": [
+              "Bank transfer"
+            ],
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "receivedOn": {
+            "examples": [
+              "2027-01-15"
+            ],
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unallocated",
+              "partial",
+              "allocated",
+              "voided"
+            ],
+            "type": "string"
+          },
+          "unallocated": {
+            "description": "Left on this payment as client credit. 0 once the payment is voided.",
+            "examples": [
+              "50.00"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "voidReason": {
+            "type": "string"
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "allocations",
+          "id",
+          "clientId",
+          "clientName",
+          "currency",
+          "amount",
+          "allocated",
+          "unallocated",
+          "receivedOn",
+          "method",
+          "reference",
+          "notes",
+          "status",
+          "voidReason",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PaymentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "allocations": {
+            "description": "How much goes to which invoice. Whatever is not allocated becomes client credit.",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocationInput"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "amount": {
+            "description": "Decimal string, more than zero",
+            "examples": [
+              "1000.00"
+            ],
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "currency": {
+            "examples": [
+              "USD"
+            ],
+            "type": "string"
+          },
+          "dryRun": {
+            "description": "Check the payment and return what would be recorded, without saving anything",
+            "type": "boolean"
+          },
+          "invoiceId": {
+            "description": "Apply as much as the invoice's balance allows; the rest becomes client credit. Use instead of allocations.",
+            "type": "string"
+          },
+          "method": {
+            "examples": [
+              "Bank transfer"
+            ],
+            "maxLength": 100,
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "receivedOn": {
+            "examples": [
+              "2027-01-15"
+            ],
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "currency",
+          "amount",
+          "receivedOn"
+        ],
+        "type": "object"
+      },
+      "PaymentLine": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "description": "For example: Bank, IBAN, PayPal",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 300,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
+      "PaymentPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "description": "Pass as cursor to get the next page; empty on the last page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "PaymentUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "New amount; only while nothing is allocated",
+            "type": "string"
+          },
+          "currency": {
+            "description": "New currency; only while nothing is allocated",
+            "type": "string"
+          },
+          "method": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "receivedOn": {
+            "examples": [
+              "2027-01-15"
+            ],
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "receivedOn",
+          "method",
+          "reference",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "PreviewBusiness": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "PreviewOutputBody": {
         "additionalProperties": false,
         "properties": {
+          "business": {
+            "$ref": "#/components/schemas/PreviewBusiness",
+            "description": "The business profile shown; absent when the sample business is shown"
+          },
           "elements": {
             "description": "Component boxes, for selection on the canvas",
             "items": {
@@ -703,6 +3163,11 @@
       "RenderRequest": {
         "additionalProperties": false,
         "properties": {
+          "businessProfileId": {
+            "description": "Business profile to show; defaults to the default profile",
+            "format": "uuid",
+            "type": "string"
+          },
           "sample": {
             "default": "short",
             "description": "Built-in sample document to render with",
@@ -750,6 +3215,60 @@
         },
         "required": [
           "cells"
+        ],
+        "type": "object"
+      },
+      "SaveTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The name shown in template lists",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          }
+        },
+        "required": [
+          "name",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "SetupInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "businessName": {
+            "description": "Name of the first business profile",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "defaultCurrency": {
+            "description": "ISO 4217 code, e.g. USD",
+            "maxLength": 3,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "name": {
+            "description": "Your name",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 1024,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password",
+          "businessName",
+          "defaultCurrency"
         ],
         "type": "object"
       },
@@ -817,9 +3336,35 @@
         ],
         "type": "object"
       },
+      "TemplateSaveInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The name shown in template lists",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec"
+          }
+        },
+        "required": [
+          "name",
+          "spec"
+        ],
+        "type": "object"
+      },
       "TemplateSummary": {
         "additionalProperties": false,
         "properties": {
+          "basedOn": {
+            "description": "Saved templates: the built-in template it started from",
+            "type": "string"
+          },
+          "builtin": {
+            "description": "Built-in templates can't be changed; save a copy instead",
+            "type": "boolean"
+          },
           "description": {
             "type": "string"
           },
@@ -839,6 +3384,11 @@
               "letter"
             ],
             "type": "string"
+          },
+          "version": {
+            "description": "Saved templates: how many times it has been saved",
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
@@ -846,7 +3396,9 @@
           "name",
           "description",
           "pageSize",
-          "hasDark"
+          "hasDark",
+          "builtin",
+          "version"
         ],
         "type": "object"
       },
@@ -962,6 +3514,28 @@
           }
         },
         "type": "object"
+      },
+      "VoidPaymentInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "Why the payment is voided, e.g. \"Payment bounced\"",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "description": "Session cookie set by POST /api/v1/auth/login or /api/v1/auth/setup.",
+        "in": "cookie",
+        "name": "is_session",
+        "type": "apiKey"
       }
     }
   },
@@ -972,6 +3546,1464 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "description": "After 5 failed attempts from one address, or 20 for one email, within 15m0s, further attempts are refused with 429 and Retry-After.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOwner"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [],
+        "summary": "Sign in",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Sign out",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOwner"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "The signed-in owner",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "description": "Signs out every other session.",
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Change your password",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/setup": {
+      "post": {
+        "description": "Only allowed once, while no owner exists. Signs you in.",
+        "operationId": "setup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOwner"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [],
+        "summary": "Create the owner account and first business profile",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/status": {
+      "get": {
+        "operationId": "getAuthStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStatusOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [],
+        "summary": "Whether setup is needed and whether you are signed in",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/business-profiles": {
+      "get": {
+        "description": "The default profile comes first. Archived profiles are left out unless archived=true.",
+        "operationId": "listBusinessProfiles",
+        "parameters": [
+          {
+            "description": "Include archived profiles",
+            "explode": false,
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "description": "Include archived profiles",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BusinessProfile"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List business profiles",
+        "tags": [
+          "Business"
+        ]
+      },
+      "post": {
+        "description": "The first profile becomes the default.",
+        "operationId": "createBusinessProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusinessProfileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create a business profile",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
+    "/api/v1/business-profiles/number-example": {
+      "get": {
+        "description": "Shows the number the next invoice issued this year would get with the given format and prefix. With a profile id it continues that profile's numbering; otherwise it starts at 1.",
+        "operationId": "exampleInvoiceNumber",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "prefix",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Continue this profile's numbering",
+            "explode": false,
+            "in": "query",
+            "name": "profileId",
+            "schema": {
+              "description": "Continue this profile's numbering",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberExampleOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Preview an invoice number format",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
+    "/api/v1/business-profiles/{id}": {
+      "get": {
+        "operationId": "getBusinessProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get a business profile",
+        "tags": [
+          "Business"
+        ]
+      },
+      "put": {
+        "description": "Replaces every editable field. Issued invoices keep the details they were issued with.",
+        "operationId": "updateBusinessProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusinessProfileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update a business profile",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
+    "/api/v1/business-profiles/{id}/archive": {
+      "post": {
+        "description": "Archived profiles are hidden from pickers. The default profile can't be archived.",
+        "operationId": "archiveBusinessProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Archive a business profile",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
+    "/api/v1/business-profiles/{id}/default": {
+      "post": {
+        "description": "New invoices and the Design Studio use the default profile.",
+        "operationId": "setDefaultBusinessProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Make a business profile the default",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
+    "/api/v1/business-profiles/{id}/logo": {
+      "delete": {
+        "description": "Invoices already issued keep the logo they were issued with.",
+        "operationId": "deleteBusinessLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Remove a business logo",
+        "tags": [
+          "Business"
+        ]
+      },
+      "put": {
+        "description": "PNG or JPEG, at most 5 MB and 4000 pixels on each side. Transparent borders are trimmed from PNGs. SVG is not accepted.",
+        "operationId": "uploadBusinessLogo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "file": {
+                  "contentType": "application/octet-stream"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "file": {
+                    "contentMediaType": "application/octet-stream",
+                    "description": "A PNG or JPEG image, at most 5 MB and 4000 pixels on each side",
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Upload a business logo",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
+    "/api/v1/business-profiles/{id}/unarchive": {
+      "post": {
+        "operationId": "unarchiveBusinessProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Restore an archived business profile",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
+    "/api/v1/clients": {
+      "get": {
+        "description": "Sorted by name. Search matches name, contact name and email.",
+        "operationId": "listClients",
+        "parameters": [
+          {
+            "description": "Search text",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Search text",
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Whether to list archived clients",
+            "explode": false,
+            "in": "query",
+            "name": "archived",
+            "schema": {
+              "default": "exclude",
+              "description": "Whether to list archived clients",
+              "enum": [
+                "exclude",
+                "include",
+                "only"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextCursor from the previous page",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "nextCursor from the previous page",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientListOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List clients",
+        "tags": [
+          "Clients"
+        ]
+      },
+      "post": {
+        "operationId": "createClient",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Add a client",
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/clients/import/commit": {
+      "post": {
+        "description": "Validates the file again with the chosen mapping and adds every valid row in one transaction. Rows with problems, and rows with the same name and email as an existing client or an earlier row, are skipped and reported.",
+        "operationId": "commitClientImport",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "file": {
+                  "contentType": "text/csv,application/octet-stream"
+                },
+                "mapping": {
+                  "contentType": "text/plain"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "file": {
+                    "contentEncoding": "binary",
+                    "contentMediaType": "application/octet-stream",
+                    "description": "CSV file, at most 2 MB and 5000 rows",
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "mapping": {
+                    "description": "JSON object mapping fields to 0-based column numbers, e.g. {\"name\":0,\"email\":2}. Preview uses the suggested mapping when empty; commit requires it.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientImportCommitOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Import clients from a CSV file",
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/clients/import/preview": {
+      "post": {
+        "description": "Reads the file, suggests which column holds each field and validates every row (a dry run). Nothing is saved.",
+        "operationId": "previewClientImport",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "file": {
+                  "contentType": "text/csv,application/octet-stream"
+                },
+                "mapping": {
+                  "contentType": "text/plain"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "file": {
+                    "contentEncoding": "binary",
+                    "contentMediaType": "application/octet-stream",
+                    "description": "CSV file, at most 2 MB and 5000 rows",
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "mapping": {
+                    "description": "JSON object mapping fields to 0-based column numbers, e.g. {\"name\":0,\"email\":2}. Preview uses the suggested mapping when empty; commit requires it.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientImportPreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Check a CSV file of clients before importing",
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/clients/{id}": {
+      "delete": {
+        "description": "Only for clients without invoices or payments. Archive the others.",
+        "operationId": "deleteClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a client",
+        "tags": [
+          "Clients"
+        ]
+      },
+      "get": {
+        "operationId": "getClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get a client",
+        "tags": [
+          "Clients"
+        ]
+      },
+      "put": {
+        "description": "Replaces every field. Invoices already issued keep the details they were issued with.",
+        "operationId": "updateClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update a client",
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/clients/{id}/apply-credit": {
+      "post": {
+        "description": "Applies the client's credit in the invoice's currency, drawing from the oldest payments first.",
+        "operationId": "applyClientCredit",
+        "parameters": [
+          {
+            "description": "Client ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Client ID",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyCreditInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyCreditResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Apply client credit to an invoice",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/clients/{id}/archive": {
+      "post": {
+        "description": "Hides the client from lists and pickers. Their invoices and payments are kept.",
+        "operationId": "archiveClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Archive a client",
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/clients/{id}/credit": {
+      "get": {
+        "operationId": "getClientCredit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientCredit"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "A client's credit per currency",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/clients/{id}/unarchive": {
+      "post": {
+        "operationId": "unarchiveClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Restore an archived client",
+        "tags": [
+          "Clients"
+        ]
+      }
+    },
+    "/api/v1/countries": {
+      "get": {
+        "operationId": "listCountries",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Country"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Countries that can be printed in addresses",
+        "tags": [
+          "Business"
+        ]
+      }
+    },
     "/api/v1/currencies": {
       "get": {
         "operationId": "listCurrencies",
@@ -1000,6 +5032,7 @@
             "description": "Error"
           }
         },
+        "security": [],
         "summary": "Supported currencies",
         "tags": [
           "Money"
@@ -1033,6 +5066,12 @@
               },
               "Content-Type": {
                 "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Business-Profile-Id": {
+                "schema": {
+                  "description": "The business profile shown, if any",
                   "type": "string"
                 }
               }
@@ -1156,13 +5195,126 @@
             "description": "Error"
           }
         },
-        "summary": "List built-in templates",
+        "summary": "List templates: built-in ones first, then your saved ones by name",
+        "tags": [
+          "Design"
+        ]
+      },
+      "post": {
+        "description": "Usually a built-in template with your changes. The spec's id and name are set by the server.",
+        "operationId": "createTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateSaveInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateSummary"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Save a design as a new template",
         "tags": [
           "Design"
         ]
       }
     },
     "/api/v1/design/templates/{id}": {
+      "delete": {
+        "description": "Drafts that use it keep it until you pick another; issued invoices are unaffected.",
+        "operationId": "deleteTemplate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Remove one of your templates from the lists",
+        "tags": [
+          "Design"
+        ]
+      },
       "get": {
         "operationId": "getTemplate",
         "parameters": [
@@ -1197,7 +5349,87 @@
             "description": "Error"
           }
         },
-        "summary": "Get a built-in template's design spec",
+        "summary": "Get a template's current design spec",
+        "tags": [
+          "Design"
+        ]
+      },
+      "put": {
+        "description": "Invoices already issued keep the design they were issued with.",
+        "operationId": "saveTemplate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Save a new version of one of your templates",
         "tags": [
           "Design"
         ]
@@ -1244,6 +5476,77 @@
         ]
       }
     },
+    "/api/v1/files/{id}": {
+      "get": {
+        "description": "Logos and invoice PDFs. Files never change, so they can be cached for a long time.",
+        "operationId": "getFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "The file",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Security-Policy": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Type": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Download a stored file",
+        "tags": [
+          "Files"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "getHealth",
@@ -1269,13 +5572,1110 @@
             "description": "Error"
           }
         },
+        "security": [],
         "summary": "Health check",
         "tags": [
           "System"
         ]
       }
+    },
+    "/api/v1/invoices": {
+      "get": {
+        "description": "Newest first, with cursor pagination. totals sums the whole filtered set per currency.",
+        "operationId": "listInvoices",
+        "parameters": [
+          {
+            "description": "overdue = issued, unpaid and past due",
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "description": "overdue = issued, unpaid and past due",
+              "enum": [
+                "draft",
+                "issued",
+                "void",
+                "overdue",
+                "paid",
+                "unpaid"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "client",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "businessProfile",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "issuedFrom",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "issuedTo",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Matches the number, client name or title",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Matches the number, client name or title",
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "nextCursor from the previous page",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "nextCursor from the previous page",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceListResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List invoices",
+        "tags": [
+          "Invoices"
+        ]
+      },
+      "post": {
+        "description": "Fields left out are filled from the business profile and client: currency, due date (payment terms), notes, footer and template.",
+        "operationId": "createInvoice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceDraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create a draft invoice",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoices/summary": {
+      "get": {
+        "operationId": "getInvoiceSummary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Dashboard figures per currency",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}": {
+      "delete": {
+        "description": "Only drafts can be deleted. Void an issued invoice instead.",
+        "operationId": "deleteInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a draft invoice",
+        "tags": [
+          "Invoices"
+        ]
+      },
+      "get": {
+        "operationId": "getInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get an invoice",
+        "tags": [
+          "Invoices"
+        ]
+      },
+      "put": {
+        "description": "Replaces the draft wholesale, including its lines, taxes and charges. Issued and void invoices can't be changed (409).",
+        "operationId": "updateInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceDraftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Replace a draft invoice",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}/duplicate": {
+      "post": {
+        "operationId": "duplicateInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Copy an invoice into a new draft",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}/issue": {
+      "post": {
+        "description": "Assigns the next number, freezes the business, client and design, and makes the invoice read-only. Send an Idempotency-Key header so a retried request returns the same result.",
+        "operationId": "issueInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceIssueInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Issue a draft invoice",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}/payments": {
+      "get": {
+        "description": "Also returns the client's available credit in the invoice's currency.",
+        "operationId": "listInvoicePayments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePayments"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Payments applied to an invoice",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}/pdf": {
+      "get": {
+        "operationId": "invoicePDF",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Send as an attachment instead of inline",
+            "explode": false,
+            "in": "query",
+            "name": "download",
+            "schema": {
+              "description": "Send as an attachment instead of inline",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "PDF document",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Type": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Business-Profile-Id": {
+                "schema": {
+                  "description": "The business profile shown, if any",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Download an invoice as a PDF",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}/preview": {
+      "get": {
+        "operationId": "previewInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePreviewOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Render an invoice as SVG pages",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}/void": {
+      "post": {
+        "description": "Only issued invoices without payments applied can be voided. With replace, a corrected draft copy is created too.",
+        "operationId": "voidInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceVoidInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceVoidOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Void an issued invoice",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
+    "/api/v1/payments": {
+      "get": {
+        "description": "Newest first. Voided payments are left out unless includeVoided is set.",
+        "operationId": "listPayments",
+        "parameters": [
+          {
+            "description": "Only this client's payments",
+            "explode": false,
+            "in": "query",
+            "name": "clientId",
+            "schema": {
+              "description": "Only this client's payments",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only payments in this currency",
+            "explode": false,
+            "in": "query",
+            "name": "currency",
+            "schema": {
+              "description": "Only payments in this currency",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Received on or after (YYYY-MM-DD)",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Received on or after (YYYY-MM-DD)",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Received on or before (YYYY-MM-DD)",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "Received on or before (YYYY-MM-DD)",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Include voided payments",
+            "explode": false,
+            "in": "query",
+            "name": "includeVoided",
+            "schema": {
+              "description": "Include voided payments",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "nextCursor from the previous page",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "nextCursor from the previous page",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List payments",
+        "tags": [
+          "Payments"
+        ]
+      },
+      "post": {
+        "description": "Records money received from a client and applies it to issued invoices. Whatever is not allocated becomes the client's credit in that currency. Send dryRun to check a payment and see the resulting allocations and credit without saving.",
+        "operationId": "recordPayment",
+        "parameters": [
+          {
+            "description": "Retrying with the same key and body returns the first response instead of recording the payment twice",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "description": "Retrying with the same key and body returns the first response instead of recording the payment twice",
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDetail"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "schema": {
+                  "description": "\"true\" when this is the stored response of an earlier request with the same key",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record a payment",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/open-invoices": {
+      "get": {
+        "description": "Invoices a payment can be applied to, soonest due first.",
+        "operationId": "listOpenInvoices",
+        "parameters": [
+          {
+            "description": "Only this client's invoices",
+            "explode": false,
+            "in": "query",
+            "name": "clientId",
+            "schema": {
+              "description": "Only this client's invoices",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only invoices in this currency",
+            "explode": false,
+            "in": "query",
+            "name": "currency",
+            "schema": {
+              "description": "Only invoices in this currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OpenInvoice"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Issued invoices with a balance",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/{id}": {
+      "get": {
+        "operationId": "getPayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get a payment with its allocations",
+        "tags": [
+          "Payments"
+        ]
+      },
+      "put": {
+        "description": "Edits the date, method, reference and notes. The amount and currency can change only while nothing is allocated.",
+        "operationId": "updatePayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Edit a payment",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/{id}/allocations": {
+      "post": {
+        "operationId": "allocatePayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocatePaymentInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDetail"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Apply a payment's credit to an invoice",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/{id}/allocations/{allocationId}": {
+      "delete": {
+        "description": "The amount returns to the payment as client credit.",
+        "operationId": "removePaymentAllocation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "allocationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Remove an allocation",
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/api/v1/payments/{id}/void": {
+      "post": {
+        "description": "Releases the payment's allocations, so the invoices it paid owe that money again. The payment stays on record with the reason.",
+        "operationId": "voidPayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidPaymentInputBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Void a payment",
+        "tags": [
+          "Payments"
+        ]
+      }
     }
   },
+  "security": [
+    {
+      "session": []
+    }
+  ],
   "servers": [
     {
       "url": "/"

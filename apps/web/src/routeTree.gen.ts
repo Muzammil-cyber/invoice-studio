@@ -11,6 +11,23 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DesignRouteImport } from './routes/design'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as SettingsRouteRouteImport } from './routes/settings/route'
+import { Route as SetupRouteImport } from './routes/setup'
+import { Route as ClientsIndexRouteImport } from './routes/clients/index'
+import { Route as ClientsClientIdRouteImport } from './routes/clients/$clientId'
+import { Route as ClientsImportRouteImport } from './routes/clients/import'
+import { Route as ClientsNewRouteImport } from './routes/clients/new'
+import { Route as InvoicesIndexRouteImport } from './routes/invoices/index'
+import { Route as InvoicesInvoiceIdRouteImport } from './routes/invoices/$invoiceId'
+import { Route as InvoicesNewRouteImport } from './routes/invoices/new'
+import { Route as PaymentsIndexRouteImport } from './routes/payments/index'
+import { Route as PaymentsPaymentIdRouteImport } from './routes/payments/$paymentId'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsAccountRouteImport } from './routes/settings/account'
+import { Route as SettingsBusinessRouteImport } from './routes/settings/business'
+import { Route as SettingsBusinessIdRouteImport } from './routes/settings/business_.$id'
+import { Route as SettingsBusinessNewRouteImport } from './routes/settings/business_.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +39,235 @@ const DesignRoute = DesignRouteImport.update({
   path: '/design',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRouteRoute = SettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsIndexRoute = ClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsClientIdRoute = ClientsClientIdRouteImport.update({
+  id: '/clients/$clientId',
+  path: '/clients/$clientId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsImportRoute = ClientsImportRouteImport.update({
+  id: '/clients/import',
+  path: '/clients/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsNewRoute = ClientsNewRouteImport.update({
+  id: '/clients/new',
+  path: '/clients/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesIndexRoute = InvoicesIndexRouteImport.update({
+  id: '/invoices/',
+  path: '/invoices/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesInvoiceIdRoute = InvoicesInvoiceIdRouteImport.update({
+  id: '/invoices/$invoiceId',
+  path: '/invoices/$invoiceId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesNewRoute = InvoicesNewRouteImport.update({
+  id: '/invoices/new',
+  path: '/invoices/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentsIndexRoute = PaymentsIndexRouteImport.update({
+  id: '/payments/',
+  path: '/payments/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentsPaymentIdRoute = PaymentsPaymentIdRouteImport.update({
+  id: '/payments/$paymentId',
+  path: '/payments/$paymentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsAccountRoute = SettingsAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsBusinessRoute = SettingsBusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsBusinessIdRoute = SettingsBusinessIdRouteImport.update({
+  id: '/business_/$id',
+  path: '/business/$id',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsBusinessNewRoute = SettingsBusinessNewRouteImport.update({
+  id: '/business_/new',
+  path: '/business/new',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/design': typeof DesignRoute
+  '/login': typeof LoginRoute
+  '/setup': typeof SetupRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/clients/import': typeof ClientsImportRoute
+  '/clients/new': typeof ClientsNewRoute
+  '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
+  '/invoices/new': typeof InvoicesNewRoute
+  '/payments/$paymentId': typeof PaymentsPaymentIdRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/settings/business': typeof SettingsBusinessRoute
+  '/clients/': typeof ClientsIndexRoute
+  '/invoices/': typeof InvoicesIndexRoute
+  '/payments/': typeof PaymentsIndexRoute
+  '/settings/': typeof SettingsIndexRoute
+  '/settings/business/$id': typeof SettingsBusinessIdRoute
+  '/settings/business/new': typeof SettingsBusinessNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
+  '/login': typeof LoginRoute
+  '/setup': typeof SetupRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/clients/import': typeof ClientsImportRoute
+  '/clients/new': typeof ClientsNewRoute
+  '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
+  '/invoices/new': typeof InvoicesNewRoute
+  '/payments/$paymentId': typeof PaymentsPaymentIdRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/settings/business': typeof SettingsBusinessRoute
+  '/clients': typeof ClientsIndexRoute
+  '/invoices': typeof InvoicesIndexRoute
+  '/payments': typeof PaymentsIndexRoute
+  '/settings': typeof SettingsIndexRoute
+  '/settings/business/$id': typeof SettingsBusinessIdRoute
+  '/settings/business/new': typeof SettingsBusinessNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/design': typeof DesignRoute
+  '/login': typeof LoginRoute
+  '/setup': typeof SetupRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/clients/import': typeof ClientsImportRoute
+  '/clients/new': typeof ClientsNewRoute
+  '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
+  '/invoices/new': typeof InvoicesNewRoute
+  '/payments/$paymentId': typeof PaymentsPaymentIdRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/settings/business': typeof SettingsBusinessRoute
+  '/clients/': typeof ClientsIndexRoute
+  '/invoices/': typeof InvoicesIndexRoute
+  '/payments/': typeof PaymentsIndexRoute
+  '/settings/': typeof SettingsIndexRoute
+  '/settings/business_/$id': typeof SettingsBusinessIdRoute
+  '/settings/business_/new': typeof SettingsBusinessNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/design'
+  fullPaths:
+    | '/'
+    | '/settings'
+    | '/design'
+    | '/login'
+    | '/setup'
+    | '/clients/$clientId'
+    | '/clients/import'
+    | '/clients/new'
+    | '/invoices/$invoiceId'
+    | '/invoices/new'
+    | '/payments/$paymentId'
+    | '/settings/account'
+    | '/settings/business'
+    | '/clients/'
+    | '/invoices/'
+    | '/payments/'
+    | '/settings/'
+    | '/settings/business/$id'
+    | '/settings/business/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/design'
-  id: '__root__' | '/' | '/design'
+  to:
+    | '/'
+    | '/design'
+    | '/login'
+    | '/setup'
+    | '/clients/$clientId'
+    | '/clients/import'
+    | '/clients/new'
+    | '/invoices/$invoiceId'
+    | '/invoices/new'
+    | '/payments/$paymentId'
+    | '/settings/account'
+    | '/settings/business'
+    | '/clients'
+    | '/invoices'
+    | '/payments'
+    | '/settings'
+    | '/settings/business/$id'
+    | '/settings/business/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/settings'
+    | '/design'
+    | '/login'
+    | '/setup'
+    | '/clients/$clientId'
+    | '/clients/import'
+    | '/clients/new'
+    | '/invoices/$invoiceId'
+    | '/invoices/new'
+    | '/payments/$paymentId'
+    | '/settings/account'
+    | '/settings/business'
+    | '/clients/'
+    | '/invoices/'
+    | '/payments/'
+    | '/settings/'
+    | '/settings/business_/$id'
+    | '/settings/business_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   DesignRoute: typeof DesignRoute
+  LoginRoute: typeof LoginRoute
+  SetupRoute: typeof SetupRoute
+  ClientsClientIdRoute: typeof ClientsClientIdRoute
+  ClientsImportRoute: typeof ClientsImportRoute
+  ClientsNewRoute: typeof ClientsNewRoute
+  InvoicesInvoiceIdRoute: typeof InvoicesInvoiceIdRoute
+  InvoicesNewRoute: typeof InvoicesNewRoute
+  PaymentsPaymentIdRoute: typeof PaymentsPaymentIdRoute
+  ClientsIndexRoute: typeof ClientsIndexRoute
+  InvoicesIndexRoute: typeof InvoicesIndexRoute
+  PaymentsIndexRoute: typeof PaymentsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +286,163 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/': {
+      id: '/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof ClientsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/$clientId': {
+      id: '/clients/$clientId'
+      path: '/clients/$clientId'
+      fullPath: '/clients/$clientId'
+      preLoaderRoute: typeof ClientsClientIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/import': {
+      id: '/clients/import'
+      path: '/clients/import'
+      fullPath: '/clients/import'
+      preLoaderRoute: typeof ClientsImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/new': {
+      id: '/clients/new'
+      path: '/clients/new'
+      fullPath: '/clients/new'
+      preLoaderRoute: typeof ClientsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/': {
+      id: '/invoices/'
+      path: '/invoices'
+      fullPath: '/invoices/'
+      preLoaderRoute: typeof InvoicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/$invoiceId': {
+      id: '/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
+      fullPath: '/invoices/$invoiceId'
+      preLoaderRoute: typeof InvoicesInvoiceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices/new': {
+      id: '/invoices/new'
+      path: '/invoices/new'
+      fullPath: '/invoices/new'
+      preLoaderRoute: typeof InvoicesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payments/': {
+      id: '/payments/'
+      path: '/payments'
+      fullPath: '/payments/'
+      preLoaderRoute: typeof PaymentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payments/$paymentId': {
+      id: '/payments/$paymentId'
+      path: '/payments/$paymentId'
+      fullPath: '/payments/$paymentId'
+      preLoaderRoute: typeof PaymentsPaymentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/account': {
+      id: '/settings/account'
+      path: '/account'
+      fullPath: '/settings/account'
+      preLoaderRoute: typeof SettingsAccountRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/business': {
+      id: '/settings/business'
+      path: '/business'
+      fullPath: '/settings/business'
+      preLoaderRoute: typeof SettingsBusinessRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/business_/$id': {
+      id: '/settings/business_/$id'
+      path: '/business/$id'
+      fullPath: '/settings/business/$id'
+      preLoaderRoute: typeof SettingsBusinessIdRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/business_/new': {
+      id: '/settings/business_/new'
+      path: '/business/new'
+      fullPath: '/settings/business/new'
+      preLoaderRoute: typeof SettingsBusinessNewRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
   }
 }
 
+interface SettingsRouteRouteChildren {
+  SettingsAccountRoute: typeof SettingsAccountRoute
+  SettingsBusinessRoute: typeof SettingsBusinessRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
+  SettingsBusinessIdRoute: typeof SettingsBusinessIdRoute
+  SettingsBusinessNewRoute: typeof SettingsBusinessNewRoute
+}
+
+const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsAccountRoute: SettingsAccountRoute,
+  SettingsBusinessRoute: SettingsBusinessRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
+  SettingsBusinessIdRoute: SettingsBusinessIdRoute,
+  SettingsBusinessNewRoute: SettingsBusinessNewRoute,
+}
+
+const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
+  SettingsRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SettingsRouteRoute: SettingsRouteRouteWithChildren,
   DesignRoute: DesignRoute,
+  LoginRoute: LoginRoute,
+  SetupRoute: SetupRoute,
+  ClientsClientIdRoute: ClientsClientIdRoute,
+  ClientsImportRoute: ClientsImportRoute,
+  ClientsNewRoute: ClientsNewRoute,
+  InvoicesInvoiceIdRoute: InvoicesInvoiceIdRoute,
+  InvoicesNewRoute: InvoicesNewRoute,
+  PaymentsPaymentIdRoute: PaymentsPaymentIdRoute,
+  ClientsIndexRoute: ClientsIndexRoute,
+  InvoicesIndexRoute: InvoicesIndexRoute,
+  PaymentsIndexRoute: PaymentsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

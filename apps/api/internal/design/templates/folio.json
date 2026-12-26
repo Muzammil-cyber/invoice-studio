@@ -1,0 +1,67 @@
+{
+  "specVersion": 1,
+  "id": "folio",
+  "name": "Folio",
+  "description": "For designers and studios. The client's name is the headline, set large in a serif; everything else stays small and quiet.",
+  "page": {
+    "size": "a4",
+    "margins": { "top": 18, "right": 18, "bottom": 20, "left": 18 },
+    "footer": { "pageNumbers": true }
+  },
+  "theme": {
+    "fonts": { "heading": "Instrument Serif", "body": "Work Sans", "mono": "Geist Mono", "numbers": "body" },
+    "colors": {
+      "background": "#FFFFFF",
+      "text": "#221D33",
+      "muted": "#665F74",
+      "accent": "#9E2A5E",
+      "onAccent": "#FFFFFF",
+      "rule": "#E3DCE6",
+      "surface": "#F7EFF3"
+    },
+    "type": { "base": 8.6, "scale": 1.25, "headingWeight": "regular", "leading": 0.62 },
+    "ruleWeight": 0.6
+  },
+  "layout": {
+    "columns": 12,
+    "gutter": 6,
+    "rows": [
+      {
+        "cells": [
+          { "components": ["brand"], "span": 7, "align": "bottom" },
+          { "components": ["title"], "span": 5, "align": "bottom" }
+        ]
+      },
+      { "gap": 22, "cells": [{ "components": ["client"], "span": 12 }] },
+      { "gap": 12, "cells": [{ "components": ["ruleMeta", "meta"], "span": 12, "gap": 3.5 }] },
+      { "gap": 12, "cells": [{ "components": ["lineItems"], "span": 12 }] },
+      {
+        "gap": 8,
+        "cells": [
+          { "components": ["notes"], "span": 6 },
+          { "components": ["totals"], "span": 5, "offset": 1 }
+        ]
+      },
+      {
+        "gap": 16,
+        "cells": [
+          { "components": ["business"], "span": 4 },
+          { "components": ["payment"], "span": 7, "offset": 1 }
+        ]
+      }
+    ]
+  },
+  "components": {
+    "brand": { "type": "brand", "props": { "logoHeight": 11 } },
+    "title": { "type": "title", "variant": "plain", "props": { "align": "right" } },
+    "client": { "type": "client", "variant": "hero", "props": { "size": 46, "color": "accent" } },
+    "ruleMeta": { "type": "divider", "props": { "weight": 1, "color": "text" } },
+    "meta": { "type": "meta", "variant": "columns", "props": { "columns": 4 } },
+    "lineItems": { "type": "lineItems", "variant": "minimal" },
+    "notes": { "type": "notes" },
+    "totals": { "type": "totals", "variant": "stack", "props": { "width": 100 } },
+    "business": { "type": "business" },
+    "payment": { "type": "payment" }
+  },
+  "decorations": []
+}

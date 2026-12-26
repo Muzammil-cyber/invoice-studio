@@ -10,6 +10,7 @@ export const buttonVariants = cva(
         primary: 'bg-accent text-accent-ink hover:bg-accent/90',
         secondary: 'border border-line bg-panel text-ink hover:border-line-strong',
         ghost: 'text-ink-muted hover:bg-ink/5 hover:text-ink',
+        danger: 'bg-danger text-white hover:bg-danger/90',
       },
       size: { sm: 'h-7 px-2.5', md: 'h-8 px-3', icon: 'size-7' },
     },
@@ -135,7 +136,7 @@ export function Segmented<T extends string>({
           key={o.value}
           title={o.title}
           className={cn(
-            'grid h-6 cursor-pointer place-items-center rounded px-2.5 text-[12px] font-medium text-ink-muted transition-colors has-disabled:cursor-default has-disabled:opacity-40 has-focus-visible:outline-2 has-focus-visible:outline-accent',
+            'relative grid h-6 cursor-pointer place-items-center rounded px-2.5 text-[12px] font-medium text-ink-muted transition-colors has-disabled:cursor-default has-disabled:opacity-40 has-focus-visible:outline-2 has-focus-visible:outline-accent',
             value === o.value ? 'bg-ink text-chrome' : 'hover:text-ink',
           )}
         >

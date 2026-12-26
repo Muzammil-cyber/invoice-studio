@@ -17,7 +17,7 @@ apps/web/.tanstack/
 !/fonts/fonts.lock
 
 # Local tools, data and output
-/.tools/
+/.tools
 /.out/
 /data/
 /apps/api/internal/render/typst/jobs/

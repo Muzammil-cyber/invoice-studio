@@ -14,6 +14,19 @@ type Config struct {
 	LogFormat string `env:"LOG_FORMAT" envDefault:"text"` // text | json
 	LogLevel  string `env:"LOG_LEVEL" envDefault:"info"`  // debug | info | warn | error
 
+	// DatabaseURL is a PostgreSQL connection string, e.g.
+	// postgres://invoice:secret@127.0.0.1:5432/invoice_studio?sslmode=disable
+	DatabaseURL string `env:"DATABASE_URL"`
+	// MigrateOnStart applies pending migrations when the server starts.
+	MigrateOnStart bool `env:"MIGRATE_ON_START" envDefault:"true"`
+	// SecureCookies marks the session cookie Secure. Defaults to on in production;
+	// set false only for plain-HTTP access on a trusted network.
+	SecureCookies *bool `env:"SECURE_COOKIES"`
+	// TrustedProxies lists reverse proxies (IPs or CIDR ranges, comma-separated)
+	// whose X-Forwarded-For header is trusted, e.g. "127.0.0.1" for nginx on the
+	// same machine or "172.16.0.0/12" for a proxy container.
+	TrustedProxies string `env:"TRUSTED_PROXIES"`
+
 	DataDir  string `env:"DATA_DIR" envDefault:"./data"`
 	TypstBin string `env:"TYPST_BIN" envDefault:"./.tools/bin/typst"`
 	FontDir  string `env:"FONT_DIR" envDefault:"./fonts"`
@@ -27,6 +40,14 @@ type Config struct {
 
 func (c Config) IsProduction() bool { return c.Env == "production" }
 
+// CookiesSecure is SECURE_COOKIES if set, otherwise true in production.
+func (c Config) CookiesSecure() bool {
+	if c.SecureCookies != nil {
+		return *c.SecureCookies
+	}
+	return c.IsProduction()
+}
+
 // Load reads the environment and makes paths absolute.
 func Load() (Config, error) {
 	var c Config
@@ -39,6 +60,9 @@ func Load() (Config, error) {
 			return c, err
 		}
 		*p = abs
+	}
+	if c.DatabaseURL == "" {
+		return c, fmt.Errorf("config: DATABASE_URL is required (see .env.example)")
 	}
 	if c.LogFormat != "text" && c.LogFormat != "json" {
 		return c, fmt.Errorf("config: LOG_FORMAT must be text or json")
