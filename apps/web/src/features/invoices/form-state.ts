@@ -107,7 +107,9 @@ export function fromInvoice(inv: Invoice): FormState {
   };
 }
 
-const isBlankLine = (l: LineState) => !l.description.trim() && !l.details.trim() && !l.unitPrice.trim();
+// A billed line is never "blank": leaving it out would release its time or
+// expense while it is only being retyped. Deleting the row does that.
+const isBlankLine = (l: LineState) => !l.source && !l.description.trim() && !l.details.trim() && !l.unitPrice.trim();
 
 /**
  * The request body for a form. Untouched blank rows are left out (they aren't

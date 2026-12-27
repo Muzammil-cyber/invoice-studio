@@ -1,4 +1,10 @@
-import { ApiError, getGetInvoiceQueryKey, type Invoice, updateInvoice } from '@invoice-studio/api-client';
+import {
+  ApiError,
+  getGetInvoiceQueryKey,
+  getGetInvoiceSourcesQueryKey,
+  type Invoice,
+  updateInvoice,
+} from '@invoice-studio/api-client';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage, unwrap } from '@/lib/api';
@@ -54,6 +60,8 @@ export function useAutosave(initial: Invoice, form: FormState) {
           void qc.invalidateQueries({
             predicate: (q) => q.queryKey[0] === '/api/v1/invoices' || q.queryKey[0] === '/api/v1/invoices/summary',
           });
+          // Removing a billed line releases its time or expense.
+          void qc.invalidateQueries({ queryKey: getGetInvoiceSourcesQueryKey(initial.id) });
           setState(JSON.stringify(toDraftInput(latest.current).input) === body ? 'saved' : 'pending');
           return true;
         } catch (err) {

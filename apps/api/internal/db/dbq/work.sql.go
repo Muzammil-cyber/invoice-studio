@@ -1024,6 +1024,50 @@ func (q *Queries) ExpenseUpdate(ctx context.Context, arg ExpenseUpdateParams) (E
 	return i, err
 }
 
+const invoiceReleaseExpenses = `-- name: InvoiceReleaseExpenses :execrows
+
+UPDATE expenses SET invoice_id = NULL, billed_as = NULL, updated_at = now()
+WHERE invoice_id = $1 AND 'expense:' || id::text = ANY($2::text[])
+`
+
+type InvoiceReleaseExpensesParams struct {
+	InvoiceID *uuid.UUID
+	Removed   []string
+}
+
+// Releases billed items whose line or charge was removed from a draft, so they
+// can be billed again. removed and kept are line sources (see migration 10302).
+func (q *Queries) InvoiceReleaseExpenses(ctx context.Context, arg InvoiceReleaseExpensesParams) (int64, error) {
+	result, err := q.db.Exec(ctx, invoiceReleaseExpenses, arg.InvoiceID, arg.Removed)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const invoiceReleaseWorkLogs = `-- name: InvoiceReleaseWorkLogs :execrows
+UPDATE work_logs SET invoice_id = NULL, updated_at = now()
+WHERE invoice_id = $1
+  AND ('work_log:' || id::text = ANY($2::text[])
+    OR ('work_group:' || project_id::text || ':' || unit || ':' || trim_scale(rate)::text = ANY($2::text[])
+      AND NOT ('work_log:' || id::text = ANY($3::text[]))))
+`
+
+type InvoiceReleaseWorkLogsParams struct {
+	InvoiceID *uuid.UUID
+	Removed   []string
+	Kept      []string
+}
+
+// A time entry has its own line, or shares one with its project, unit and rate.
+func (q *Queries) InvoiceReleaseWorkLogs(ctx context.Context, arg InvoiceReleaseWorkLogsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, invoiceReleaseWorkLogs, arg.InvoiceID, arg.Removed, arg.Kept)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const projectCreate = `-- name: ProjectCreate :one
 
 

@@ -368,3 +368,18 @@ JOIN projects p ON p.id = w.project_id
 WHERE w.invoice_id = @invoice_id AND w.project_id = @project_id AND w.unit = @unit AND w.rate = @rate
   AND w.id <> @exclude_id AND w.archived_at IS NULL
 ORDER BY w.work_date, w.created_at, w.id;
+
+-- Releases billed items whose line or charge was removed from a draft, so they
+-- can be billed again. removed and kept are line sources (see migration 10302).
+
+-- name: InvoiceReleaseExpenses :execrows
+UPDATE expenses SET invoice_id = NULL, billed_as = NULL, updated_at = now()
+WHERE invoice_id = @invoice_id AND 'expense:' || id::text = ANY(@removed::text[]);
+
+-- A time entry has its own line, or shares one with its project, unit and rate.
+-- name: InvoiceReleaseWorkLogs :execrows
+UPDATE work_logs SET invoice_id = NULL, updated_at = now()
+WHERE invoice_id = @invoice_id
+  AND ('work_log:' || id::text = ANY(@removed::text[])
+    OR ('work_group:' || project_id::text || ':' || unit || ':' || trim_scale(rate)::text = ANY(@removed::text[])
+      AND NOT ('work_log:' || id::text = ANY(@kept::text[]))));

@@ -117,6 +117,9 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in InvoiceDraftInput
 		}); err != nil {
 			return err
 		}
+		if err := releaseRemoved(ctx, q, id, d); err != nil {
+			return err
+		}
 		return writeChildren(ctx, q, id, d)
 	})
 	if err != nil {

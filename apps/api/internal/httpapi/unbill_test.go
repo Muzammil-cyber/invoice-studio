@@ -118,6 +118,68 @@ func TestUnbillExpenseRemovesLineAndCharge(t *testing.T) {
 	}
 }
 
+// Removing a billed line or charge in the invoice editor (a plain save of the
+// draft) releases what it billed, so it can be billed again.
+func TestRemovingABilledLineReleasesIt(t *testing.T) {
+	f := newWorkFixture(t)
+	ts := f.ts
+	p := f.project(t, "Website rebuild", "50")
+	mk := func(vendor string) work.Expense {
+		return workPost[work.Expense](t, ts, "/api/v1/expenses", map[string]any{
+			"date": workDate(-1), "amount": "42.00", "currency": "USD", "vendor": vendor, "projectId": p.ID, "billable": true,
+		}, http.StatusCreated)
+	}
+	asLine, asCharge := mk("Example Hosting"), mk("Example Couriers")
+	entry := f.log(t, p.ID, workDate(-3), "2", nil)
+	f.log(t, p.ID, workDate(-2), "1", nil)
+	id := workPost[work.WorkBillResult](t, ts, "/api/v1/work-logs/bill", map[string]any{"projectId": p.ID}, http.StatusCreated).Invoice.ID
+	workPost[work.ExpenseBillResult](t, ts, "/api/v1/expenses/bill", map[string]any{"expenseIds": []string{asLine.ID}, "invoiceId": id}, http.StatusOK)
+	workPost[work.ExpenseBillResult](t, ts, "/api/v1/expenses/bill", map[string]any{"expenseIds": []string{asCharge.ID}, "invoiceId": id, "as": "charge"}, http.StatusOK)
+
+	billed := func() int {
+		var n int
+		if err := ts.d.DB.QueryRow(t.Context(), `SELECT (SELECT count(*) FROM expenses WHERE invoice_id IS NOT NULL) +
+			(SELECT count(*) FROM work_logs WHERE invoice_id IS NOT NULL)`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	save := func(lines []any, charges []any) {
+		t.Helper()
+		body := map[string]any{"clientId": f.client, "lines": lines, "charges": charges}
+		if rec := ts.do(http.MethodPut, "/api/v1/invoices/"+id, body); rec.Code != http.StatusOK {
+			t.Fatalf("save: %d %s", rec.Code, rec.Body)
+		}
+	}
+	inv := workGet[invoicing.Invoice](t, ts, "/api/v1/invoices/"+id)
+	if len(inv.Lines) != 2 || len(inv.Charges) != 1 || billed() != 4 {
+		t.Fatalf("set up: %+v, billed %d", inv, billed())
+	}
+	line := func(l invoicing.InvoiceLine) map[string]any {
+		return map[string]any{"description": l.Description, "quantity": l.Quantity, "unitPrice": l.UnitPrice, "unit": l.Unit, "source": l.Source}
+	}
+	work1, expense := line(inv.Lines[0]), line(inv.Lines[1])
+	charge := []any{map[string]any{"name": inv.Charges[0].Name, "amount": inv.Charges[0].Amount, "source": inv.Charges[0].Source}}
+
+	// Saving with everything still there changes nothing.
+	save([]any{expense, work1}, charge)
+	if billed() != 4 {
+		t.Fatalf("unchanged save released something: %d", billed())
+	}
+	// Removing the expense's line releases only that expense.
+	save([]any{work1}, charge)
+	if got := workGet[work.Expense](t, ts, "/api/v1/expenses/"+asLine.ID); got.Billed || billed() != 3 {
+		t.Fatalf("after removing the line: billed=%v, total %d", got.Billed, billed())
+	}
+	// Removing the grouped time line releases both entries; removing the charge, its expense.
+	save([]any{invLine("Typed by hand", "1", "10")}, nil)
+	if billed() != 0 {
+		t.Fatalf("after removing everything: %d still billed (entry %s)", billed(), entry.ID)
+	}
+	// Released items can be billed again.
+	workPost[work.ExpenseBillResult](t, ts, "/api/v1/expenses/bill", map[string]any{"expenseIds": []string{asLine.ID}, "invoiceId": id}, http.StatusOK)
+}
+
 func TestEstimateNumberingPerProfile(t *testing.T) {
 	f := newWorkFixture(t)
 	ts := f.ts
