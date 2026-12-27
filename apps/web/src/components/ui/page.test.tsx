@@ -29,4 +29,20 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledOnce();
     expect((dialog as HTMLDialogElement).open).toBe(false);
   });
+
+  it('stays open when a dialog inside it is closed', () => {
+    const outer = vi.fn();
+    const inner = vi.fn();
+    render(
+      <Dialog open onClose={outer} title="Outer">
+        <Dialog open onClose={inner} title="Inner">
+          <p>Body</p>
+        </Dialog>
+      </Dialog>,
+    );
+    const buttons = screen.getAllByRole('button', { name: 'Close dialog', hidden: true });
+    fireEvent.click(buttons[1] as HTMLElement);
+    expect(inner).toHaveBeenCalledOnce();
+    expect(outer).not.toHaveBeenCalled();
+  });
 });

@@ -31,7 +31,8 @@ The first release.
 ### Clients, projects and work
 
 - Business profiles with logo, tax ID label and payment details; clients with CSV import.
-- Projects, contracts, estimates (with their own number format per profile), time tracking and expenses.
+- Projects, contracts, estimates (with their own number format per profile), time tracking and expenses
+  (editable until they are on an invoice).
 
 ### International finance
 

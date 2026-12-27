@@ -144,6 +144,14 @@ test('expense with a receipt → add to invoice', async ({ page }) => {
   await row.getByRole('button', { name: vendor }).click();
   const details = page.getByRole('dialog', { name: vendor });
   await expect(details.getByRole('list', { name: 'Receipts' }).getByRole('link', { name: 'ticket.png' })).toBeVisible();
+  // Edit it; the details show the change.
+  await details.getByRole('button', { name: 'Edit' }).click();
+  const form = page.getByRole('dialog', { name: 'Edit expense' });
+  await expect(form.getByRole('textbox', { name: 'Amount' })).toHaveValue('42.50');
+  await form.getByRole('textbox', { name: 'Category' }).fill('Transport');
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(details).toContainText('Transport');
+  await expect(details.getByRole('link', { name: 'ticket.png' })).toBeVisible();
   await details.getByRole('button', { name: 'Close', exact: true }).click();
 
   await row.getByRole('checkbox', { name: `Choose ${vendor}` }).check();

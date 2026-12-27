@@ -86,7 +86,8 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // React bubbles "close" from a nested dialog; only this one's counts.
+      onClose={(e) => e.target === ref.current && onClose()}
       aria-label={title}
       className={cn(
         'm-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-hidden rounded-lg border border-line bg-panel p-0 text-ink shadow-paper backdrop:bg-black/40',

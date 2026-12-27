@@ -11,6 +11,7 @@ import {
   removeExpenseReceipt,
   unbillExpense,
   unlinkReconExpense,
+  updateExpense,
 } from '@invoice-studio/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -27,29 +28,55 @@ import { AttachmentList, UploadButton, useInvalidateWork, useProjectOptions } fr
 import { UnbillDialog, unbillNotice } from './unbill-dialog';
 
 /** Records an expense, with an optional receipt uploaded right after. */
-export function NewExpenseDialog({
+export function NewExpenseDialog(props: { open: boolean; onClose: () => void; currency: string }) {
+  return <ExpenseFormDialog {...props} />;
+}
+
+/** Adds an expense, or edits one that isn't on an invoice. */
+function ExpenseFormDialog({
   open,
   onClose,
   currency,
+  expense,
+  onSaved,
 }: {
   open: boolean;
   onClose: () => void;
   currency: string;
+  expense?: Expense;
+  onSaved?: (e: Expense) => void;
 }) {
   const clients = useClientOptions();
   const projects = useProjectOptions();
   const invalidate = useInvalidateWork();
   const [form, setForm] = useState({
-    date: todayISO(),
-    amount: '',
-    currency,
-    vendor: '',
-    category: '',
-    description: '',
-    clientId: '',
-    projectId: '',
-    billable: false,
+    date: expense?.date ?? todayISO(),
+    amount: expense?.amount ?? '',
+    currency: expense?.currency ?? currency,
+    vendor: expense?.vendor ?? '',
+    category: expense?.category ?? '',
+    description: expense?.description ?? '',
+    clientId: expense?.clientId ?? '',
+    projectId: expense?.projectId ?? '',
+    billable: expense?.billable ?? false,
   });
+  // The expense's own client and project stay choosable even if the lists don't
+  // include them (archived, or beyond the first page).
+  const clientOptions = [...(clients.data ?? [])];
+  if (expense?.clientId && !clientOptions.some((c) => c.id === expense.clientId)) {
+    clientOptions.push({
+      id: expense.clientId,
+      name: expense.clientName ?? 'Current client',
+    } as (typeof clientOptions)[number]);
+  }
+  const projectOptions = [...(projects.data ?? [])];
+  if (expense?.projectId && !projectOptions.some((p) => p.id === expense.projectId)) {
+    projectOptions.push({
+      id: expense.projectId,
+      name: expense.projectName ?? 'Current project',
+      clientName: expense.clientName ?? '',
+    } as (typeof projectOptions)[number]);
+  }
   const [receipt, setReceipt] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string>();
@@ -60,14 +87,15 @@ export function NewExpenseDialog({
     setBusy(true);
     setMessage(undefined);
     let created: Expense | undefined;
+    const input = { ...form, clientId: form.clientId || undefined, projectId: form.projectId || undefined };
     try {
-      created = (
-        await createExpense({
-          ...form,
-          clientId: form.clientId || undefined,
-          projectId: form.projectId || undefined,
-        })
-      ).data as Expense;
+      if (expense) {
+        const updated = (await updateExpense(expense.id, input)).data as Expense;
+        await invalidate();
+        onSaved?.(updated);
+        return;
+      }
+      created = (await createExpense(input)).data as Expense;
       if (receipt) await addExpenseReceipt(created.id, { file: receipt });
       await invalidate();
       onClose();
@@ -89,12 +117,12 @@ export function NewExpenseDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Add expense"
+      title={expense ? 'Edit expense' : 'Add expense'}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" onClick={() => void save()} disabled={busy}>
-            {busy ? 'Saving…' : 'Add expense'}
+            {busy ? 'Saving…' : expense ? 'Save changes' : 'Add expense'}
           </Button>
         </>
       }
@@ -139,9 +167,15 @@ export function NewExpenseDialog({
         </FormField>
         <div className="grid grid-cols-2 gap-3">
           <FormField label="Project" error={errors.projectId} help="Optional.">
-            <Select value={form.projectId} onChange={(e) => set('projectId', e.target.value)}>
+            {/* A project brings its own client, so picking one clears the client. */}
+            <Select
+              value={form.projectId}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, projectId: e.target.value, clientId: e.target.value ? '' : f.clientId }))
+              }
+            >
               <option value="">No project</option>
-              {(projects.data ?? []).map((p) => (
+              {projectOptions.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} · {p.clientName}
                 </option>
@@ -151,7 +185,7 @@ export function NewExpenseDialog({
           <FormField label="Client" error={errors.clientId} help="Taken from the project if left empty.">
             <Select value={form.clientId} onChange={(e) => set('clientId', e.target.value)}>
               <option value="">No client</option>
-              {(clients.data ?? []).map((c) => (
+              {clientOptions.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -164,14 +198,17 @@ export function NewExpenseDialog({
           checked={form.billable}
           onChange={(v) => set('billable', v)}
         />
-        <FormField label="Receipt" help="PDF, PNG or JPEG, up to 10 MB. Optional.">
-          <input
-            type="file"
-            accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg"
-            className="text-[13px]"
-            onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
-          />
-        </FormField>
+        {/* Receipts of a saved expense are managed in its details. */}
+        {!expense && (
+          <FormField label="Receipt" help="PDF, PNG or JPEG, up to 10 MB. Optional.">
+            <input
+              type="file"
+              accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg"
+              className="text-[13px]"
+              onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
+            />
+          </FormField>
+        )}
         <FormError>{message}</FormError>
       </div>
     </Dialog>
@@ -196,7 +233,23 @@ export function ExpenseDialog({ expense, onClose }: { expense: Expense; onClose:
       setError(errorMessage(err));
     }
   }
+  const [editing, setEditing] = useState(false);
   const e = current;
+  // The form takes the details' place; saving or cancelling comes back here.
+  if (editing) {
+    return (
+      <ExpenseFormDialog
+        open
+        expense={e}
+        currency={e.currency}
+        onClose={() => setEditing(false)}
+        onSaved={(updated) => {
+          setCurrent({ ...updated, receipts: updated.receipts ?? e.receipts });
+          setEditing(false);
+        }}
+      />
+    );
+  }
   return (
     <Dialog
       open
@@ -210,6 +263,11 @@ export function ExpenseDialog({ expense, onClose }: { expense: Expense; onClose:
             </Button>
           )}
           <Button onClick={onClose}>Close</Button>
+          {!e.billed && (
+            <Button variant="primary" onClick={() => setEditing(true)}>
+              Edit
+            </Button>
+          )}
         </>
       }
     >
