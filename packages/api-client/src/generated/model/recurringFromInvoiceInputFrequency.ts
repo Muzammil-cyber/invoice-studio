@@ -10,6 +10,7 @@ export type RecurringFromInvoiceInputFrequency = typeof RecurringFromInvoiceInpu
 
 
 export const RecurringFromInvoiceInputFrequency = {
+  daily: 'daily',
   weekly: 'weekly',
   monthly: 'monthly',
   quarterly: 'quarterly',

@@ -83,20 +83,30 @@ func conflict(format string, args ...any) error {
 func (s *Service) rule(in RecurringRuleInput) (Rule, *time.Time, *int32, error) {
 	var fe []invoicing.FieldError
 	add := func(loc, msg string) { fe = append(fe, invoicing.FieldError{Location: loc, Message: msg}) }
-	r := Rule{Frequency: in.Frequency, LastDay: in.LastDayOfMonth, Start: s.today()}
+	r := Rule{Frequency: in.Frequency, Interval: 1, LastDay: in.LastDayOfMonth, Start: s.today()}
 	switch in.Frequency {
-	case Weekly, Monthly, Quarterly, Yearly:
+	case Daily, Weekly, Monthly, Quarterly, Yearly:
 	default:
-		add("body.frequency", "choose weekly, monthly, quarterly or yearly")
+		add("body.frequency", "choose daily, weekly, monthly, quarterly or yearly")
+	}
+	if in.Interval != nil {
+		switch {
+		case *in.Interval < 1 || *in.Interval > 366:
+			add("body.interval", "repeat every 1 to 366")
+		case in.Frequency == Quarterly && *in.Interval != 1:
+			add("body.interval", "for every few months, choose monthly and set the number of months")
+		default:
+			r.Interval = *in.Interval
+		}
 	}
 	if in.DayOfMonth != nil {
 		if *in.DayOfMonth < 1 || *in.DayOfMonth > 31 {
 			add("body.dayOfMonth", "the day must be between 1 and 31")
-		} else if in.Frequency != Weekly {
+		} else if r.stepDays() == 0 {
 			r.DayOfMonth = *in.DayOfMonth
 		}
 	}
-	if in.Frequency == Weekly {
+	if r.stepDays() > 0 {
 		r.LastDay = false
 	}
 	if in.StartDate != "" {
@@ -219,8 +229,8 @@ func audit(ctx context.Context, q *dbq.Queries, action string, id uuid.UUID, dat
 	return q.RecurringInsertAudit(ctx, dbq.RecurringInsertAuditParams{Action: action, EntityType: "recurring_schedule", EntityID: &id, Data: raw})
 }
 
-func defaultName(clientName, frequency string) string {
-	return clientName + " – " + frequency
+func defaultName(clientName string, r Rule) string {
+	return clientName + " – " + strings.ToLower(r.Cadence())
 }
 
 // limitsReached reports whether a schedule with this many drafts must stop
@@ -248,7 +258,7 @@ func (s *Service) create(ctx context.Context, in RecurringScheduleInput, source 
 		}
 		name := strings.TrimSpace(in.Name)
 		if name == "" {
-			name = defaultName(c.checked.Client.Name, r.Frequency)
+			name = defaultName(c.checked.Client.Name, r)
 		}
 		next := r.FirstOnOrAfter(r.Start)
 		status := StatusActive
@@ -265,7 +275,7 @@ func (s *Service) create(ctx context.Context, in RecurringScheduleInput, source 
 			EndDate: end, MaxRuns: maxRuns, Currency: c.checked.Currency.Code, Title: c.checked.Title,
 			Reference: c.checked.Reference, Notes: c.checked.Notes, Footer: c.checked.Footer, TemplateID: c.checked.TemplateID,
 			TaxBase: string(c.checked.TaxBase), DiscountKind: kind, DiscountValue: value, PaymentTermsDays: c.terms,
-			SourceInvoiceID: source,
+			SourceInvoiceID: source, RepeatEvery: int32(r.Interval),
 		})
 		if err != nil {
 			return err
@@ -292,7 +302,7 @@ func (s *Service) create(ctx context.Context, in RecurringScheduleInput, source 
 }
 
 func dayColumn(r Rule) *int32 {
-	if r.Frequency == Weekly || r.DayOfMonth == 0 {
+	if r.stepDays() > 0 || r.DayOfMonth == 0 {
 		return nil
 	}
 	d := int32(r.DayOfMonth)
@@ -381,7 +391,8 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in RecurringSchedule
 		kind, value := discountColumns(c.checked.Discount)
 		if _, err := q.RecurringUpdate(ctx, dbq.RecurringUpdateParams{
 			ID: id, BusinessProfileID: c.checked.Profile.ID, ClientID: c.checked.Client.ID, Name: name, Frequency: r.Frequency,
-			DayOfMonth: dayColumn(r), LastDayOfMonth: r.LastDay, StartDate: r.Start, NextRunDate: next,
+			RepeatEvery: int32(r.Interval),
+			DayOfMonth:  dayColumn(r), LastDayOfMonth: r.LastDay, StartDate: r.Start, NextRunDate: next,
 			EndDate: end, MaxRuns: maxRuns, Status: status, Currency: c.checked.Currency.Code, Title: c.checked.Title,
 			Reference: c.checked.Reference, Notes: c.checked.Notes, Footer: c.checked.Footer, TemplateID: c.checked.TemplateID,
 			TaxBase: string(c.checked.TaxBase), DiscountKind: kind, DiscountValue: value, PaymentTermsDays: c.terms,
@@ -400,7 +411,7 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in RecurringSchedule
 }
 
 func ruleOf(r dbq.RecurringSchedule) Rule {
-	out := Rule{Frequency: r.Frequency, LastDay: r.LastDayOfMonth, Start: r.StartDate}
+	out := Rule{Frequency: r.Frequency, Interval: int(r.RepeatEvery), LastDay: r.LastDayOfMonth, Start: r.StartDate}
 	if r.DayOfMonth != nil {
 		out.DayOfMonth = int(*r.DayOfMonth)
 	}
@@ -699,7 +710,7 @@ func (s *Service) List(ctx context.Context, clientID *uuid.UUID) ([]RecurringSch
 			Currency: r.Currency, Title: r.Title, Reference: r.Reference, Notes: r.Notes, Footer: r.Footer,
 			TemplateID: r.TemplateID, TaxBase: r.TaxBase, DiscountKind: r.DiscountKind, DiscountValue: r.DiscountValue,
 			PaymentTermsDays: r.PaymentTermsDays, SourceInvoiceID: r.SourceInvoiceID, LastError: r.LastError,
-			CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt,
+			CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, RepeatEvery: r.RepeatEvery,
 		}, r.ClientName, false)
 		if err != nil {
 			return nil, err
@@ -762,7 +773,7 @@ func (s *Service) toAPI(ctx context.Context, q *dbq.Queries, r dbq.RecurringSche
 	rule := ruleOf(r)
 	out := RecurringSchedule{
 		ID: r.ID.String(), Name: r.Name, Status: r.Status, BusinessProfileID: r.BusinessProfileID.String(),
-		ClientID: r.ClientID.String(), ClientName: clientName, Frequency: r.Frequency, DayOfMonth: intPtr(r.DayOfMonth),
+		ClientID: r.ClientID.String(), ClientName: clientName, Frequency: r.Frequency, Interval: int(r.RepeatEvery), DayOfMonth: intPtr(r.DayOfMonth),
 		LastDayOfMonth: r.LastDayOfMonth, StartDate: r.StartDate.Format(dateLayout), EndDate: datePtr(r.EndDate),
 		MaxRuns: intPtr(r.MaxRuns), RunsCreated: int(r.RunsCreated), NextRunDate: datePtr(r.NextRunDate),
 		Description: rule.Describe(), Currency: r.Currency, Title: r.Title, Reference: r.Reference, Notes: r.Notes,

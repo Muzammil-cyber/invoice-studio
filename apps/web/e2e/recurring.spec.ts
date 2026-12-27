@@ -65,4 +65,15 @@ test('make an invoice recurring → run the job → the draft waits for review',
   // The dashboard card points at the drafts.
   await page.goto('/');
   await expect(page.getByTestId('recurring-dashboard-card')).toContainText('ready to review');
+
+  // Change it to a custom repeat: every 4 weeks.
+  await page.goto('/invoices/recurring');
+  await card.getByRole('button', { name: /^Edit/ }).click();
+  const edit = page.getByRole('dialog');
+  await edit.getByRole('combobox', { name: 'Repeats' }).selectOption('custom');
+  await edit.getByRole('textbox', { name: 'Repeat every' }).fill('4');
+  await edit.getByRole('combobox', { name: 'Unit' }).selectOption('weekly');
+  await edit.getByRole('button', { name: /^Save/ }).click();
+  await expect(edit).toBeHidden();
+  await expect(card).toContainText('Every 4 weeks on');
 });

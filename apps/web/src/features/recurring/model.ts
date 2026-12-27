@@ -8,11 +8,17 @@ import type {
 } from '@invoice-studio/api-client';
 
 export type Frequency = RecurringScheduleFrequency;
+/** The form's "Repeats" choice: a common cadence, or "every N units". */
+export type Repeats = 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom';
+export type Unit = Exclude<Frequency, 'quarterly'>;
 export type EndKind = 'never' | 'date' | 'count';
 
 /** When a schedule runs, as the user fills it in. Numbers stay strings until sent. */
 export type RuleForm = {
-  frequency: Frequency;
+  repeats: Repeats;
+  /** Custom only: every `every` units. */
+  every: string;
+  unit: Unit;
   /** 'last' or a day number 1–31 as text. */
   day: string;
   startDate: string;
@@ -21,12 +27,31 @@ export type RuleForm = {
   maxRuns: string;
 };
 
-export const frequencyOptions: { value: Frequency; label: string }[] = [
+export const repeatOptions: { value: Repeats; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'monthly', label: 'Monthly' },
   { value: 'quarterly', label: 'Every 3 months' },
   { value: 'yearly', label: 'Yearly' },
+  { value: 'custom', label: 'Custom…' },
 ];
+
+export const unitOptions: { value: Unit; label: string }[] = [
+  { value: 'daily', label: 'days' },
+  { value: 'weekly', label: 'weeks' },
+  { value: 'monthly', label: 'months' },
+  { value: 'yearly', label: 'years' },
+];
+
+/** The API frequency behind the form's choice. */
+export function frequencyOf(r: RuleForm): Frequency {
+  return r.repeats === 'custom' ? r.unit : r.repeats;
+}
+
+/** Day and week schedules follow the start date; the others run on a day of the month. */
+export function usesDayOfMonth(r: RuleForm): boolean {
+  const f = frequencyOf(r);
+  return f !== 'daily' && f !== 'weekly';
+}
 
 export const statusLabel: Record<RecurringScheduleStatus, string> = {
   active: 'Active',
@@ -45,13 +70,25 @@ export const placeholders = ['{month}', '{year}', '{quarter}', '{period_start}',
 
 /** A new rule: monthly on the 1st, starting on the given date. */
 export function newRule(startDate: string): RuleForm {
-  return { frequency: 'monthly', day: '1', startDate, end: 'never', endDate: '', maxRuns: '' };
+  return {
+    repeats: 'monthly',
+    every: '4',
+    unit: 'weekly',
+    day: '1',
+    startDate,
+    end: 'never',
+    endDate: '',
+    maxRuns: '',
+  };
 }
 
 /** The rule fields of a saved schedule. */
 export function ruleFromSchedule(s: RecurringSchedule): RuleForm {
+  const custom = s.frequency === 'daily' || s.interval > 1;
   return {
-    frequency: s.frequency,
+    repeats: custom ? 'custom' : (s.frequency as Repeats),
+    every: custom ? String(s.interval) : '4',
+    unit: custom ? (s.frequency as Unit) : 'weekly',
     day: s.lastDayOfMonth ? 'last' : String(s.dayOfMonth ?? Number(s.startDate.slice(8, 10))),
     startDate: s.startDate,
     end: s.endDate ? 'date' : s.maxRuns ? 'count' : 'never',
@@ -62,14 +99,16 @@ export function ruleFromSchedule(s: RecurringSchedule): RuleForm {
 
 type RuleInput = Pick<
   RecurringScheduleInput,
-  'frequency' | 'dayOfMonth' | 'lastDayOfMonth' | 'startDate' | 'endDate' | 'maxRuns'
+  'frequency' | 'interval' | 'dayOfMonth' | 'lastDayOfMonth' | 'startDate' | 'endDate' | 'maxRuns'
 >;
 
-/** The API fields for a rule. Weekly schedules run on the start date's weekday, so no day is sent. */
+/** The API fields for a rule. Day and week schedules follow the start date, so no day is sent. */
 export function toRuleInput(r: RuleForm): RuleInput {
-  const out: RuleInput = { frequency: r.frequency };
+  const out: RuleInput = { frequency: frequencyOf(r) };
+  // Not a whole number: send 0 so the server explains the allowed range.
+  if (r.repeats === 'custom') out.interval = /^\d+$/.test(r.every.trim()) ? Number(r.every.trim()) : 0;
   if (r.startDate) out.startDate = r.startDate;
-  if (r.frequency !== 'weekly') {
+  if (usesDayOfMonth(r)) {
     if (r.day === 'last') out.lastDayOfMonth = true;
     else if (/^\d+$/.test(r.day)) out.dayOfMonth = Number(r.day);
   }

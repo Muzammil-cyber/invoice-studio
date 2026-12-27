@@ -446,7 +446,8 @@ cells are treated as plain text (CSV formula injection is neutralized on export)
   a test fails otherwise. List pages have "Export CSV" buttons that reuse the list filters.
 - **Recurring invoices** (`internal/recurring`, Invoices → Recurring): a schedule per client,
   made from an invoice ("Make recurring") or from scratch. Weekly (start date's weekday),
-  monthly / quarterly / yearly on day N or the last day; end date or count. The
+  monthly / quarterly / yearly on day N or the last day, or every N days, weeks, months or years
+  counted from the start date (for example every 4 weeks); end date or count. The
   `recurring.create_drafts` job runs on start and hourly and **only creates drafts**.
   Idempotency: `recurring_runs` is unique on (schedule, period start), claimed inside the
   draft's transaction, schedules locked with `FOR UPDATE SKIP LOCKED`. A missed run (server

@@ -8,10 +8,11 @@ import (
 
 // RecurringRuleInput says when a schedule runs.
 type RecurringRuleInput struct {
-	Frequency      string `json:"frequency" enum:"weekly,monthly,quarterly,yearly"`
+	Frequency      string `json:"frequency" enum:"daily,weekly,monthly,quarterly,yearly"`
+	Interval       *int   `json:"interval,omitempty" minimum:"1" maximum:"366" doc:"Repeat every N days, weeks, months or years, counted from the start date (weekly with 4 is every 4 weeks). Defaults to 1; quarterly is always 1"`
 	DayOfMonth     *int   `json:"dayOfMonth,omitempty" minimum:"1" maximum:"31" doc:"Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date's day"`
 	LastDayOfMonth bool   `json:"lastDayOfMonth,omitempty" doc:"Monthly, quarterly and yearly: run on the last day of the month instead"`
-	StartDate      string `json:"startDate,omitempty" format:"date" doc:"The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it"`
+	StartDate      string `json:"startDate,omitempty" format:"date" doc:"The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it"`
 	EndDate        string `json:"endDate,omitempty" format:"date" doc:"No drafts are created after this date"`
 	MaxRuns        *int   `json:"maxRuns,omitempty" minimum:"1" maximum:"1000" doc:"Stop after creating this many drafts"`
 }
@@ -88,7 +89,8 @@ type RecurringSchedule struct {
 	BusinessProfileID string                     `json:"businessProfileId" format:"uuid"`
 	ClientID          string                     `json:"clientId" format:"uuid"`
 	ClientName        string                     `json:"clientName"`
-	Frequency         string                     `json:"frequency" enum:"weekly,monthly,quarterly,yearly"`
+	Frequency         string                     `json:"frequency" enum:"daily,weekly,monthly,quarterly,yearly"`
+	Interval          int                        `json:"interval" doc:"Repeats every this many days, weeks, months or years"`
 	DayOfMonth        *int                       `json:"dayOfMonth" nullable:"true"`
 	LastDayOfMonth    bool                       `json:"lastDayOfMonth"`
 	StartDate         string                     `json:"startDate" format:"date"`

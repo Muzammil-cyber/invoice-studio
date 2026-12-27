@@ -10,6 +10,7 @@ const schedule = (extra: Partial<RecurringSchedule> = {}): RecurringSchedule => 
   name: 'Retainer',
   status: 'active',
   frequency: 'monthly',
+  interval: 1,
   dayOfMonth: 1,
   lastDayOfMonth: false,
   startDate: '2027-01-15',
@@ -62,15 +63,33 @@ describe('recurring rule mapping', () => {
   });
 
   it('sends no day for weekly schedules', () => {
-    expect(toRuleInput({ ...newRule('2027-01-04'), frequency: 'weekly', day: 'last' })).toEqual({
+    expect(toRuleInput({ ...newRule('2027-01-04'), repeats: 'weekly', day: 'last' })).toEqual({
       frequency: 'weekly',
       startDate: '2027-01-04',
     });
   });
 
+  it('sends a custom rule as a unit and an interval', () => {
+    const every4Weeks = { ...newRule('2027-01-04'), repeats: 'custom' as const };
+    expect(toRuleInput(every4Weeks)).toEqual({ frequency: 'weekly', interval: 4, startDate: '2027-01-04' });
+    expect(toRuleInput({ ...every4Weeks, every: '2', unit: 'monthly' })).toMatchObject({
+      frequency: 'monthly',
+      interval: 2,
+      dayOfMonth: 1,
+    });
+    expect(toRuleInput({ ...every4Weeks, every: '' }).interval).toBe(0);
+    expect(ruleFromSchedule(schedule({ frequency: 'weekly', interval: 4, dayOfMonth: null }))).toMatchObject({
+      repeats: 'custom',
+      every: '4',
+      unit: 'weekly',
+    });
+  });
+
   it('round-trips a saved schedule', () => {
     expect(ruleFromSchedule(schedule({ lastDayOfMonth: true, dayOfMonth: null, maxRuns: 6 }))).toEqual({
-      frequency: 'monthly',
+      repeats: 'monthly',
+      every: '4',
+      unit: 'weekly',
       day: 'last',
       startDate: '2027-01-15',
       end: 'count',

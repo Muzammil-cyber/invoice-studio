@@ -530,6 +530,7 @@ type RecurringSchedule struct {
 	LastError         string
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	RepeatEvery       int32
 }
 
 type RecurringScheduleCharge struct {

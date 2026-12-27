@@ -17,6 +17,12 @@ export interface RecurringFromInvoiceInput {
   /** No drafts are created after this date */
   endDate?: string;
   frequency: RecurringFromInvoiceInputFrequency;
+  /**
+     * Repeat every N days, weeks, months or years, counted from the start date (weekly with 4 is every 4 weeks). Defaults to 1; quarterly is always 1
+     * @minimum 1
+     * @maximum 366
+     */
+  interval?: number;
   invoiceId: string;
   /** Monthly, quarterly and yearly: run on the last day of the month instead */
   lastDayOfMonth?: boolean;
@@ -28,6 +34,6 @@ export interface RecurringFromInvoiceInput {
   maxRuns?: number;
   /** @maxLength 200 */
   name?: string;
-  /** The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it */
+  /** The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it */
   startDate?: string;
 }

@@ -1,6 +1,15 @@
 import { Select } from '@/components/ui/controls';
 import { FormField, TextInput } from '@/components/ui/form';
-import { type EndKind, type Frequency, frequencyOptions, type RuleForm } from './model';
+import {
+  type EndKind,
+  frequencyOf,
+  type Repeats,
+  type RuleForm,
+  repeatOptions,
+  type Unit,
+  unitOptions,
+  usesDayOfMonth,
+} from './model';
 
 const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
@@ -19,16 +28,38 @@ export function RuleFields({
     <div className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label="Repeats" error={errors.frequency}>
-          <Select value={rule.frequency} onChange={(e) => set('frequency', e.target.value as Frequency)}>
-            {frequencyOptions.map((f) => (
+          <Select value={rule.repeats} onChange={(e) => set('repeats', e.target.value as Repeats)}>
+            {repeatOptions.map((f) => (
               <option key={f.value} value={f.value}>
                 {f.label}
               </option>
             ))}
           </Select>
         </FormField>
-        {rule.frequency === 'weekly' ? (
-          <p className="self-end pb-2 text-[12px] text-ink-muted">Runs on the start date’s weekday.</p>
+        {rule.repeats === 'custom' && (
+          <FormField label="Every" error={errors.interval}>
+            <div className="flex gap-2">
+              <TextInput
+                aria-label="Repeat every"
+                inputMode="numeric"
+                className="w-20"
+                value={rule.every}
+                onChange={(e) => set('every', e.target.value)}
+              />
+              <Select aria-label="Unit" value={rule.unit} onChange={(e) => set('unit', e.target.value as Unit)}>
+                {unitOptions.map((u) => (
+                  <option key={u.value} value={u.value}>
+                    {u.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </FormField>
+        )}
+        {!usesDayOfMonth(rule) ? (
+          <p className="self-end pb-2 text-[12px] text-ink-muted">
+            {frequencyOf(rule) === 'weekly' ? 'Runs on the start date’s weekday.' : 'Counted from the start date.'}
+          </p>
         ) : (
           <FormField label="On" error={errors.dayOfMonth ?? errors.lastDayOfMonth}>
             <Select aria-label="Day of the month" value={rule.day} onChange={(e) => set('day', e.target.value)}>
@@ -47,7 +78,9 @@ export function RuleFields({
           label="Starting"
           error={errors.startDate}
           help={
-            rule.frequency === 'quarterly' || rule.frequency === 'yearly' ? 'Months are counted from here.' : undefined
+            rule.repeats === 'custom' || rule.repeats === 'quarterly' || rule.repeats === 'yearly'
+              ? 'Repeats are counted from here.'
+              : undefined
           }
         >
           <TextInput type="date" value={rule.startDate} onChange={(e) => set('startDate', e.target.value)} />

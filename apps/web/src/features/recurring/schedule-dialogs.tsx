@@ -27,7 +27,7 @@ function leftover(errors: Record<string, string>, shown: string[]): string[] {
     .map(([k, v]) => `${k}: ${v}`);
 }
 
-const ruleKeys = ['frequency', 'dayOfMonth', 'lastDayOfMonth', 'startDate', 'endDate', 'maxRuns'];
+const ruleKeys = ['frequency', 'interval', 'dayOfMonth', 'lastDayOfMonth', 'startDate', 'endDate', 'maxRuns'];
 
 /** "Make recurring": a schedule that copies this invoice every period. */
 export function MakeRecurringDialog({

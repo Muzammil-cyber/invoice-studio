@@ -45,6 +45,16 @@ func TestRuleOccurrences(t *testing.T) {
 			"2027-02-10 2027-05-10 2027-08-10 2027-11-10 2028-02-10"},
 		{"quarterly from later date", Rule{Frequency: Quarterly, DayOfMonth: 10, Start: d("2027-02-01")}, "2027-06-01",
 			"2027-08-10 2027-11-10"},
+		{"every 4 weeks keeps the weekday", Rule{Frequency: Weekly, Interval: 4, Start: d("2027-01-04")}, "2027-01-04",
+			"2027-01-04 2027-02-01 2027-03-01 2027-03-29 2027-04-26"},
+		{"every 4 weeks from mid-cycle", Rule{Frequency: Weekly, Interval: 4, Start: d("2027-01-04")}, "2027-02-02",
+			"2027-03-01 2027-03-29"},
+		{"every 10 days", Rule{Frequency: Daily, Interval: 10, Start: d("2027-12-25")}, "2027-12-26",
+			"2028-01-04 2028-01-14"},
+		{"every 2 months", Rule{Frequency: Monthly, Interval: 2, DayOfMonth: 31, Start: d("2027-12-01")}, "2027-12-01",
+			"2027-12-31 2028-02-29 2028-04-30"},
+		{"every 2 years", Rule{Frequency: Yearly, Interval: 2, Start: d("2027-03-05")}, "2027-04-01",
+			"2029-03-05 2031-03-05"},
 		{"yearly", Rule{Frequency: Yearly, LastDay: true, Start: d("2027-02-01")}, "2027-03-01",
 			"2028-02-29 2029-02-28"},
 		{"from before start", Rule{Frequency: Monthly, DayOfMonth: 5, Start: d("2027-06-01")}, "2020-01-01",
@@ -65,6 +75,10 @@ func TestRulePeriod(t *testing.T) {
 	}{
 		{Rule{Frequency: Monthly}, "2027-02-28", "2027-02-01", "2027-02-28"},
 		{Rule{Frequency: Weekly}, "2027-12-29", "2027-12-29", "2028-01-04"},
+		{Rule{Frequency: Weekly, Interval: 4}, "2027-01-04", "2027-01-04", "2027-01-31"},
+		{Rule{Frequency: Daily, Interval: 10}, "2027-12-25", "2027-12-25", "2028-01-03"},
+		{Rule{Frequency: Monthly, Interval: 2}, "2027-12-31", "2027-12-01", "2028-01-31"},
+		{Rule{Frequency: Yearly, Interval: 2}, "2027-07-01", "2027-01-01", "2028-12-31"},
 		{Rule{Frequency: Quarterly}, "2027-05-10", "2027-04-01", "2027-06-30"},
 		{Rule{Frequency: Yearly}, "2027-07-01", "2027-01-01", "2027-12-31"},
 	}
@@ -99,6 +113,12 @@ func TestRenderPlaceholders(t *testing.T) {
 
 func TestDescribe(t *testing.T) {
 	if got := (Rule{Frequency: Monthly, LastDay: true}).Describe(); got != "Monthly on the last day" {
+		t.Fatal(got)
+	}
+	if got := (Rule{Frequency: Weekly, Interval: 4, Start: d("2027-01-04")}).Describe(); got != "Every 4 weeks on Monday" {
+		t.Fatal(got)
+	}
+	if got := (Rule{Frequency: Monthly, Interval: 2, DayOfMonth: 5}).Describe(); got != "Every 2 months on day 5" {
 		t.Fatal(got)
 	}
 	if got := (Rule{Frequency: Weekly, Start: d("2027-01-04")}).Describe(); got != "Weekly on Monday" {

@@ -16,7 +16,8 @@ The first release.
 - Payments: partial, split and over-payment, with client credit.
 - Estimates that become invoices (draft estimates that were never sent can be deleted); time entries and
   expenses (with receipts) that bill onto invoices, and unbilling removes their line from the draft.
-- Recurring schedules (weekly, monthly, quarterly, yearly) that create drafts for you to review; they
+- Recurring schedules (weekly, monthly, quarterly, yearly, or every N days, weeks, months or years, such
+  as every 4 weeks) that create drafts for you to review; they
   never issue or send anything.
 
 ### Design Studio

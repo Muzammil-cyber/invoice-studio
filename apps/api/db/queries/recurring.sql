@@ -4,18 +4,19 @@
 INSERT INTO recurring_schedules (
     business_profile_id, client_id, name, frequency, day_of_month, last_day_of_month, start_date,
     next_run_date, end_date, max_runs, currency, title, reference, notes, footer, template_id, tax_base,
-    discount_kind, discount_value, payment_terms_days, source_invoice_id
+    discount_kind, discount_value, payment_terms_days, source_invoice_id, repeat_every
 ) VALUES (
     @business_profile_id, @client_id, @name, @frequency, sqlc.narg('day_of_month'), @last_day_of_month, @start_date,
     @next_run_date, sqlc.narg('end_date'), sqlc.narg('max_runs'), @currency, @title, @reference, @notes, @footer,
     @template_id, @tax_base, sqlc.narg('discount_kind'), sqlc.narg('discount_value'), @payment_terms_days,
-    sqlc.narg('source_invoice_id')
+    sqlc.narg('source_invoice_id'), @repeat_every
 )
 RETURNING *;
 
 -- name: RecurringUpdate :one
 UPDATE recurring_schedules SET
     business_profile_id = @business_profile_id, client_id = @client_id, name = @name, frequency = @frequency,
+    repeat_every = @repeat_every,
     day_of_month = sqlc.narg('day_of_month'), last_day_of_month = @last_day_of_month, start_date = @start_date,
     next_run_date = sqlc.narg('next_run_date'), end_date = sqlc.narg('end_date'), max_runs = sqlc.narg('max_runs'),
     status = @status, currency = @currency, title = @title, reference = @reference, notes = @notes, footer = @footer,

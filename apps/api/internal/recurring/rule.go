@@ -10,6 +10,7 @@ import (
 
 // Frequencies a schedule can run at.
 const (
+	Daily     = "daily"
 	Weekly    = "weekly"
 	Monthly   = "monthly"
 	Quarterly = "quarterly"
@@ -18,16 +19,31 @@ const (
 
 // Rule says when a schedule runs. Dates are calendar dates at UTC midnight.
 //
-//   - Weekly runs every 7 days on the start date's weekday.
-//   - Monthly runs every month, quarterly every 3 months and yearly every 12
-//     months, counting from the start date's month, on DayOfMonth (clamped to
+//   - Daily runs every Interval days and weekly every Interval weeks, counting
+//     from the start date (so weekly keeps its weekday).
+//   - Monthly runs every Interval months, quarterly every 3 months and yearly
+//     every Interval years, counting from the start date's month, on DayOfMonth (clamped to
 //     the month's length, so 31 means the 30th in April) or on the last day
 //     when LastDay is set. Without either it uses the start date's day.
 type Rule struct {
 	Frequency  string
+	Interval   int // every N days, weeks, months or years; 0 means 1. Quarterly ignores it
 	DayOfMonth int // 1–31; 0 means the start date's day
 	LastDay    bool
 	Start      time.Time
+}
+
+func (r Rule) every() int { return max(r.Interval, 1) }
+
+// stepDays is the length of a day or week based step, or 0 for month based rules.
+func (r Rule) stepDays() int {
+	switch r.Frequency {
+	case Daily:
+		return r.every()
+	case Weekly:
+		return 7 * r.every()
+	}
+	return 0
 }
 
 func (r Rule) months() int {
@@ -35,9 +51,9 @@ func (r Rule) months() int {
 	case Quarterly:
 		return 3
 	case Yearly:
-		return 12
+		return 12 * r.every()
 	default:
-		return 1
+		return r.every()
 	}
 }
 
@@ -66,10 +82,9 @@ func (r Rule) FirstOnOrAfter(d time.Time) time.Time {
 	if d.Before(r.Start) {
 		d = r.Start
 	}
-	if r.Frequency == Weekly {
+	if step := r.stepDays(); step > 0 {
 		days := int(d.Sub(r.Start).Hours() / 24)
-		steps := (days + 6) / 7
-		return r.Start.AddDate(0, 0, steps*7)
+		return r.Start.AddDate(0, 0, (days+step-1)/step*step)
 	}
 	// Months between the start month and d's month, in steps of the frequency.
 	diff := (d.Year()-r.Start.Year())*12 + int(d.Month()) - int(r.Start.Month())
@@ -88,24 +103,26 @@ func (r Rule) FirstOnOrAfter(d time.Time) time.Time {
 // After is the run date that follows run date t.
 func (r Rule) After(t time.Time) time.Time { return r.FirstOnOrAfter(dateOnly(t).AddDate(0, 0, 1)) }
 
-// Period is the stretch of time a run on date t invoices: the 7 days starting
-// on t for weekly schedules, otherwise the calendar month, quarter or year that
-// contains t. Its start is the key that makes each period's draft unique.
+// Period is the stretch of time a run on date t invoices: for day and week
+// based schedules the days from t up to the next run, otherwise the calendar
+// months or years from the one that contains t (the quarter for quarterly).
+// Its start is the key that makes each period's draft unique.
 func (r Rule) Period(t time.Time) (start, end time.Time) {
 	t = dateOnly(t)
+	if step := r.stepDays(); step > 0 {
+		return t, t.AddDate(0, 0, step-1)
+	}
 	switch r.Frequency {
-	case Weekly:
-		return t, t.AddDate(0, 0, 6)
 	case Quarterly:
 		q := (int(t.Month()) - 1) / 3
 		start = time.Date(t.Year(), time.Month(q*3+1), 1, 0, 0, 0, 0, time.UTC)
 		return start, start.AddDate(0, 3, -1)
 	case Yearly:
 		start = time.Date(t.Year(), 1, 1, 0, 0, 0, 0, time.UTC)
-		return start, start.AddDate(1, 0, -1)
+		return start, start.AddDate(r.every(), 0, -1)
 	default:
 		start = time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.UTC)
-		return start, start.AddDate(0, 1, -1)
+		return start, start.AddDate(0, r.every(), -1)
 	}
 }
 
@@ -122,15 +139,35 @@ func (r Rule) Describe() string {
 		return "on day " + fmt.Sprint(d)
 	}
 	switch r.Frequency {
+	case Daily:
+		return r.Cadence()
 	case Weekly:
-		return "Weekly on " + r.Start.Weekday().String()
-	case Quarterly:
-		return "Every 3 months " + day()
+		return r.Cadence() + " on " + r.Start.Weekday().String()
 	case Yearly:
-		return "Yearly on " + r.inMonth(0).Format("January") + " " + strings.TrimPrefix(day(), "on ")
+		return r.Cadence() + " on " + r.inMonth(0).Format("January") + " " + strings.TrimPrefix(day(), "on ")
 	default:
-		return "Monthly " + day()
+		return r.Cadence() + " " + day()
 	}
+}
+
+// Cadence is how often the schedule repeats, e.g. "Monthly" or "Every 4 weeks".
+func (r Rule) Cadence() string {
+	if r.Frequency == Quarterly {
+		return "Every 3 months"
+	}
+	unit, single := "month", "Monthly"
+	switch r.Frequency {
+	case Daily:
+		unit, single = "day", "Daily"
+	case Weekly:
+		unit, single = "week", "Weekly"
+	case Yearly:
+		unit, single = "year", "Yearly"
+	}
+	if r.every() == 1 {
+		return single
+	}
+	return fmt.Sprintf("Every %d %ss", r.every(), unit)
 }
 
 func dateOnly(t time.Time) time.Time {

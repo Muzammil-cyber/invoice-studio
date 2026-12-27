@@ -10,6 +10,7 @@ export type RecurringScheduleInputFrequency = typeof RecurringScheduleInputFrequ
 
 
 export const RecurringScheduleInputFrequency = {
+  daily: 'daily',
   weekly: 'weekly',
   monthly: 'monthly',
   quarterly: 'quarterly',

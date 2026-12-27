@@ -278,3 +278,43 @@ func TestRecurringPauseResumeEndAndLimits(t *testing.T) {
 		t.Fatalf("validation: %d %s", rec.Code, rec.Body)
 	}
 }
+
+func TestRecurringEveryFourWeeks(t *testing.T) {
+	f := newRecurringFixture(t)
+	ts := f.ts
+	f.clock.set("2027-01-04")
+	line := []any{invLine("Sprint {period_start} to {period_end}", "1", "900")}
+	sched := workPost[recurring.RecurringSchedule](t, ts, "/api/v1/recurring-invoices", map[string]any{
+		"clientId": f.client, "frequency": "weekly", "interval": 4, "startDate": "2027-01-04", "lines": line,
+	}, http.StatusCreated)
+	if sched.Interval != 4 || sched.Description != "Every 4 weeks on Monday" || sched.Name != "Example Client – every 4 weeks" ||
+		*sched.NextPeriodEnd != "2027-01-31" {
+		t.Fatalf("schedule: %+v", sched)
+	}
+	f.clock.set("2027-03-01")
+	res := f.run(t)
+	if res.Created != 3 {
+		t.Fatalf("created %d, want 3 (4 Jan, 1 Feb, 1 Mar)", res.Created)
+	}
+	got := workGet[recurring.RecurringSchedule](t, ts, "/api/v1/recurring-invoices/"+sched.ID)
+	if got.NextRunDate == nil || *got.NextRunDate != "2027-03-29" {
+		t.Fatalf("next: %+v", got.NextRunDate)
+	}
+
+	// Changing the interval moves the next run, still counted from the start.
+	changed := ts.do(http.MethodPut, "/api/v1/recurring-invoices/"+sched.ID, map[string]any{
+		"clientId": f.client, "frequency": "weekly", "interval": 6, "startDate": "2027-01-04", "lines": line,
+	})
+	if changed.Code != http.StatusOK || !strings.Contains(changed.Body.String(), `"nextRunDate":"2027-03-29"`) {
+		t.Fatalf("update: %d %s", changed.Code, changed.Body)
+	}
+	for _, bad := range []map[string]any{
+		{"frequency": "weekly", "interval": 0},
+		{"frequency": "quarterly", "interval": 2},
+	} {
+		bad["clientId"], bad["lines"] = f.client, line
+		if rec := ts.do(http.MethodPost, "/api/v1/recurring-invoices", bad); rec.Code != http.StatusUnprocessableEntity {
+			t.Fatalf("%v: %d %s", bad, rec.Code, rec.Body)
+		}
+	}
+}

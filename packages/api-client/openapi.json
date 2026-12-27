@@ -9019,12 +9019,20 @@
           },
           "frequency": {
             "enum": [
+              "daily",
               "weekly",
               "monthly",
               "quarterly",
               "yearly"
             ],
             "type": "string"
+          },
+          "interval": {
+            "description": "Repeat every N days, weeks, months or years, counted from the start date (weekly with 4 is every 4 weeks). Defaults to 1; quarterly is always 1",
+            "format": "int64",
+            "maximum": 366,
+            "minimum": 1,
+            "type": "integer"
           },
           "invoiceId": {
             "format": "uuid",
@@ -9046,7 +9054,7 @@
             "type": "string"
           },
           "startDate": {
-            "description": "The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it",
+            "description": "The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it",
             "format": "date",
             "type": "string"
           }
@@ -9223,6 +9231,7 @@
           },
           "frequency": {
             "enum": [
+              "daily",
               "weekly",
               "monthly",
               "quarterly",
@@ -9233,6 +9242,11 @@
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "interval": {
+            "description": "Repeats every this many days, weeks, months or years",
+            "format": "int64",
+            "type": "integer"
           },
           "lastDayOfMonth": {
             "type": "boolean"
@@ -9363,6 +9377,7 @@
           "clientId",
           "clientName",
           "frequency",
+          "interval",
           "dayOfMonth",
           "lastDayOfMonth",
           "startDate",
@@ -9441,12 +9456,20 @@
           },
           "frequency": {
             "enum": [
+              "daily",
               "weekly",
               "monthly",
               "quarterly",
               "yearly"
             ],
             "type": "string"
+          },
+          "interval": {
+            "description": "Repeat every N days, weeks, months or years, counted from the start date (weekly with 4 is every 4 weeks). Defaults to 1; quarterly is always 1",
+            "format": "int64",
+            "maximum": 366,
+            "minimum": 1,
+            "type": "integer"
           },
           "lastDayOfMonth": {
             "description": "Monthly, quarterly and yearly: run on the last day of the month instead",
@@ -9489,7 +9512,7 @@
             "type": "string"
           },
           "startDate": {
-            "description": "The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it",
+            "description": "The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it",
             "format": "date",
             "type": "string"
           },

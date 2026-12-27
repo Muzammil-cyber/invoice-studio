@@ -29,7 +29,8 @@ _Coming soon._
 - Issue, void and replace; PDF download; a live preview that matches the PDF exactly
 - Payments: partial, split and over-payment, with client credit
 - Estimates that turn into invoices; time and expenses that bill onto invoices
-- Recurring schedules that prepare drafts for you to review (never issued automatically)
+- Recurring schedules (including custom ones such as every 4 weeks) that prepare drafts for you
+  to review; nothing is issued automatically
 
 **Design Studio**
 

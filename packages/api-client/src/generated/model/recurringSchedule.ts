@@ -31,6 +31,8 @@ export interface RecurringSchedule {
   footer: string;
   frequency: RecurringScheduleFrequency;
   id: string;
+  /** Repeats every this many days, weeks, months or years */
+  interval: number;
   lastDayOfMonth: boolean;
   /** Why the last attempt made no draft (for example the client was archived); empty when fine */
   lastError: string;

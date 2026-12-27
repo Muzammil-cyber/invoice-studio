@@ -10019,8 +10019,9 @@ export const ListRecurringSchedulesResponseItem = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
@@ -10083,6 +10084,9 @@ export const createRecurringScheduleBodyDayOfMonthMax = 31;
 
 export const createRecurringScheduleBodyFooterMax = 1000;
 
+export const createRecurringScheduleBodyIntervalMin = 1;
+export const createRecurringScheduleBodyIntervalMax = 366;
+
 export const createRecurringScheduleBodyLinesItemDescriptionMax = 500;
 
 export const createRecurringScheduleBodyLinesItemDetailsMax = 4000;
@@ -10132,7 +10136,8 @@ export const CreateRecurringScheduleBody = zod.object({
 }).optional(),
   "endDate": zod.iso.date().optional().describe('No drafts are created after this date'),
   "footer": zod.string().max(createRecurringScheduleBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
+  "interval": zod.int().min(createRecurringScheduleBodyIntervalMin).max(createRecurringScheduleBodyIntervalMax).optional().describe('Repeat every N days, weeks, months or years, counted from the start date (weekly with 4 is every 4 weeks). Defaults to 1; quarterly is always 1'),
   "lastDayOfMonth": zod.boolean().optional().describe('Monthly, quarterly and yearly: run on the last day of the month instead'),
   "lines": zod.array(zod.object({
   "description": zod.string().max(createRecurringScheduleBodyLinesItemDescriptionMax),
@@ -10147,7 +10152,7 @@ export const CreateRecurringScheduleBody = zod.object({
   "notes": zod.string().max(createRecurringScheduleBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
   "paymentTermsDays": zod.int().min(createRecurringScheduleBodyPaymentTermsDaysMin).max(createRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s'),
   "reference": zod.string().max(createRecurringScheduleBodyReferenceMax).optional(),
-  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it'),
+  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it'),
   "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
   "taxes": zod.array(zod.object({
   "name": zod.string().max(createRecurringScheduleBodyTaxesItemNameMax),
@@ -10175,8 +10180,9 @@ export const CreateRecurringScheduleResponse = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
@@ -10246,6 +10252,9 @@ export const ListRecurringDraftsToReviewResponse = zod.array(ListRecurringDrafts
 export const createRecurringScheduleFromInvoiceBodyDayOfMonthMin = 1;
 export const createRecurringScheduleFromInvoiceBodyDayOfMonthMax = 31;
 
+export const createRecurringScheduleFromInvoiceBodyIntervalMin = 1;
+export const createRecurringScheduleFromInvoiceBodyIntervalMax = 366;
+
 export const createRecurringScheduleFromInvoiceBodyMaxRunsMin = 1;
 export const createRecurringScheduleFromInvoiceBodyMaxRunsMax = 1000;
 
@@ -10256,12 +10265,13 @@ export const createRecurringScheduleFromInvoiceBodyNameMax = 200;
 export const CreateRecurringScheduleFromInvoiceBody = zod.object({
   "dayOfMonth": zod.int().min(createRecurringScheduleFromInvoiceBodyDayOfMonthMin).max(createRecurringScheduleFromInvoiceBodyDayOfMonthMax).optional().describe('Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date\'s day'),
   "endDate": zod.iso.date().optional().describe('No drafts are created after this date'),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
+  "interval": zod.int().min(createRecurringScheduleFromInvoiceBodyIntervalMin).max(createRecurringScheduleFromInvoiceBodyIntervalMax).optional().describe('Repeat every N days, weeks, months or years, counted from the start date (weekly with 4 is every 4 weeks). Defaults to 1; quarterly is always 1'),
   "invoiceId": zod.uuid(),
   "lastDayOfMonth": zod.boolean().optional().describe('Monthly, quarterly and yearly: run on the last day of the month instead'),
   "maxRuns": zod.int().min(createRecurringScheduleFromInvoiceBodyMaxRunsMin).max(createRecurringScheduleFromInvoiceBodyMaxRunsMax).optional().describe('Stop after creating this many drafts'),
   "name": zod.string().max(createRecurringScheduleFromInvoiceBodyNameMax).optional(),
-  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it')
+  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it')
 })
 
 export const CreateRecurringScheduleFromInvoiceResponse = zod.object({
@@ -10282,8 +10292,9 @@ export const CreateRecurringScheduleFromInvoiceResponse = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
@@ -10364,8 +10375,9 @@ export const GetRecurringScheduleResponse = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
@@ -10431,6 +10443,9 @@ export const updateRecurringScheduleBodyDayOfMonthMax = 31;
 
 export const updateRecurringScheduleBodyFooterMax = 1000;
 
+export const updateRecurringScheduleBodyIntervalMin = 1;
+export const updateRecurringScheduleBodyIntervalMax = 366;
+
 export const updateRecurringScheduleBodyLinesItemDescriptionMax = 500;
 
 export const updateRecurringScheduleBodyLinesItemDetailsMax = 4000;
@@ -10480,7 +10495,8 @@ export const UpdateRecurringScheduleBody = zod.object({
 }).optional(),
   "endDate": zod.iso.date().optional().describe('No drafts are created after this date'),
   "footer": zod.string().max(updateRecurringScheduleBodyFooterMax).optional().describe('Defaults to the profile\'s footer'),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
+  "interval": zod.int().min(updateRecurringScheduleBodyIntervalMin).max(updateRecurringScheduleBodyIntervalMax).optional().describe('Repeat every N days, weeks, months or years, counted from the start date (weekly with 4 is every 4 weeks). Defaults to 1; quarterly is always 1'),
   "lastDayOfMonth": zod.boolean().optional().describe('Monthly, quarterly and yearly: run on the last day of the month instead'),
   "lines": zod.array(zod.object({
   "description": zod.string().max(updateRecurringScheduleBodyLinesItemDescriptionMax),
@@ -10495,7 +10511,7 @@ export const UpdateRecurringScheduleBody = zod.object({
   "notes": zod.string().max(updateRecurringScheduleBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
   "paymentTermsDays": zod.int().min(updateRecurringScheduleBodyPaymentTermsDaysMin).max(updateRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s'),
   "reference": zod.string().max(updateRecurringScheduleBodyReferenceMax).optional(),
-  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; quarterly and yearly ones count months from it'),
+  "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it'),
   "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
   "taxes": zod.array(zod.object({
   "name": zod.string().max(updateRecurringScheduleBodyTaxesItemNameMax),
@@ -10523,8 +10539,9 @@ export const UpdateRecurringScheduleResponse = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
@@ -10594,8 +10611,9 @@ export const EndRecurringScheduleResponse = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
@@ -10665,8 +10683,9 @@ export const PauseRecurringScheduleResponse = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
@@ -10736,8 +10755,9 @@ export const ResumeRecurringScheduleResponse = zod.object({
 }).optional(),
   "endDate": zod.iso.date().nullable(),
   "footer": zod.string(),
-  "frequency": zod.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
   "id": zod.uuid(),
+  "interval": zod.int().describe('Repeats every this many days, weeks, months or years'),
   "lastDayOfMonth": zod.boolean(),
   "lastError": zod.string().describe('Why the last attempt made no draft (for example the client was archived); empty when fine'),
   "lines": zod.array(zod.object({
