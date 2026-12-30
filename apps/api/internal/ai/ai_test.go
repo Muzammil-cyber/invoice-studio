@@ -217,7 +217,7 @@ func TestAnthropicAdapter(t *testing.T) {
 		t.Fatalf("a one-off request caches only the system prompt: %v", body)
 	}
 	limit := statusError(http.StatusBadRequest, "400 You have reached your specified API usage limits.")
-	if limit.Kind != ErrRateLimit || !strings.Contains(limit.Message, "spending limit") {
+	if limit.Kind != ErrBilling || !strings.Contains(limit.Message, "spending limit") {
 		t.Fatalf("usage limit error: %+v", limit)
 	}
 

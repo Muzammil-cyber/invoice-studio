@@ -91,6 +91,7 @@ import type {
   EstimatePDFParams,
   EstimatePreviewOutputBody,
   ExampleInvoiceNumberParams,
+  ExpectedIncome,
   Expense,
   ExpenseBillInput,
   ExpenseBillResult,
@@ -1705,6 +1706,11 @@ export type prepareAIUsualInvoiceResponse200 = {
   status: 200
 }
 
+export type prepareAIUsualInvoiceResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type prepareAIUsualInvoiceResponse403 = {
   data: ErrorModel
   status: 403
@@ -1725,25 +1731,25 @@ export type prepareAIUsualInvoiceResponse422 = {
   status: 422
 }
 
+export type prepareAIUsualInvoiceResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type prepareAIUsualInvoiceResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type prepareAIUsualInvoiceResponse502 = {
+export type prepareAIUsualInvoiceResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type prepareAIUsualInvoiceResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type prepareAIUsualInvoiceResponseSuccess = (prepareAIUsualInvoiceResponse200) & {
   headers: Headers;
 };
-export type prepareAIUsualInvoiceResponseError = (prepareAIUsualInvoiceResponse403 | prepareAIUsualInvoiceResponse404 | prepareAIUsualInvoiceResponse409 | prepareAIUsualInvoiceResponse422 | prepareAIUsualInvoiceResponse500 | prepareAIUsualInvoiceResponse502 | prepareAIUsualInvoiceResponse504) & {
+export type prepareAIUsualInvoiceResponseError = (prepareAIUsualInvoiceResponse402 | prepareAIUsualInvoiceResponse403 | prepareAIUsualInvoiceResponse404 | prepareAIUsualInvoiceResponse409 | prepareAIUsualInvoiceResponse422 | prepareAIUsualInvoiceResponse429 | prepareAIUsualInvoiceResponse500 | prepareAIUsualInvoiceResponse503) & {
   headers: Headers;
 };
 
@@ -1946,6 +1952,11 @@ export type readAIContractTermsResponse200 = {
   status: 200
 }
 
+export type readAIContractTermsResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type readAIContractTermsResponse403 = {
   data: ErrorModel
   status: 403
@@ -1966,25 +1977,25 @@ export type readAIContractTermsResponse422 = {
   status: 422
 }
 
+export type readAIContractTermsResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type readAIContractTermsResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type readAIContractTermsResponse502 = {
+export type readAIContractTermsResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type readAIContractTermsResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type readAIContractTermsResponseSuccess = (readAIContractTermsResponse200) & {
   headers: Headers;
 };
-export type readAIContractTermsResponseError = (readAIContractTermsResponse403 | readAIContractTermsResponse404 | readAIContractTermsResponse409 | readAIContractTermsResponse422 | readAIContractTermsResponse500 | readAIContractTermsResponse502 | readAIContractTermsResponse504) & {
+export type readAIContractTermsResponseError = (readAIContractTermsResponse402 | readAIContractTermsResponse403 | readAIContractTermsResponse404 | readAIContractTermsResponse409 | readAIContractTermsResponse422 | readAIContractTermsResponse429 | readAIContractTermsResponse500 | readAIContractTermsResponse503) & {
   headers: Headers;
 };
 
@@ -2072,6 +2083,11 @@ export type critiqueAIDesignResponse200 = {
   status: 200
 }
 
+export type critiqueAIDesignResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type critiqueAIDesignResponse403 = {
   data: ErrorModel
   status: 403
@@ -2087,25 +2103,25 @@ export type critiqueAIDesignResponse422 = {
   status: 422
 }
 
+export type critiqueAIDesignResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type critiqueAIDesignResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type critiqueAIDesignResponse502 = {
+export type critiqueAIDesignResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type critiqueAIDesignResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type critiqueAIDesignResponseSuccess = (critiqueAIDesignResponse200) & {
   headers: Headers;
 };
-export type critiqueAIDesignResponseError = (critiqueAIDesignResponse403 | critiqueAIDesignResponse409 | critiqueAIDesignResponse422 | critiqueAIDesignResponse500 | critiqueAIDesignResponse502 | critiqueAIDesignResponse504) & {
+export type critiqueAIDesignResponseError = (critiqueAIDesignResponse402 | critiqueAIDesignResponse403 | critiqueAIDesignResponse409 | critiqueAIDesignResponse422 | critiqueAIDesignResponse429 | critiqueAIDesignResponse500 | critiqueAIDesignResponse503) & {
   headers: Headers;
 };
 
@@ -2188,6 +2204,11 @@ export type generateAIDesignsResponse200 = {
   status: 200
 }
 
+export type generateAIDesignsResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type generateAIDesignsResponse403 = {
   data: ErrorModel
   status: 403
@@ -2203,25 +2224,25 @@ export type generateAIDesignsResponse422 = {
   status: 422
 }
 
+export type generateAIDesignsResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type generateAIDesignsResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type generateAIDesignsResponse502 = {
+export type generateAIDesignsResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type generateAIDesignsResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type generateAIDesignsResponseSuccess = (generateAIDesignsResponse200) & {
   headers: Headers;
 };
-export type generateAIDesignsResponseError = (generateAIDesignsResponse403 | generateAIDesignsResponse409 | generateAIDesignsResponse422 | generateAIDesignsResponse500 | generateAIDesignsResponse502 | generateAIDesignsResponse504) & {
+export type generateAIDesignsResponseError = (generateAIDesignsResponse402 | generateAIDesignsResponse403 | generateAIDesignsResponse409 | generateAIDesignsResponse422 | generateAIDesignsResponse429 | generateAIDesignsResponse500 | generateAIDesignsResponse503) & {
   headers: Headers;
 };
 
@@ -2308,6 +2329,11 @@ export type modifyAIDesignResponse200 = {
   status: 200
 }
 
+export type modifyAIDesignResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type modifyAIDesignResponse403 = {
   data: ErrorModel
   status: 403
@@ -2323,25 +2349,25 @@ export type modifyAIDesignResponse422 = {
   status: 422
 }
 
+export type modifyAIDesignResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type modifyAIDesignResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type modifyAIDesignResponse502 = {
+export type modifyAIDesignResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type modifyAIDesignResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type modifyAIDesignResponseSuccess = (modifyAIDesignResponse200) & {
   headers: Headers;
 };
-export type modifyAIDesignResponseError = (modifyAIDesignResponse403 | modifyAIDesignResponse409 | modifyAIDesignResponse422 | modifyAIDesignResponse500 | modifyAIDesignResponse502 | modifyAIDesignResponse504) & {
+export type modifyAIDesignResponseError = (modifyAIDesignResponse402 | modifyAIDesignResponse403 | modifyAIDesignResponse409 | modifyAIDesignResponse422 | modifyAIDesignResponse429 | modifyAIDesignResponse500 | modifyAIDesignResponse503) & {
   headers: Headers;
 };
 
@@ -2428,6 +2454,11 @@ export type extractAIDocumentTermsResponse200 = {
   status: 200
 }
 
+export type extractAIDocumentTermsResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type extractAIDocumentTermsResponse403 = {
   data: ErrorModel
   status: 403
@@ -2443,25 +2474,25 @@ export type extractAIDocumentTermsResponse422 = {
   status: 422
 }
 
+export type extractAIDocumentTermsResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type extractAIDocumentTermsResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type extractAIDocumentTermsResponse502 = {
+export type extractAIDocumentTermsResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type extractAIDocumentTermsResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type extractAIDocumentTermsResponseSuccess = (extractAIDocumentTermsResponse200) & {
   headers: Headers;
 };
-export type extractAIDocumentTermsResponseError = (extractAIDocumentTermsResponse403 | extractAIDocumentTermsResponse409 | extractAIDocumentTermsResponse422 | extractAIDocumentTermsResponse500 | extractAIDocumentTermsResponse502 | extractAIDocumentTermsResponse504) & {
+export type extractAIDocumentTermsResponseError = (extractAIDocumentTermsResponse402 | extractAIDocumentTermsResponse403 | extractAIDocumentTermsResponse409 | extractAIDocumentTermsResponse422 | extractAIDocumentTermsResponse429 | extractAIDocumentTermsResponse500 | extractAIDocumentTermsResponse503) & {
   headers: Headers;
 };
 
@@ -2548,6 +2579,11 @@ export type extractAIDocumentTermsFromPDFResponse200 = {
   status: 200
 }
 
+export type extractAIDocumentTermsFromPDFResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type extractAIDocumentTermsFromPDFResponse403 = {
   data: ErrorModel
   status: 403
@@ -2568,25 +2604,25 @@ export type extractAIDocumentTermsFromPDFResponse422 = {
   status: 422
 }
 
+export type extractAIDocumentTermsFromPDFResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type extractAIDocumentTermsFromPDFResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type extractAIDocumentTermsFromPDFResponse502 = {
+export type extractAIDocumentTermsFromPDFResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type extractAIDocumentTermsFromPDFResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type extractAIDocumentTermsFromPDFResponseSuccess = (extractAIDocumentTermsFromPDFResponse200) & {
   headers: Headers;
 };
-export type extractAIDocumentTermsFromPDFResponseError = (extractAIDocumentTermsFromPDFResponse403 | extractAIDocumentTermsFromPDFResponse409 | extractAIDocumentTermsFromPDFResponse413 | extractAIDocumentTermsFromPDFResponse422 | extractAIDocumentTermsFromPDFResponse500 | extractAIDocumentTermsFromPDFResponse502 | extractAIDocumentTermsFromPDFResponse504) & {
+export type extractAIDocumentTermsFromPDFResponseError = (extractAIDocumentTermsFromPDFResponse402 | extractAIDocumentTermsFromPDFResponse403 | extractAIDocumentTermsFromPDFResponse409 | extractAIDocumentTermsFromPDFResponse413 | extractAIDocumentTermsFromPDFResponse422 | extractAIDocumentTermsFromPDFResponse429 | extractAIDocumentTermsFromPDFResponse500 | extractAIDocumentTermsFromPDFResponse503) & {
   headers: Headers;
 };
 
@@ -2790,6 +2826,11 @@ export type suggestAIExpenseCategoriesResponse200 = {
   status: 200
 }
 
+export type suggestAIExpenseCategoriesResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type suggestAIExpenseCategoriesResponse403 = {
   data: ErrorModel
   status: 403
@@ -2810,25 +2851,25 @@ export type suggestAIExpenseCategoriesResponse422 = {
   status: 422
 }
 
+export type suggestAIExpenseCategoriesResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type suggestAIExpenseCategoriesResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type suggestAIExpenseCategoriesResponse502 = {
+export type suggestAIExpenseCategoriesResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type suggestAIExpenseCategoriesResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type suggestAIExpenseCategoriesResponseSuccess = (suggestAIExpenseCategoriesResponse200) & {
   headers: Headers;
 };
-export type suggestAIExpenseCategoriesResponseError = (suggestAIExpenseCategoriesResponse403 | suggestAIExpenseCategoriesResponse404 | suggestAIExpenseCategoriesResponse409 | suggestAIExpenseCategoriesResponse422 | suggestAIExpenseCategoriesResponse500 | suggestAIExpenseCategoriesResponse502 | suggestAIExpenseCategoriesResponse504) & {
+export type suggestAIExpenseCategoriesResponseError = (suggestAIExpenseCategoriesResponse402 | suggestAIExpenseCategoriesResponse403 | suggestAIExpenseCategoriesResponse404 | suggestAIExpenseCategoriesResponse409 | suggestAIExpenseCategoriesResponse422 | suggestAIExpenseCategoriesResponse429 | suggestAIExpenseCategoriesResponse500 | suggestAIExpenseCategoriesResponse503) & {
   headers: Headers;
 };
 
@@ -3026,6 +3067,11 @@ export type askAIFinanceResponse200 = {
   status: 200
 }
 
+export type askAIFinanceResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type askAIFinanceResponse403 = {
   data: ErrorModel
   status: 403
@@ -3041,25 +3087,25 @@ export type askAIFinanceResponse422 = {
   status: 422
 }
 
+export type askAIFinanceResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type askAIFinanceResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type askAIFinanceResponse502 = {
+export type askAIFinanceResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type askAIFinanceResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type askAIFinanceResponseSuccess = (askAIFinanceResponse200) & {
   headers: Headers;
 };
-export type askAIFinanceResponseError = (askAIFinanceResponse403 | askAIFinanceResponse409 | askAIFinanceResponse422 | askAIFinanceResponse500 | askAIFinanceResponse502 | askAIFinanceResponse504) & {
+export type askAIFinanceResponseError = (askAIFinanceResponse402 | askAIFinanceResponse403 | askAIFinanceResponse409 | askAIFinanceResponse422 | askAIFinanceResponse429 | askAIFinanceResponse500 | askAIFinanceResponse503) & {
   headers: Headers;
 };
 
@@ -3287,6 +3333,11 @@ export type writeAIInvoiceLinesResponse200 = {
   status: 200
 }
 
+export type writeAIInvoiceLinesResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type writeAIInvoiceLinesResponse403 = {
   data: ErrorModel
   status: 403
@@ -3307,25 +3358,25 @@ export type writeAIInvoiceLinesResponse422 = {
   status: 422
 }
 
+export type writeAIInvoiceLinesResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type writeAIInvoiceLinesResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type writeAIInvoiceLinesResponse502 = {
+export type writeAIInvoiceLinesResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type writeAIInvoiceLinesResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type writeAIInvoiceLinesResponseSuccess = (writeAIInvoiceLinesResponse200) & {
   headers: Headers;
 };
-export type writeAIInvoiceLinesResponseError = (writeAIInvoiceLinesResponse403 | writeAIInvoiceLinesResponse404 | writeAIInvoiceLinesResponse409 | writeAIInvoiceLinesResponse422 | writeAIInvoiceLinesResponse500 | writeAIInvoiceLinesResponse502 | writeAIInvoiceLinesResponse504) & {
+export type writeAIInvoiceLinesResponseError = (writeAIInvoiceLinesResponse402 | writeAIInvoiceLinesResponse403 | writeAIInvoiceLinesResponse404 | writeAIInvoiceLinesResponse409 | writeAIInvoiceLinesResponse422 | writeAIInvoiceLinesResponse429 | writeAIInvoiceLinesResponse500 | writeAIInvoiceLinesResponse503) & {
   headers: Headers;
 };
 
@@ -3412,6 +3463,11 @@ export type draftAIFollowUpResponse200 = {
   status: 200
 }
 
+export type draftAIFollowUpResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type draftAIFollowUpResponse403 = {
   data: ErrorModel
   status: 403
@@ -3432,25 +3488,25 @@ export type draftAIFollowUpResponse422 = {
   status: 422
 }
 
+export type draftAIFollowUpResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type draftAIFollowUpResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type draftAIFollowUpResponse502 = {
+export type draftAIFollowUpResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type draftAIFollowUpResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type draftAIFollowUpResponseSuccess = (draftAIFollowUpResponse200) & {
   headers: Headers;
 };
-export type draftAIFollowUpResponseError = (draftAIFollowUpResponse403 | draftAIFollowUpResponse404 | draftAIFollowUpResponse409 | draftAIFollowUpResponse422 | draftAIFollowUpResponse500 | draftAIFollowUpResponse502 | draftAIFollowUpResponse504) & {
+export type draftAIFollowUpResponseError = (draftAIFollowUpResponse402 | draftAIFollowUpResponse403 | draftAIFollowUpResponse404 | draftAIFollowUpResponse409 | draftAIFollowUpResponse422 | draftAIFollowUpResponse429 | draftAIFollowUpResponse500 | draftAIFollowUpResponse503) & {
   headers: Headers;
 };
 
@@ -3538,6 +3594,11 @@ export type reviewAIInvoiceResponse200 = {
   status: 200
 }
 
+export type reviewAIInvoiceResponse402 = {
+  data: ErrorModel
+  status: 402
+}
+
 export type reviewAIInvoiceResponse403 = {
   data: ErrorModel
   status: 403
@@ -3558,25 +3619,25 @@ export type reviewAIInvoiceResponse422 = {
   status: 422
 }
 
+export type reviewAIInvoiceResponse429 = {
+  data: ErrorModel
+  status: 429
+}
+
 export type reviewAIInvoiceResponse500 = {
   data: ErrorModel
   status: 500
 }
 
-export type reviewAIInvoiceResponse502 = {
+export type reviewAIInvoiceResponse503 = {
   data: ErrorModel
-  status: 502
-}
-
-export type reviewAIInvoiceResponse504 = {
-  data: ErrorModel
-  status: 504
+  status: 503
 }
 
 export type reviewAIInvoiceResponseSuccess = (reviewAIInvoiceResponse200) & {
   headers: Headers;
 };
-export type reviewAIInvoiceResponseError = (reviewAIInvoiceResponse403 | reviewAIInvoiceResponse404 | reviewAIInvoiceResponse409 | reviewAIInvoiceResponse422 | reviewAIInvoiceResponse500 | reviewAIInvoiceResponse502 | reviewAIInvoiceResponse504) & {
+export type reviewAIInvoiceResponseError = (reviewAIInvoiceResponse402 | reviewAIInvoiceResponse403 | reviewAIInvoiceResponse404 | reviewAIInvoiceResponse409 | reviewAIInvoiceResponse422 | reviewAIInvoiceResponse429 | reviewAIInvoiceResponse500 | reviewAIInvoiceResponse503) & {
   headers: Headers;
 };
 
@@ -18891,6 +18952,140 @@ export function useListRecurringDraftsToReview<TData = Awaited<ReturnType<typeof
   const queryOptions = getListRecurringDraftsToReviewQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listRecurringDraftsToReview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getExpectedIncomeResponse200 = {
+  data: ExpectedIncome
+  status: 200
+}
+
+export type getExpectedIncomeResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getExpectedIncomeResponseSuccess = (getExpectedIncomeResponse200) & {
+  headers: Headers;
+};
+export type getExpectedIncomeResponseError = (getExpectedIncomeResponseDefault) & {
+  headers: Headers;
+};
+
+export type getExpectedIncomeResponse = (getExpectedIncomeResponseSuccess | getExpectedIncomeResponseError)
+
+export const getGetExpectedIncomeUrl = () => {
+
+
+
+
+  return `/api/v1/recurring-invoices/expected`
+}
+
+/**
+ * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * @summary What the schedules will invoice in the next 12 months
+ */
+export const getExpectedIncome = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getExpectedIncomeResponse> => {
+
+  return apiFetch<getExpectedIncomeResponse>(getGetExpectedIncomeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetExpectedIncomeQueryKey = () => {
+    const queryKey = [
+    `/api/v1/recurring-invoices/expected`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getExpectedIncome>>, ErrorModel>;
+    }
+
+
+export const getGetExpectedIncomeQueryOptions = <TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExpectedIncomeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExpectedIncome>>> = ({ signal }) => getExpectedIncome({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> }
+}
+
+export type GetExpectedIncomeQueryResult = NonNullable<Awaited<ReturnType<typeof getExpectedIncome>>>
+export type GetExpectedIncomeQueryError = ErrorModel
+
+
+/**
+ * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * @summary What the schedules will invoice in the next 12 months
+ */
+export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpectedIncome>>,
+          TError,
+          Awaited<ReturnType<typeof getExpectedIncome>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> }
+/**
+ * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * @summary What the schedules will invoice in the next 12 months
+ */
+export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpectedIncome>>,
+          TError,
+          Awaited<ReturnType<typeof getExpectedIncome>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> }
+/**
+ * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * @summary What the schedules will invoice in the next 12 months
+ */
+export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> }
+/**
+ * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * @summary What the schedules will invoice in the next 12 months
+ */
+export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> } {
+
+  const queryOptions = getGetExpectedIncomeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

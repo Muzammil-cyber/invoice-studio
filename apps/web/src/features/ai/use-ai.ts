@@ -39,7 +39,6 @@ export function aiErrorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     const details = (err.problem?.errors ?? []).map((e) => e.message).filter(Boolean);
     if (err.message === 'validation failed' && details.length) return details.join(' ');
-    if (err.status === 504) return `${err.message} The AI took too long; try again, or raise AI_TIMEOUT on the server.`;
     return err.message;
   }
   if (err instanceof Error) return err.message;

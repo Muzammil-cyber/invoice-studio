@@ -4171,6 +4171,109 @@
         ],
         "type": "object"
       },
+      "ExpectedAmount": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "ExpectedIncome": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date",
+            "type": "string"
+          },
+          "hourly": {
+            "description": "Schedules billed from logged time, whose amounts aren't known yet",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "items": {
+            "description": "One per schedule that will invoice a fixed amount, or has drafts waiting",
+            "items": {
+              "$ref": "#/components/schemas/ExpectedItem"
+            },
+            "type": "array"
+          },
+          "to": {
+            "format": "date",
+            "type": "string"
+          },
+          "totals": {
+            "description": "One per currency; currencies are never added together",
+            "items": {
+              "$ref": "#/components/schemas/ExpectedAmount"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "totals",
+          "items",
+          "hourly"
+        ],
+        "type": "object"
+      },
+      "ExpectedItem": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "firstDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "invoices": {
+            "description": "Drafts still to be made, plus those made and not issued",
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scheduleId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduleId",
+          "name",
+          "clientName",
+          "currency",
+          "amount",
+          "invoices",
+          "firstDate",
+          "lastDate"
+        ],
+        "type": "object"
+      },
       "Expense": {
         "additionalProperties": false,
         "properties": {
@@ -11605,6 +11708,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -11645,6 +11758,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -11655,7 +11778,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11663,17 +11786,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Prepare the client's usual invoice",
@@ -11811,6 +11924,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -11851,6 +11974,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -11861,7 +11994,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11869,17 +12002,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Read a contract's terms with AI",
@@ -11912,6 +12035,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -11942,6 +12075,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -11952,7 +12095,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11960,17 +12103,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Critique the current design",
@@ -12004,6 +12137,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12034,6 +12177,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12044,7 +12197,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12052,17 +12205,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Generate invoice designs from a description",
@@ -12096,6 +12239,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12126,6 +12279,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12136,7 +12299,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12144,17 +12307,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Change the current design from an instruction",
@@ -12188,6 +12341,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12218,6 +12381,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12228,7 +12401,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12236,17 +12409,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Propose terms from pasted document text",
@@ -12296,6 +12459,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12336,6 +12509,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12346,7 +12529,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12354,17 +12537,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Propose terms from a text PDF",
@@ -12480,6 +12653,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12520,6 +12703,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12530,7 +12723,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12538,17 +12731,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Suggest categories for expenses",
@@ -12673,6 +12856,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12703,6 +12896,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12713,7 +12916,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12721,17 +12924,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Ask a question about your invoices, payments, accounts, expenses, projects and time",
@@ -12819,6 +13012,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12859,6 +13062,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12869,7 +13082,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12877,17 +13090,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Write line descriptions from notes",
@@ -12932,6 +13135,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -12972,6 +13185,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -12982,7 +13205,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12990,17 +13213,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Draft a reminder, thank-you or confirmation",
@@ -13035,6 +13248,16 @@
             },
             "description": "OK"
           },
+          "402": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -13075,6 +13298,16 @@
             },
             "description": "Unprocessable Entity"
           },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "500": {
             "content": {
               "application/problem+json": {
@@ -13085,7 +13318,7 @@
             },
             "description": "Internal Server Error"
           },
-          "502": {
+          "503": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -13093,17 +13326,7 @@
                 }
               }
             },
-            "description": "Bad Gateway"
-          },
-          "504": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Gateway Timeout"
+            "description": "Service Unavailable"
           }
         },
         "summary": "Review a draft for missing or unclear information",
@@ -20555,6 +20778,38 @@
           }
         },
         "summary": "Drafts ready to review",
+        "tags": [
+          "Recurring invoices"
+        ]
+      }
+    },
+    "/api/v1/recurring-invoices/expected": {
+      "get": {
+        "description": "Per schedule and per currency, including drafts not yet issued. Saves nothing.",
+        "operationId": "getExpectedIncome",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpectedIncome"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "What the schedules will invoice in the next 12 months",
         "tags": [
           "Recurring invoices"
         ]

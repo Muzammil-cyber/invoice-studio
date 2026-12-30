@@ -43,7 +43,7 @@ type AIApplyTermsOutput struct{ Body work.AIApplyTermsResult }
 func registerAIWork(api huma.API, d Deps, svc *assistant.Service) {
 	tags := []string{"AI"}
 	workSvc := work.New(d.DB, d.Storage, d.Renderer, invoicing.New(d.DB, d.Storage, d.Renderer))
-	errs := []int{http.StatusForbidden, http.StatusConflict, http.StatusUnprocessableEntity, http.StatusBadGateway, http.StatusGatewayTimeout}
+	errs := []int{http.StatusForbidden, http.StatusConflict, http.StatusUnprocessableEntity, http.StatusPaymentRequired, http.StatusTooManyRequests, http.StatusServiceUnavailable}
 
 	huma.Register(api, huma.Operation{
 		OperationID: "suggestAIExpenseCategories",

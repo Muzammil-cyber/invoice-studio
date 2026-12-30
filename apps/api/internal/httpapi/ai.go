@@ -136,7 +136,7 @@ func registerAI(api huma.API, d Deps) {
 	if d.AIConfigure != nil {
 		d.AIConfigure(svc)
 	}
-	errs := []int{http.StatusForbidden, http.StatusConflict, http.StatusUnprocessableEntity, http.StatusBadGateway, http.StatusGatewayTimeout}
+	errs := []int{http.StatusForbidden, http.StatusConflict, http.StatusUnprocessableEntity, http.StatusPaymentRequired, http.StatusTooManyRequests, http.StatusServiceUnavailable}
 
 	huma.Register(api, huma.Operation{
 		OperationID: "getAIStatus",
@@ -510,7 +510,7 @@ func aiErr(err error) error {
 	if !errors.As(err, &ae) {
 		var pe *ai.Error
 		if errors.As(err, &pe) {
-			return huma.Error502BadGateway(pe.Message)
+			return providerStatus(pe.Kind, pe.Message)
 		}
 		return err
 	}
@@ -533,10 +533,23 @@ func aiErr(err error) error {
 	case assistant.Invalid, assistant.Rejected:
 		return huma.Error422UnprocessableEntity(ae.Message, details...)
 	case assistant.Provider:
-		if ae.Timeout {
-			return huma.Error504GatewayTimeout(ae.Message)
-		}
-		return huma.Error502BadGateway(ae.Message)
+		return providerStatus(ae.Cause, ae.Message)
 	}
 	return err
+}
+
+// providerStatus is the status for a failed call to the AI provider. It never
+// answers 502 or 504: proxies such as Cloudflare replace those with their own
+// page, and the message is lost.
+func providerStatus(kind ai.ErrorKind, message string) error {
+	switch kind {
+	case ai.ErrBilling:
+		return huma.NewError(http.StatusPaymentRequired, message)
+	case ai.ErrRateLimit:
+		return huma.Error429TooManyRequests(message)
+	case ai.ErrRefused, ai.ErrBadOutput:
+		return huma.Error422UnprocessableEntity(message)
+	default: // timeout, unreachable, or this server's AI settings are wrong
+		return huma.Error503ServiceUnavailable(message)
+	}
 }

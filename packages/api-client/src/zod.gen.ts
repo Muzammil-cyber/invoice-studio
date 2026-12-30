@@ -10358,6 +10358,31 @@ export const ListRecurringDraftsToReviewResponse = zod.array(ListRecurringDrafts
 
 
 /**
+ * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * @summary What the schedules will invoice in the next 12 months
+ */
+export const GetExpectedIncomeResponse = zod.object({
+  "from": zod.iso.date(),
+  "hourly": zod.array(zod.string()).describe('Schedules billed from logged time, whose amounts aren\'t known yet'),
+  "items": zod.array(zod.object({
+  "amount": zod.string(),
+  "clientName": zod.string(),
+  "currency": zod.string(),
+  "firstDate": zod.iso.date(),
+  "invoices": zod.int().describe('Drafts still to be made, plus those made and not issued'),
+  "lastDate": zod.iso.date(),
+  "name": zod.string(),
+  "scheduleId": zod.uuid()
+})).describe('One per schedule that will invoice a fixed amount, or has drafts waiting'),
+  "to": zod.iso.date(),
+  "totals": zod.array(zod.object({
+  "amount": zod.string(),
+  "currency": zod.string()
+})).describe('One per currency; currencies are never added together')
+})
+
+
+/**
  * Copies the invoice's client, business profile, lines, rates, currency, taxes, discount, charges, terms, template, title, reference, notes and footer.
  * @summary Repeat an invoice on a schedule
  */

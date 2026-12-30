@@ -118,6 +118,18 @@ func registerRecurring(api huma.API, d Deps) {
 	})
 
 	huma.Register(api, huma.Operation{
+		OperationID: "getExpectedIncome", Method: http.MethodGet, Path: base + "/expected",
+		Summary:     "What the schedules will invoice in the next 12 months",
+		Description: "Per schedule and per currency, including drafts not yet issued. Saves nothing.", Tags: tags,
+	}, func(ctx context.Context, _ *struct{}) (*struct{ Body recurring.ExpectedIncome }, error) {
+		res, err := svc.Expected(ctx)
+		if err != nil {
+			return nil, recurringErr(err)
+		}
+		return &struct{ Body recurring.ExpectedIncome }{res}, nil
+	})
+
+	huma.Register(api, huma.Operation{
 		OperationID: "runRecurringSchedules", Method: http.MethodPost, Path: base + "/run", Summary: "Create due drafts now",
 		Description: "Creates the drafts of every active schedule due today or earlier, exactly as the hourly job does. " +
 			"Each period gets at most one draft, so running it again creates nothing new. Nothing is issued or sent.",

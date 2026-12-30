@@ -28,6 +28,7 @@ import { EnterOnceBanner } from '@/features/guide/enter-once-banner';
 import { StatusBadge } from '@/features/invoices/status';
 import { todayISO } from '@/features/payments/model';
 import { RecurringDashboardCard } from '@/features/recurring/dashboard-card';
+import { ExpectedIncome } from '@/features/recurring/expected-income';
 import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 
@@ -100,6 +101,7 @@ function Dashboard() {
       <PageBody className="grid max-w-5xl gap-10">
         <EnterOnceBanner />
         <RecurringDashboardCard />
+        <ExpectedIncome />
         <div className="flex flex-wrap items-end gap-4">
           <Field label="Period">
             <Select

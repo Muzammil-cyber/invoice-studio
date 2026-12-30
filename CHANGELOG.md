@@ -21,7 +21,9 @@ The first release.
   never issue or send anything.
 - A project can be billed from its own form: unbilled hours or a fixed amount, on any cadence, with its
   contract file attached at the same time. It can be invoiced from any business profile, and billing
-  stops at the project's end date. A project or client with no work or money records can be deleted. A guide at /guide shows where each detail is entered once.
+  stops at the project's end date. A project or client with no work or money records can be deleted.
+- The dashboard shows expected income: what the schedules will invoice in the next 12 months.
+- A failed AI request says why, including an empty balance, instead of showing a 502 error. A guide at /guide shows where each detail is entered once.
 
 ### Design Studio
 

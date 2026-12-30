@@ -192,9 +192,10 @@ func (p *anthropicProvider) mapError(ctx context.Context, err error) error {
 // statusError turns an HTTP status from a provider into an Error with advice.
 func statusError(status int, detail string) *Error {
 	switch {
-	case strings.Contains(detail, "usage limits") || strings.Contains(detail, "credit balance is too low"):
-		// Reported as a 400, but nothing is wrong with the request or the model.
-		return newError(ErrRateLimit, "Your AI provider account has reached its spending limit or has no credit. Check the limits in the provider's console. Details: %s", truncate(detail, 300))
+	case strings.Contains(detail, "usage limits") || strings.Contains(detail, "credit balance is too low") ||
+		strings.Contains(detail, "insufficient_quota") || status == http.StatusPaymentRequired:
+		// Reported as a 400 or 429, but nothing is wrong with the request or the model.
+		return newError(ErrBilling, "Your AI provider account has reached its spending limit or has no credit. Check the limits in the provider's console. Details: %s", truncate(detail, 300))
 	case status == http.StatusUnauthorized || status == http.StatusForbidden:
 		return newError(ErrAuth, "The AI provider rejected the API key. Check AI_API_KEY on the server.")
 	case status == http.StatusNotFound:

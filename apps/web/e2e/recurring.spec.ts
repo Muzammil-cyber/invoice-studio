@@ -69,6 +69,7 @@ test('make an invoice recurring → run the job → the draft waits for review',
   // The dashboard card points at the drafts.
   await page.goto('/');
   await expect(page.getByTestId('recurring-dashboard-card')).toContainText('ready to review');
+  await expect(page.getByRole('table', { name: 'Expected income' })).toContainText(clientName);
 
   // Change it to a custom repeat: every 4 weeks.
   await page.goto('/invoices/recurring');

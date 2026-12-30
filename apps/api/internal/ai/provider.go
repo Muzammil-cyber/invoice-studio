@@ -151,6 +151,7 @@ const (
 	ErrTimeout     ErrorKind = "timeout"
 	ErrAuth        ErrorKind = "auth"
 	ErrRateLimit   ErrorKind = "rate_limit"
+	ErrBilling     ErrorKind = "billing"
 	ErrRefused     ErrorKind = "refused"
 	ErrBadRequest  ErrorKind = "bad_request"
 	ErrUnavailable ErrorKind = "unavailable"

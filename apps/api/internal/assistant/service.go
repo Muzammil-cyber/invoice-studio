@@ -312,7 +312,7 @@ const (
 	Invalid
 	// Rejected: the model's output broke a rule and was thrown away (422).
 	Rejected
-	// Provider: the AI provider failed (502, or 504 on timeout).
+	// Provider: the AI provider failed; Cause says how.
 	Provider
 )
 
@@ -321,8 +321,8 @@ type Error struct {
 	Kind    ErrorKind
 	Field   string
 	Message string
-	// Timeout is set for Provider errors that were timeouts.
-	Timeout bool
+	// Cause is the kind of provider failure, for Provider errors.
+	Cause ai.ErrorKind
 	// Details lists individual problems (e.g. design validation issues).
 	Details []Detail
 }
@@ -337,5 +337,5 @@ func (e *Error) Error() string { return e.Message }
 
 func providerError(err error) *Error {
 	ae := ai.AsError(err)
-	return &Error{Kind: Provider, Message: ae.Message, Timeout: ae.Kind == ai.ErrTimeout}
+	return &Error{Kind: Provider, Message: ae.Message, Cause: ae.Kind}
 }
