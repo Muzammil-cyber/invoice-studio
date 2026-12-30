@@ -232,6 +232,7 @@ export * from './fxRateSnapshot';
 export * from './fxRateUsed';
 export * from './fxRateUsedMethod';
 export * from './fxRefreshResult';
+export * from './getExpectedIncomeParams';
 export * from './getFinanceOverviewBasis';
 export * from './getFinanceOverviewParams';
 export * from './getReconOverviewParams';

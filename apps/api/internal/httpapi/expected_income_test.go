@@ -24,6 +24,14 @@ func TestExpectedIncomeAddsUpSchedules(t *testing.T) {
 	}
 	// March (past, asked for), April and May; then the project ends.
 	want(3, "300.00")
+	// One total in the reporting currency; a second currency needs a rate.
+	converted := func() recurring.ExpectedIncome {
+		return workGet[recurring.ExpectedIncome](t, f.ts, "/api/v1/recurring-invoices/expected?convert=true")
+	}
+	got := converted()
+	if got.Total == nil || !got.Total.Complete || got.Total.Currency != got.Totals[0].Currency || got.Total.Amount != "300.00" {
+		t.Fatalf("converted total: %+v of %+v", got.Total, got.Totals)
+	}
 	// Making March's draft moves it from "to come" to "waiting": same total.
 	f.run(t)
 	want(3, "300.00")

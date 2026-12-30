@@ -134,6 +134,7 @@ import type {
   FxRateSnapshot,
   FxRateUsed,
   FxRefreshResult,
+  GetExpectedIncomeParams,
   GetFinanceOverviewParams,
   GetReconOverviewParams,
   GetReportFinanceParams,
@@ -18981,21 +18982,28 @@ export type getExpectedIncomeResponseError = (getExpectedIncomeResponseDefault) 
 
 export type getExpectedIncomeResponse = (getExpectedIncomeResponseSuccess | getExpectedIncomeResponseError)
 
-export const getGetExpectedIncomeUrl = () => {
+export const getGetExpectedIncomeUrl = (params?: GetExpectedIncomeParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/recurring-invoices/expected`
+  return stringifiedParams.length > 0 ? `/api/v1/recurring-invoices/expected?${stringifiedParams}` : `/api/v1/recurring-invoices/expected`
 }
 
 /**
- * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.
  * @summary What the schedules will invoice in the next 12 months
  */
-export const getExpectedIncome = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getExpectedIncomeResponse> => {
+export const getExpectedIncome = async (params?: GetExpectedIncomeParams, options?: Parameters<typeof apiFetch>[1]): Promise<getExpectedIncomeResponse> => {
 
-  return apiFetch<getExpectedIncomeResponse>(getGetExpectedIncomeUrl(),
+  return apiFetch<getExpectedIncomeResponse>(getGetExpectedIncomeUrl(params),
   {
     ...options,
     method: 'GET'
@@ -19008,24 +19016,24 @@ export const getExpectedIncome = async ( options?: Parameters<typeof apiFetch>[1
 
 
 
-export const getGetExpectedIncomeQueryKey = () => {
+export const getGetExpectedIncomeQueryKey = (params?: GetExpectedIncomeParams,) => {
     const queryKey = [
-    `/api/v1/recurring-invoices/expected`
+    `/api/v1/recurring-invoices/expected`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getExpectedIncome>>, ErrorModel>;
     }
 
 
-export const getGetExpectedIncomeQueryOptions = <TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetExpectedIncomeQueryOptions = <TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(params?: GetExpectedIncomeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetExpectedIncomeQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetExpectedIncomeQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExpectedIncome>>> = ({ signal }) => getExpectedIncome({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExpectedIncome>>> = ({ signal }) => getExpectedIncome(params, { signal, ...requestOptions });
 
 
 
@@ -19039,11 +19047,11 @@ export type GetExpectedIncomeQueryError = ErrorModel
 
 
 /**
- * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.
  * @summary What the schedules will invoice in the next 12 months
  */
 export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>> & Pick<
+ params: undefined |  GetExpectedIncomeParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getExpectedIncome>>,
           TError,
@@ -19053,11 +19061,11 @@ export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpect
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> }
 /**
- * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.
  * @summary What the schedules will invoice in the next 12 months
  */
 export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>> & Pick<
+ params?: GetExpectedIncomeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getExpectedIncome>>,
           TError,
@@ -19067,23 +19075,23 @@ export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpect
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> }
 /**
- * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.
  * @summary What the schedules will invoice in the next 12 months
  */
 export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: GetExpectedIncomeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> }
 /**
- * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.
  * @summary What the schedules will invoice in the next 12 months
  */
 export function useGetExpectedIncome<TData = Awaited<ReturnType<typeof getExpectedIncome>>, TError = ErrorModel>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: GetExpectedIncomeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExpectedIncome>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> } {
 
-  const queryOptions = getGetExpectedIncomeQueryOptions(options)
+  const queryOptions = getGetExpectedIncomeQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getExpectedIncome>>, TError> };
 

@@ -4208,12 +4208,23 @@
             },
             "type": "array"
           },
+          "ratesUsed": {
+            "description": "The rates behind total",
+            "items": {
+              "$ref": "#/components/schemas/FxRateUsed"
+            },
+            "type": "array"
+          },
           "to": {
             "format": "date",
             "type": "string"
           },
+          "total": {
+            "$ref": "#/components/schemas/FinanceConvertedTotal",
+            "description": "All currencies in the reporting currency, at the latest rates"
+          },
           "totals": {
-            "description": "One per currency; currencies are never added together",
+            "description": "One per currency",
             "items": {
               "$ref": "#/components/schemas/ExpectedAmount"
             },
@@ -4224,6 +4235,7 @@
           "from",
           "to",
           "totals",
+          "ratesUsed",
           "items",
           "hourly"
         ],
@@ -20785,8 +20797,20 @@
     },
     "/api/v1/recurring-invoices/expected": {
       "get": {
-        "description": "Per schedule and per currency, including drafts not yet issued. Saves nothing.",
+        "description": "Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.",
         "operationId": "getExpectedIncome",
+        "parameters": [
+          {
+            "description": "Also total everything in the reporting currency",
+            "explode": false,
+            "in": "query",
+            "name": "convert",
+            "schema": {
+              "description": "Also total everything in the reporting currency",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

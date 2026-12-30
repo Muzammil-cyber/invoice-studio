@@ -9,6 +9,8 @@ import (
 	"github.com/shopspring/decimal"
 
 	"invoice-studio/api/internal/db/dbq"
+	"invoice-studio/api/internal/finance"
+	"invoice-studio/api/internal/fx"
 	"invoice-studio/api/internal/money"
 )
 
@@ -17,9 +19,12 @@ import (
 type ExpectedIncome struct {
 	From   string           `json:"from" format:"date"`
 	To     string           `json:"to" format:"date"`
-	Totals []ExpectedAmount `json:"totals" doc:"One per currency; currencies are never added together"`
-	Items  []ExpectedItem   `json:"items" doc:"One per schedule that will invoice a fixed amount, or has drafts waiting"`
-	Hourly []string         `json:"hourly" doc:"Schedules billed from logged time, whose amounts aren't known yet"`
+	Totals []ExpectedAmount `json:"totals" doc:"One per currency"`
+	// Total and RatesUsed are filled by the API when converted figures are asked for.
+	Total     *finance.FinanceConvertedTotal `json:"total,omitempty" doc:"All currencies in the reporting currency, at the latest rates"`
+	RatesUsed []fx.FxRateUsed                `json:"ratesUsed" doc:"The rates behind total"`
+	Items     []ExpectedItem                 `json:"items" doc:"One per schedule that will invoice a fixed amount, or has drafts waiting"`
+	Hourly    []string                       `json:"hourly" doc:"Schedules billed from logged time, whose amounts aren't known yet"`
 }
 
 // ExpectedAmount is a sum in one currency.
@@ -49,6 +54,7 @@ func (s *Service) Expected(ctx context.Context) (ExpectedIncome, error) {
 	out := ExpectedIncome{
 		From: today.Format(dateLayout), To: to.Format(dateLayout),
 		Totals: []ExpectedAmount{}, Items: []ExpectedItem{}, Hourly: []string{},
+		RatesUsed: []fx.FxRateUsed{},
 	}
 	q := dbq.New(s.pool)
 	rows, err := q.RecurringList(ctx, nil)

@@ -7,6 +7,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 
 	"invoice-studio/api/internal/invoicing"
 	"invoice-studio/api/internal/recurring"
@@ -38,6 +39,7 @@ func recurringErr(err error) error {
 // made that are waiting for review, and "create due drafts now". Schedules
 // only ever create drafts: nothing here issues or sends an invoice.
 func registerRecurring(api huma.API, d Deps) {
+	money := financeService(d)
 	svc := d.Recurring
 	if svc == nil {
 		svc = recurring.New(d.DB, invoicing.New(d.DB, d.Storage, d.Renderer), d.Log)
@@ -120,11 +122,28 @@ func registerRecurring(api huma.API, d Deps) {
 	huma.Register(api, huma.Operation{
 		OperationID: "getExpectedIncome", Method: http.MethodGet, Path: base + "/expected",
 		Summary:     "What the schedules will invoice in the next 12 months",
-		Description: "Per schedule and per currency, including drafts not yet issued. Saves nothing.", Tags: tags,
-	}, func(ctx context.Context, _ *struct{}) (*struct{ Body recurring.ExpectedIncome }, error) {
+		Description: "Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.", Tags: tags,
+	}, func(ctx context.Context, in *struct {
+		Convert bool `query:"convert" doc:"Also total everything in the reporting currency"`
+	}) (*struct{ Body recurring.ExpectedIncome }, error) {
 		res, err := svc.Expected(ctx)
 		if err != nil {
 			return nil, recurringErr(err)
+		}
+		if in.Convert && len(res.Totals) > 0 {
+			sums := map[string]decimal.Decimal{}
+			for _, t := range res.Totals {
+				sum, err := decimal.NewFromString(t.Amount)
+				if err != nil {
+					return nil, err
+				}
+				sums[t.Currency] = sum
+			}
+			total, used, err := money.LatestTotal(ctx, sums)
+			if err != nil {
+				return nil, err
+			}
+			res.Total, res.RatesUsed = total, used
 		}
 		return &struct{ Body recurring.ExpectedIncome }{res}, nil
 	})

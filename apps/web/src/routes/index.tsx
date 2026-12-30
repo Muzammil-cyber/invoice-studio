@@ -101,7 +101,7 @@ function Dashboard() {
       <PageBody className="grid max-w-5xl gap-10">
         <EnterOnceBanner />
         <RecurringDashboardCard />
-        <ExpectedIncome />
+        <ExpectedIncome convert={basis !== 'none'} />
         <div className="flex flex-wrap items-end gap-4">
           <Field label="Period">
             <Select

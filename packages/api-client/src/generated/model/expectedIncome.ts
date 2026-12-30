@@ -7,6 +7,8 @@
  */
 import type { ExpectedAmount } from './expectedAmount';
 import type { ExpectedItem } from './expectedItem';
+import type { FinanceConvertedTotal } from './financeConvertedTotal';
+import type { FxRateUsed } from './fxRateUsed';
 
 export interface ExpectedIncome {
   from: string;
@@ -14,7 +16,11 @@ export interface ExpectedIncome {
   hourly: string[];
   /** One per schedule that will invoice a fixed amount, or has drafts waiting */
   items: ExpectedItem[];
+  /** The rates behind total */
+  ratesUsed: FxRateUsed[];
   to: string;
-  /** One per currency; currencies are never added together */
+  /** All currencies in the reporting currency, at the latest rates */
+  total?: FinanceConvertedTotal;
+  /** One per currency */
   totals: ExpectedAmount[];
 }

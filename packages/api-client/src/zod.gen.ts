@@ -10358,9 +10358,13 @@ export const ListRecurringDraftsToReviewResponse = zod.array(ListRecurringDrafts
 
 
 /**
- * Per schedule and per currency, including drafts not yet issued. Saves nothing.
+ * Per schedule and per currency, including drafts not yet issued. With convert, also one total in the reporting currency at the latest rates. Saves nothing.
  * @summary What the schedules will invoice in the next 12 months
  */
+export const GetExpectedIncomeQueryParams = zod.object({
+  "convert": zod.boolean().optional().describe('Also total everything in the reporting currency')
+})
+
 export const GetExpectedIncomeResponse = zod.object({
   "from": zod.iso.date(),
   "hourly": zod.array(zod.string()).describe('Schedules billed from logged time, whose amounts aren\'t known yet'),
@@ -10374,11 +10378,25 @@ export const GetExpectedIncomeResponse = zod.object({
   "name": zod.string(),
   "scheduleId": zod.uuid()
 })).describe('One per schedule that will invoice a fixed amount, or has drafts waiting'),
+  "ratesUsed": zod.array(zod.object({
+  "base": zod.string(),
+  "date": zod.iso.date().describe('Date of the snapshot the rate comes from'),
+  "method": zod.enum(['identity', 'direct', 'inverse', 'cross']).describe('direct: stored for this pair; inverse: 1 ÷ the opposite pair; cross: through USD'),
+  "quote": zod.string(),
+  "rate": zod.string().describe('1 base = rate quote'),
+  "source": zod.string().describe('manual, the provider\'s ID, or both for a cross rate')
+})).describe('The rates behind total'),
   "to": zod.iso.date(),
+  "total": zod.object({
+  "amount": zod.string(),
+  "complete": zod.boolean().describe('false when some currencies had no rate and are left out'),
+  "currency": zod.string(),
+  "missingCurrencies": zod.array(zod.string())
+}).optional().describe('All currencies in the reporting currency, at the latest rates'),
   "totals": zod.array(zod.object({
   "amount": zod.string(),
   "currency": zod.string()
-})).describe('One per currency; currencies are never added together')
+})).describe('One per currency')
 })
 
 
