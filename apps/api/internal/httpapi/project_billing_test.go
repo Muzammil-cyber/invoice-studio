@@ -32,7 +32,7 @@ func TestProjectBillingPullsUnbilledTime(t *testing.T) {
 	// Every 2 weeks from 1 March: runs on 1 and 15 March. Today is the 15th.
 	sched := workPost[recurring.RecurringSchedule](t, f.ts, "/api/v1/recurring-invoices", map[string]any{
 		"clientId": f.client, "projectId": p.ID, "billTime": true,
-		"frequency": "weekly", "interval": 2, "startDate": "2027-03-01",
+		"frequency": "weekly", "interval": 2, "startDate": "2027-03-01", "backfillPast": true,
 	}, http.StatusCreated)
 	if !sched.BillTime || sched.ProjectID == nil || *sched.ProjectID != p.ID || len(sched.Lines) != 0 || sched.PaymentTermsDays != 7 {
 		t.Fatalf("schedule: %+v", sched)

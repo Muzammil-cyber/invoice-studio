@@ -13,6 +13,8 @@ export type BillingForm = {
   unit: BillingUnit;
   /** Empty means "decide when saving" (see firstDraftDate). */
   startDate: string;
+  /** Also make drafts for periods before today; only offered for a past start date. */
+  backfill: boolean;
   /** Fixed mode with a single line: what it says and costs. */
   description: string;
   amount: string;
@@ -30,6 +32,7 @@ export function billingForm(s?: RecurringSchedule): BillingForm {
       every: '1',
       unit: 'monthly',
       startDate: '',
+      backfill: false,
       description: 'Retainer {month} {year}',
       amount: '',
     };
@@ -40,6 +43,7 @@ export function billingForm(s?: RecurringSchedule): BillingForm {
     every: String(quarterly ? 3 : s.interval),
     unit: quarterly ? 'monthly' : (s.frequency as BillingUnit),
     startDate: s.startDate,
+    backfill: false,
     description: s.lines[0]?.description ?? '',
     amount: s.lines[0]?.unitPrice ?? '',
   };
@@ -70,6 +74,13 @@ export function firstDraftDate(f: BillingForm, today: string): string {
   if (f.startDate) return f.startDate;
   const every = Number(f.every);
   return f.mode === 'time' && every > 0 ? addPeriod(today, every, f.unit) : today;
+}
+
+/** Whether saving would set the schedule's dates anew. */
+export function retimed(f: BillingForm, current?: RecurringSchedule): boolean {
+  if (!current) return true;
+  const was = billingForm(current);
+  return f.every !== was.every || f.unit !== was.unit || f.startDate !== was.startDate;
 }
 
 /** The schedule to save for a project. Editing keeps what this form doesn't show. */
@@ -118,6 +129,7 @@ export function scheduleInput(
     // Not a whole number: send 0 so the server explains the allowed range.
     interval: /^\d+$/.test(f.every.trim()) ? Number(f.every.trim()) : 0,
     startDate,
+    backfillPast: retimed(f, current) && f.backfill,
     lines: f.mode === 'time' ? [] : lines,
   };
 }

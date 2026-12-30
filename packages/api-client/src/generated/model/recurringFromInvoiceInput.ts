@@ -8,6 +8,8 @@
 import type { RecurringFromInvoiceInputFrequency } from './recurringFromInvoiceInputFrequency';
 
 export interface RecurringFromInvoiceInput {
+  /** Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm */
+  backfillPast?: boolean;
   /**
      * Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date's day
      * @minimum 1

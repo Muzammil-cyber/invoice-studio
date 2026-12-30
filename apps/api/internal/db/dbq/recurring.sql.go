@@ -429,6 +429,17 @@ func (q *Queries) RecurringInsertRun(ctx context.Context, arg RecurringInsertRun
 	return i, err
 }
 
+const recurringLastRunDate = `-- name: RecurringLastRunDate :one
+SELECT run_date FROM recurring_runs WHERE schedule_id = $1 ORDER BY run_date DESC LIMIT 1
+`
+
+func (q *Queries) RecurringLastRunDate(ctx context.Context, scheduleID uuid.UUID) (time.Time, error) {
+	row := q.db.QueryRow(ctx, recurringLastRunDate, scheduleID)
+	var run_date time.Time
+	err := row.Scan(&run_date)
+	return run_date, err
+}
+
 const recurringList = `-- name: RecurringList :many
 SELECT s.id, s.business_profile_id, s.client_id, s.name, s.status, s.frequency, s.day_of_month, s.last_day_of_month, s.start_date, s.next_run_date, s.end_date, s.max_runs, s.runs_created, s.currency, s.title, s.reference, s.notes, s.footer, s.template_id, s.tax_base, s.discount_kind, s.discount_value, s.payment_terms_days, s.source_invoice_id, s.last_error, s.created_at, s.updated_at, s.repeat_every, s.project_id, s.bill_time, c.name AS client_name
 FROM recurring_schedules s

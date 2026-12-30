@@ -80,7 +80,7 @@ func TestRecurringFromInvoiceCatchesUpOnceAndNeverIssues(t *testing.T) {
 	})
 
 	sched := workPost[recurring.RecurringSchedule](t, ts, "/api/v1/recurring-invoices/from-invoice", map[string]any{
-		"invoiceId": src.ID, "frequency": "monthly", "dayOfMonth": 1, "startDate": "2027-01-01",
+		"invoiceId": src.ID, "frequency": "monthly", "dayOfMonth": 1, "startDate": "2027-01-01", "backfillPast": true,
 	}, http.StatusCreated)
 	if sched.Status != "active" || sched.NextRunDate == nil || *sched.NextRunDate != "2027-01-01" || sched.PaymentTermsDays != 14 ||
 		sched.Total != src.Total || len(sched.Lines) != 2 || sched.Lines[0].UnitPrice != "1500.125" || sched.Description != "Monthly on day 1" {
@@ -136,7 +136,7 @@ func TestRecurringFromInvoiceCatchesUpOnceAndNeverIssues(t *testing.T) {
 
 	// Changing the schedule never edits drafts it already created.
 	body := map[string]any{
-		"clientId": f.client, "frequency": "monthly", "dayOfMonth": 1, "startDate": "2027-01-01",
+		"clientId": f.client, "frequency": "monthly", "dayOfMonth": 1, "startDate": "2027-01-01", "backfillPast": true,
 		"lines": []any{invLine("New retainer {month}", "1", "9999")},
 	}
 	if rec := ts.do(http.MethodPut, "/api/v1/recurring-invoices/"+sched.ID, body); rec.Code != http.StatusOK {
@@ -171,7 +171,7 @@ func TestRecurringConcurrentRunsCreateEachPeriodOnce(t *testing.T) {
 	f := newRecurringFixture(t)
 	for i := range 3 {
 		workPost[recurring.RecurringSchedule](t, f.ts, "/api/v1/recurring-invoices", map[string]any{
-			"clientId": f.client, "frequency": "weekly", "startDate": "2027-02-01",
+			"clientId": f.client, "frequency": "weekly", "startDate": "2027-02-01", "backfillPast": true,
 			"lines": []any{invLine("Week of {period_start}", "1", "100")}, "name": "Weekly " + string(rune('A'+i)),
 		}, http.StatusCreated)
 	}
@@ -316,5 +316,40 @@ func TestRecurringEveryFourWeeks(t *testing.T) {
 		if rec := ts.do(http.MethodPost, "/api/v1/recurring-invoices", bad); rec.Code != http.StatusUnprocessableEntity {
 			t.Fatalf("%v: %d %s", bad, rec.Code, rec.Body)
 		}
+	}
+}
+
+// A start date before today only sets the rhythm, unless backfillPast asks for
+// the past periods too.
+func TestRecurringPastStartDate(t *testing.T) {
+	f := newRecurringFixture(t) // today is 15 March 2027
+	body := map[string]any{
+		"clientId": f.client, "frequency": "monthly", "startDate": "2026-12-01",
+		"lines": []any{invLine("Retainer", "1", "100")},
+	}
+	preview := workGet[recurring.RecurringPastDrafts](t, f.ts, "/api/v1/recurring-invoices/past-drafts?frequency=monthly&startDate=2026-12-01")
+	if preview.Count != 4 || preview.FirstDate == nil || *preview.FirstDate != "2027-04-01" {
+		t.Fatalf("preview: %+v", preview)
+	}
+
+	skipped := workPost[recurring.RecurringSchedule](t, f.ts, "/api/v1/recurring-invoices", body, http.StatusCreated)
+	if skipped.NextRunDate == nil || *skipped.NextRunDate != "2027-04-01" {
+		t.Fatalf("next draft: %+v", skipped.NextRunDate)
+	}
+	if res := f.run(t); res.Created != 0 {
+		t.Fatalf("back-filled %d drafts without being asked", res.Created)
+	}
+
+	body["backfillPast"] = true
+	filled := workPost[recurring.RecurringSchedule](t, f.ts, "/api/v1/recurring-invoices", body, http.StatusCreated)
+	if res := f.run(t); res.Created != preview.Count {
+		t.Fatalf("back-filled %d drafts, want %d", res.Created, preview.Count)
+	}
+
+	// Asking again on a schedule that has run doesn't bill a period twice.
+	again := workGet[recurring.RecurringPastDrafts](t, f.ts,
+		"/api/v1/recurring-invoices/past-drafts?frequency=monthly&startDate=2026-12-01&scheduleId="+filled.ID)
+	if again.Count != 0 {
+		t.Fatalf("after running: %+v", again)
 	}
 }

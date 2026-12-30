@@ -78,6 +78,46 @@ func registerRecurring(api huma.API, d Deps) {
 	})
 
 	huma.Register(api, huma.Operation{
+		OperationID: "previewRecurringPastDrafts", Method: http.MethodGet, Path: base + "/past-drafts",
+		Summary:     "Count the drafts a past start date would create",
+		Description: "Saves nothing. Takes the rule fields of a schedule.", Tags: tags,
+	}, func(ctx context.Context, in *struct {
+		Frequency      string `query:"frequency" required:"true" enum:"daily,weekly,monthly,quarterly,yearly"`
+		Interval       int    `query:"interval"`
+		DayOfMonth     int    `query:"dayOfMonth"`
+		LastDayOfMonth bool   `query:"lastDayOfMonth"`
+		StartDate      string `query:"startDate" format:"date"`
+		EndDate        string `query:"endDate" format:"date"`
+		MaxRuns        int    `query:"maxRuns"`
+		ScheduleID     string `query:"scheduleId" format:"uuid" doc:"The schedule being changed"`
+	}) (*struct{ Body recurring.RecurringPastDrafts }, error) {
+		rule := recurring.RecurringRuleInput{
+			Frequency: in.Frequency, LastDayOfMonth: in.LastDayOfMonth, StartDate: in.StartDate, EndDate: in.EndDate,
+		}
+		for _, f := range []struct {
+			v  int
+			to **int
+		}{{in.Interval, &rule.Interval}, {in.DayOfMonth, &rule.DayOfMonth}, {in.MaxRuns, &rule.MaxRuns}} {
+			if f.v != 0 {
+				*f.to = &f.v
+			}
+		}
+		var id *uuid.UUID
+		if in.ScheduleID != "" {
+			v, err := parsePathID(in.ScheduleID, "Schedule not found.")
+			if err != nil {
+				return nil, err
+			}
+			id = &v
+		}
+		res, err := svc.PastDrafts(ctx, rule, id)
+		if err != nil {
+			return nil, recurringErr(err)
+		}
+		return &struct{ Body recurring.RecurringPastDrafts }{res}, nil
+	})
+
+	huma.Register(api, huma.Operation{
 		OperationID: "runRecurringSchedules", Method: http.MethodPost, Path: base + "/run", Summary: "Create due drafts now",
 		Description: "Creates the drafts of every active schedule due today or earlier, exactly as the hourly job does. " +
 			"Each period gets at most one draft, so running it again creates nothing new. Nothing is issued or sent.",

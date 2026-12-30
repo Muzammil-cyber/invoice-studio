@@ -9043,6 +9043,10 @@
       "RecurringFromInvoiceInput": {
         "additionalProperties": false,
         "properties": {
+          "backfillPast": {
+            "description": "Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm",
+            "type": "boolean"
+          },
           "dayOfMonth": {
             "description": "Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date's day",
             "format": "int64",
@@ -9129,6 +9133,29 @@
           "quantity",
           "unit",
           "unitPrice"
+        ],
+        "type": "object"
+      },
+      "RecurringPastDrafts": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "Periods before today that backfillPast would create drafts for",
+            "format": "int64",
+            "type": "integer"
+          },
+          "firstDate": {
+            "description": "The first draft when they are skipped; null when the schedule would already be over",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "firstDate"
         ],
         "type": "object"
       },
@@ -9468,6 +9495,10 @@
       "RecurringScheduleInput": {
         "additionalProperties": false,
         "properties": {
+          "backfillPast": {
+            "description": "Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm",
+            "type": "boolean"
+          },
           "billTime": {
             "description": "Take each draft's lines from the project's unbilled time instead of lines. Needs a project; updates that leave it out keep it",
             "type": "boolean"
@@ -20523,6 +20554,120 @@
           }
         },
         "summary": "Repeat an invoice on a schedule",
+        "tags": [
+          "Recurring invoices"
+        ]
+      }
+    },
+    "/api/v1/recurring-invoices/past-drafts": {
+      "get": {
+        "description": "Saves nothing. Takes the rule fields of a schedule.",
+        "operationId": "previewRecurringPastDrafts",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "frequency",
+            "required": true,
+            "schema": {
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly",
+                "quarterly",
+                "yearly"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "interval",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "dayOfMonth",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "lastDayOfMonth",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "startDate",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "endDate",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "maxRuns",
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The schedule being changed",
+            "explode": false,
+            "in": "query",
+            "name": "scheduleId",
+            "schema": {
+              "description": "The schedule being changed",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringPastDrafts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Count the drafts a past start date would create",
         "tags": [
           "Recurring invoices"
         ]

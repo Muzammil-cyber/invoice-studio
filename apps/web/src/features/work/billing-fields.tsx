@@ -1,6 +1,8 @@
+import type { RecurringSchedule } from '@invoice-studio/api-client';
 import { Select } from '@/components/ui/controls';
 import { FormField, TextInput } from '@/components/ui/form';
-import type { BillingForm, BillingMode, BillingUnit } from './billing-model';
+import { PastDrafts } from '@/features/recurring/past-drafts';
+import { type BillingForm, type BillingMode, type BillingUnit, retimed } from './billing-model';
 
 const units: { value: BillingUnit; label: string }[] = [
   { value: 'daily', label: 'days' },
@@ -15,11 +17,13 @@ export function BillingFields({
   onChange,
   errors,
   severalLines,
+  schedule,
 }: {
   value: BillingForm;
   onChange: (f: BillingForm) => void;
   errors: Record<string, string>;
   severalLines: boolean;
+  schedule?: RecurringSchedule;
 }) {
   const set = <K extends keyof BillingForm>(k: K, v: BillingForm[K]) => onChange({ ...f, [k]: v });
   return (
@@ -73,6 +77,24 @@ export function BillingFields({
             <TextInput type="date" value={f.startDate} onChange={(e) => set('startDate', e.target.value)} />
           </FormField>
         </div>
+      )}
+      {f.mode !== 'off' && retimed(f, schedule) && (
+        <PastDrafts
+          rule={{
+            frequency: f.unit,
+            interval: Number(f.every) || undefined,
+            startDate: f.startDate || undefined,
+            // An unchanged start date keeps the day of the month chosen before.
+            ...(schedule &&
+              f.startDate === schedule.startDate && {
+                dayOfMonth: schedule.dayOfMonth ?? undefined,
+                lastDayOfMonth: schedule.lastDayOfMonth,
+              }),
+            scheduleId: schedule?.id,
+          }}
+          checked={f.backfill}
+          onChange={(v) => set('backfill', v)}
+        />
       )}
       {f.mode === 'fixed' &&
         (severalLines ? (

@@ -13,6 +13,8 @@ import type { RecurringScheduleInputFrequency } from './recurringScheduleInputFr
 import type { RecurringScheduleInputTaxBase } from './recurringScheduleInputTaxBase';
 
 export interface RecurringScheduleInput {
+  /** Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm */
+  backfillPast?: boolean;
   /** Take each draft's lines from the project's unbilled time instead of lines. Needs a project; updates that leave it out keep it */
   billTime?: boolean;
   /** Defaults to the default business profile */

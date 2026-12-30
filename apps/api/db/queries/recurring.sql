@@ -125,3 +125,6 @@ INSERT INTO audit_log (action, entity_type, entity_id, data) VALUES ($1, $2, $3,
 -- A period with nothing to bill leaves no run behind.
 -- name: RecurringDeleteRun :exec
 DELETE FROM recurring_runs WHERE id = $1;
+
+-- name: RecurringLastRunDate :one
+SELECT run_date FROM recurring_runs WHERE schedule_id = $1 ORDER BY run_date DESC LIMIT 1;

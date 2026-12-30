@@ -176,6 +176,7 @@ import type {
   PreviewBankImportBody,
   PreviewClientImportBody,
   PreviewOutputBody,
+  PreviewRecurringPastDraftsParams,
   Project,
   ProjectInput,
   ProjectListResult,
@@ -184,6 +185,7 @@ import type {
   ReconOverview,
   RecurringDraft,
   RecurringFromInvoiceInput,
+  RecurringPastDrafts,
   RecurringRunResult,
   RecurringSchedule,
   RecurringScheduleInput,
@@ -18898,6 +18900,147 @@ export const useCreateRecurringScheduleFromInvoice = <TError = ErrorModel,
       > => {
       return useMutation(getCreateRecurringScheduleFromInvoiceMutationOptions(options), queryClient);
     }
+
+export type previewRecurringPastDraftsResponse200 = {
+  data: RecurringPastDrafts
+  status: 200
+}
+
+export type previewRecurringPastDraftsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type previewRecurringPastDraftsResponseSuccess = (previewRecurringPastDraftsResponse200) & {
+  headers: Headers;
+};
+export type previewRecurringPastDraftsResponseError = (previewRecurringPastDraftsResponseDefault) & {
+  headers: Headers;
+};
+
+export type previewRecurringPastDraftsResponse = (previewRecurringPastDraftsResponseSuccess | previewRecurringPastDraftsResponseError)
+
+export const getPreviewRecurringPastDraftsUrl = (params: PreviewRecurringPastDraftsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/recurring-invoices/past-drafts?${stringifiedParams}` : `/api/v1/recurring-invoices/past-drafts`
+}
+
+/**
+ * Saves nothing. Takes the rule fields of a schedule.
+ * @summary Count the drafts a past start date would create
+ */
+export const previewRecurringPastDrafts = async (params: PreviewRecurringPastDraftsParams, options?: Parameters<typeof apiFetch>[1]): Promise<previewRecurringPastDraftsResponse> => {
+
+  return apiFetch<previewRecurringPastDraftsResponse>(getPreviewRecurringPastDraftsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPreviewRecurringPastDraftsQueryKey = (params?: PreviewRecurringPastDraftsParams,) => {
+    const queryKey = [
+    `/api/v1/recurring-invoices/past-drafts`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof previewRecurringPastDrafts>>, ErrorModel>;
+    }
+
+
+export const getPreviewRecurringPastDraftsQueryOptions = <TData = Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError = ErrorModel>(params: PreviewRecurringPastDraftsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPreviewRecurringPastDraftsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof previewRecurringPastDrafts>>> = ({ signal }) => previewRecurringPastDrafts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError> }
+}
+
+export type PreviewRecurringPastDraftsQueryResult = NonNullable<Awaited<ReturnType<typeof previewRecurringPastDrafts>>>
+export type PreviewRecurringPastDraftsQueryError = ErrorModel
+
+
+/**
+ * Saves nothing. Takes the rule fields of a schedule.
+ * @summary Count the drafts a past start date would create
+ */
+export function usePreviewRecurringPastDrafts<TData = Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError = ErrorModel>(
+ params: PreviewRecurringPastDraftsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof previewRecurringPastDrafts>>,
+          TError,
+          Awaited<ReturnType<typeof previewRecurringPastDrafts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError> }
+/**
+ * Saves nothing. Takes the rule fields of a schedule.
+ * @summary Count the drafts a past start date would create
+ */
+export function usePreviewRecurringPastDrafts<TData = Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError = ErrorModel>(
+ params: PreviewRecurringPastDraftsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof previewRecurringPastDrafts>>,
+          TError,
+          Awaited<ReturnType<typeof previewRecurringPastDrafts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError> }
+/**
+ * Saves nothing. Takes the rule fields of a schedule.
+ * @summary Count the drafts a past start date would create
+ */
+export function usePreviewRecurringPastDrafts<TData = Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError = ErrorModel>(
+ params: PreviewRecurringPastDraftsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError> }
+/**
+ * Saves nothing. Takes the rule fields of a schedule.
+ * @summary Count the drafts a past start date would create
+ */
+export function usePreviewRecurringPastDrafts<TData = Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError = ErrorModel>(
+ params: PreviewRecurringPastDraftsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError> } {
+
+  const queryOptions = getPreviewRecurringPastDraftsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewRecurringPastDrafts>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type runRecurringSchedulesResponse200 = {
   data: RecurringRunResult

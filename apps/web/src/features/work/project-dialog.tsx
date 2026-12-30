@@ -221,7 +221,13 @@ function ProjectForm({
             />
           </FormField>
         </div>
-        <BillingFields value={billing} onChange={setBilling} errors={errors} severalLines={hasSeveralLines(schedule)} />
+        <BillingFields
+          value={billing}
+          onChange={setBilling}
+          errors={errors}
+          severalLines={hasSeveralLines(schedule)}
+          schedule={schedule}
+        />
         {!project && (
           <FormField
             label="Signed contract"

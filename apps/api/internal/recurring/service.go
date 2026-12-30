@@ -311,7 +311,7 @@ func (s *Service) create(ctx context.Context, in RecurringScheduleInput, source 
 		if name == "" {
 			name = defaultName(c.checked.Client.Name, r)
 		}
-		next := r.FirstOnOrAfter(r.Start)
+		next := s.firstRun(r, in.BackfillPast, time.Time{})
 		status := StatusActive
 		var nextPtr *time.Time
 		if limitsReached(next, end, maxRuns, 0) {
@@ -436,8 +436,12 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in RecurringSchedule
 		}
 		old := ruleOf(cur)
 		next := cur.NextRunDate
-		if old != r {
-			n := r.FirstOnOrAfter(maxDate(r.Start, s.today()))
+		if old != r || in.BackfillPast {
+			last, err := lastRun(ctx, q, id)
+			if err != nil {
+				return err
+			}
+			n := s.firstRun(r, in.BackfillPast, last)
 			next = &n
 		}
 		status := cur.Status
@@ -467,6 +471,65 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in RecurringSchedule
 		return RecurringSchedule{}, err
 	}
 	return s.Get(ctx, id)
+}
+
+// firstRun is the next date a new or re-timed schedule runs. A start date in
+// the past only sets the rhythm (such as "day 1") unless backfill asks for the
+// past periods too. Nothing on or before last, the latest run made, repeats.
+// Runs missed later, while the server is off, are always caught up.
+func (s *Service) firstRun(r Rule, backfill bool, last time.Time) time.Time {
+	from := r.Start
+	if !backfill {
+		from = maxDate(from, s.today())
+	}
+	if !last.IsZero() {
+		from = maxDate(from, last.AddDate(0, 0, 1))
+	}
+	return r.FirstOnOrAfter(from)
+}
+
+// lastRun is the date of a schedule's latest run, or zero when it has none.
+func lastRun(ctx context.Context, q *dbq.Queries, id uuid.UUID) (time.Time, error) {
+	d, err := q.RecurringLastRunDate(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return time.Time{}, nil
+	}
+	return d, err
+}
+
+// PastDrafts counts the drafts backfillPast would create for a rule, for a new
+// schedule or, with scheduleID, one being re-timed.
+func (s *Service) PastDrafts(ctx context.Context, in RecurringRuleInput, scheduleID *uuid.UUID) (RecurringPastDrafts, error) {
+	var out RecurringPastDrafts
+	r, end, maxRuns, err := s.rule(in)
+	if err != nil {
+		return out, err
+	}
+	var last time.Time
+	var made int32
+	if scheduleID != nil {
+		q := dbq.New(s.pool)
+		sched, err := s.Get(ctx, *scheduleID)
+		if err != nil {
+			return out, err
+		}
+		made = int32(sched.RunsCreated) //nolint:gosec // bounded by the runs table
+		if last, err = lastRun(ctx, q, *scheduleID); err != nil {
+			return out, err
+		}
+	}
+	// 1000 is more than any sensible back-fill, and bounds a start date typed years off.
+	for d := s.firstRun(r, true, last); d.Before(s.today()) && out.Count < 1000; d = r.After(d) {
+		if limitsReached(d, end, maxRuns, made+int32(out.Count)) { //nolint:gosec // at most 1000
+			break
+		}
+		out.Count++
+	}
+	if next := s.firstRun(r, false, last); !limitsReached(next, end, maxRuns, made) {
+		v := next.Format(dateLayout)
+		out.FirstDate = &v
+	}
+	return out, nil
 }
 
 func ruleOf(r dbq.RecurringSchedule) Rule {

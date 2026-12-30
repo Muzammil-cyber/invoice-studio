@@ -15,6 +15,13 @@ type RecurringRuleInput struct {
 	StartDate      string `json:"startDate,omitempty" format:"date" doc:"The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it"`
 	EndDate        string `json:"endDate,omitempty" format:"date" doc:"No drafts are created after this date"`
 	MaxRuns        *int   `json:"maxRuns,omitempty" minimum:"1" maximum:"1000" doc:"Stop after creating this many drafts"`
+	BackfillPast   bool   `json:"backfillPast,omitempty" doc:"Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm"`
+}
+
+// RecurringPastDrafts says what a past start date would mean, before saving.
+type RecurringPastDrafts struct {
+	Count     int     `json:"count" doc:"Periods before today that backfillPast would create drafts for"`
+	FirstDate *string `json:"firstDate" format:"date" doc:"The first draft when they are skipped; null when the schedule would already be over"`
 }
 
 // RecurringScheduleInput is a whole schedule: when it runs and what each draft

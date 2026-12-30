@@ -244,6 +244,27 @@ test('billing set on a project makes the schedule, and editing shows it again', 
   await expect(page.getByText(`${project} contract`)).toBeVisible();
 });
 
+test('a first draft date in the past asks before making drafts for it', async ({ page }) => {
+  const client = `Tailspin ${Date.now()}`;
+  await addClient(page, client);
+  await page.goto('/projects');
+  await page.getByRole('button', { name: 'New project' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'New project' });
+  await dialog.getByRole('combobox', { name: 'Client' }).selectOption({ label: client });
+  await dialog.getByRole('textbox', { name: 'Project name' }).fill(`Back ${Date.now()}`);
+  await dialog.getByRole('combobox', { name: /^Invoice this project/ }).selectOption('fixed');
+  await dialog.getByRole('textbox', { name: 'Amount' }).fill('100');
+  const past = new Date();
+  past.setUTCDate(1);
+  past.setUTCMonth(past.getUTCMonth() - 6);
+  await dialog.getByLabel('First draft on').fill(past.toISOString().slice(0, 10));
+  const box = dialog.getByRole('checkbox', { name: 'Also create drafts for past months' });
+  await expect(box).not.toBeChecked();
+  await expect(dialog.getByRole('status')).toContainText(/past months will be skipped/);
+  await box.check();
+  await expect(dialog.getByRole('status')).toContainText(/drafts will be made for past months/);
+});
+
 test('bank details are entered on the account, and payments land in it', async ({ page }) => {
   const client = `Litware ${Date.now()}`;
   const account = `Main ${Date.now()}`;

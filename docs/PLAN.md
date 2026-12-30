@@ -451,7 +451,8 @@ cells are treated as plain text (CSV formula injection is neutralized on export)
   `recurring.create_drafts` job runs on start and hourly and **only creates drafts**.
   Idempotency: `recurring_runs` is unique on (schedule, period start), claimed inside the
   draft's transaction, schedules locked with `FOR UPDATE SKIP LOCKED`. A missed run (server
-  off) creates each missed period's draft once on the next run. Periods: weekly = 7 days from
+  off) creates each missed period's draft once on the next run. A start date in the past sets
+  the rhythm only: a new schedule's first draft is the next one due, with no back-filling. Periods: weekly = 7 days from
   the run date; otherwise the calendar month / quarter / year containing the run date.
   Placeholders `{month} {year} {quarter} {period_start} {period_end} {date}` are rendered in the
   business profile's new `locale` (Settings → Business profiles → Language for dates).

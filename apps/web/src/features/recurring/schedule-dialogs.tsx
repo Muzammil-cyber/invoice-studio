@@ -18,6 +18,7 @@ import { problemFields, todayISO } from '@/features/work/lib';
 import { errorMessage } from '@/lib/api';
 import { invalidateRecurring } from './cache';
 import { newRule, placeholders, type RuleForm, ruleFromSchedule, toRuleInput } from './model';
+import { PastDrafts } from './past-drafts';
 import { RuleFields } from './rule-fields';
 
 /** Where field errors can't be shown next to a field, list them under the form. */
@@ -42,6 +43,7 @@ export function MakeRecurringDialog({
   const qc = useQueryClient();
   const [rule, setRule] = useState<RuleForm>(() => newRule(todayISO()));
   const [name, setName] = useState('');
+  const [backfill, setBackfill] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -53,6 +55,7 @@ export function MakeRecurringDialog({
         invoiceId: invoice.id,
         name: name.trim() || undefined,
         ...toRuleInput(rule),
+        backfillPast: backfill,
       });
       await invalidateRecurring(qc);
       onCreated(res.data as RecurringSchedule);
@@ -96,6 +99,7 @@ export function MakeRecurringDialog({
           <TextInput value={name} onChange={(e) => setName(e.target.value)} maxLength={200} />
         </FormField>
         <RuleFields rule={rule} onChange={setRule} errors={errors} />
+        <PastDrafts rule={toRuleInput(rule)} checked={backfill} onChange={setBackfill} />
         <p className="text-[12px] text-ink-muted">
           Tip: write placeholders such as <code>{'{month} {year}'}</code> in a line description and they are filled in
           for each period. Edit the schedule afterwards to add them.
@@ -141,6 +145,10 @@ export function ScheduleDialog({
   const [lines, setLines] = useState<LineRow[]>(() =>
     schedule?.lines.length ? schedule.lines.map((l) => row(l)) : [row({ description: 'Retainer {month} {year}' })],
   );
+  const [backfill, setBackfill] = useState(false);
+  // Past periods only come into it for a new schedule or one being re-timed.
+  const retimed =
+    !schedule || JSON.stringify(toRuleInput(rule)) !== JSON.stringify(toRuleInput(ruleFromSchedule(schedule)));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -152,6 +160,7 @@ export function ScheduleDialog({
       clientId,
       name: name.trim() || undefined,
       ...toRuleInput(rule),
+      backfillPast: retimed && backfill,
       lines: lines.map((l) => ({
         ...l.rest,
         description: l.description.trim(),
@@ -241,6 +250,13 @@ export function ScheduleDialog({
           </FormField>
         </div>
         <RuleFields rule={rule} onChange={setRule} errors={errors} />
+        {retimed && (
+          <PastDrafts
+            rule={{ ...toRuleInput(rule), scheduleId: schedule?.id }}
+            checked={backfill}
+            onChange={setBackfill}
+          />
+        )}
         <fieldset className="grid gap-2">
           <legend className="mb-1 text-[12px] font-medium">Lines on each draft</legend>
           {lines.map((l, i) => (

@@ -10214,6 +10214,7 @@ export const createRecurringScheduleBodyTitleMax = 100;
 
 
 export const CreateRecurringScheduleBody = zod.object({
+  "backfillPast": zod.boolean().optional().describe('Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm'),
   "billTime": zod.boolean().optional().describe('Take each draft\'s lines from the project\'s unbilled time instead of lines. Needs a project; updates that leave it out keep it'),
   "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
   "charges": zod.array(zod.object({
@@ -10361,6 +10362,7 @@ export const createRecurringScheduleFromInvoiceBodyNameMax = 200;
 
 
 export const CreateRecurringScheduleFromInvoiceBody = zod.object({
+  "backfillPast": zod.boolean().optional().describe('Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm'),
   "dayOfMonth": zod.int().min(createRecurringScheduleFromInvoiceBodyDayOfMonthMin).max(createRecurringScheduleFromInvoiceBodyDayOfMonthMax).optional().describe('Monthly, quarterly and yearly: the day of the month (clamped to short months). Defaults to the start date\'s day'),
   "endDate": zod.iso.date().optional().describe('No drafts are created after this date'),
   "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
@@ -10436,6 +10438,27 @@ export const CreateRecurringScheduleFromInvoiceResponse = zod.object({
   "title": zod.string(),
   "total": zod.string().describe('The total of each draft'),
   "updatedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * Saves nothing. Takes the rule fields of a schedule.
+ * @summary Count the drafts a past start date would create
+ */
+export const PreviewRecurringPastDraftsQueryParams = zod.object({
+  "frequency": zod.enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
+  "interval": zod.int().optional(),
+  "dayOfMonth": zod.int().optional(),
+  "lastDayOfMonth": zod.boolean().optional(),
+  "startDate": zod.iso.date().optional(),
+  "endDate": zod.iso.date().optional(),
+  "maxRuns": zod.int().optional(),
+  "scheduleId": zod.uuid().optional().describe('The schedule being changed')
+})
+
+export const PreviewRecurringPastDraftsResponse = zod.object({
+  "count": zod.int().describe('Periods before today that backfillPast would create drafts for'),
+  "firstDate": zod.iso.date().nullable().describe('The first draft when they are skipped; null when the schedule would already be over')
 })
 
 
@@ -10583,6 +10606,7 @@ export const updateRecurringScheduleBodyTitleMax = 100;
 
 
 export const UpdateRecurringScheduleBody = zod.object({
+  "backfillPast": zod.boolean().optional().describe('Also create drafts for periods before today. Off by default: a past start date then only sets the rhythm'),
   "billTime": zod.boolean().optional().describe('Take each draft\'s lines from the project\'s unbilled time instead of lines. Needs a project; updates that leave it out keep it'),
   "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
   "charges": zod.array(zod.object({

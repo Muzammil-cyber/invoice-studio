@@ -30,6 +30,10 @@ test('make an invoice recurring → run the job → the draft waits for review',
   await dialog.getByRole('combobox', { name: 'Repeats' }).selectOption('monthly');
   await dialog.getByRole('combobox', { name: 'Day of the month' }).selectOption('1');
   await dialog.getByLabel('Starting').fill(firstOfThisMonth());
+  // Except on the 1st, that date is in the past, so this month's draft is opt-in.
+  if (new Date().getDate() > 1) {
+    await dialog.getByRole('checkbox', { name: 'Also create drafts for past months' }).check();
+  }
   await dialog.getByRole('button', { name: 'Create schedule' }).click();
 
   await expect(page).toHaveURL(/\/invoices\/recurring$/);
