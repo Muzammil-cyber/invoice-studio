@@ -308,39 +308,45 @@ function ContractDialog({ contract: initial, onClose }: { contract?: Contract; o
             />
           </FormField>
         </div>
-        <fieldset className="grid gap-3">
-          <legend className="mb-1 text-[13px] font-medium">Agreed terms</legend>
-          <div className="grid grid-cols-3 gap-3">
-            <FormField label="Rate" error={errors.rate}>
-              <TextInput
-                inputMode="decimal"
-                className="text-right"
-                value={form.rate}
-                placeholder="0.00"
-                onChange={(e) => set('rate', e.target.value)}
-                aria-invalid={!!errors.rate}
-              />
-            </FormField>
-            <FormField label="Rate per" error={errors.rateUnit}>
-              <RateUnitSelect value={form.rateUnit} onChange={(v) => set('rateUnit', v)} />
-            </FormField>
-            <FormField label="Currency" error={errors.currency}>
-              <CurrencySelect value={form.currency} onChange={(v) => set('currency', v)} allowEmpty />
-            </FormField>
-            <FormField label="Payment terms (days)" error={errors.paymentTerms}>
-              <TextInput
-                inputMode="numeric"
-                className="text-right"
-                value={form.paymentTerms}
-                onChange={(e) => set('paymentTerms', e.target.value)}
-                aria-invalid={!!errors.paymentTerms}
-              />
-            </FormField>
-            <FormField label="Billing frequency" error={errors.billingFrequency}>
-              <BillingFrequencySelect value={form.billingFrequency} onChange={(v) => set('billingFrequency', v)} />
-            </FormField>
-          </div>
-        </fieldset>
+        {form.projectId ? (
+          <p className="text-[13px] text-ink-muted">
+            Rate, currency, payment terms and billing come from the project, so there is nothing to type again here.
+          </p>
+        ) : (
+          <fieldset className="grid gap-3">
+            <legend className="mb-1 text-[13px] font-medium">Agreed terms</legend>
+            <div className="grid grid-cols-3 gap-3">
+              <FormField label="Rate" error={errors.rate}>
+                <TextInput
+                  inputMode="decimal"
+                  className="text-right"
+                  value={form.rate}
+                  placeholder="0.00"
+                  onChange={(e) => set('rate', e.target.value)}
+                  aria-invalid={!!errors.rate}
+                />
+              </FormField>
+              <FormField label="Rate per" error={errors.rateUnit}>
+                <RateUnitSelect value={form.rateUnit} onChange={(v) => set('rateUnit', v)} />
+              </FormField>
+              <FormField label="Currency" error={errors.currency}>
+                <CurrencySelect value={form.currency} onChange={(v) => set('currency', v)} allowEmpty />
+              </FormField>
+              <FormField label="Payment terms (days)" error={errors.paymentTerms}>
+                <TextInput
+                  inputMode="numeric"
+                  className="text-right"
+                  value={form.paymentTerms}
+                  onChange={(e) => set('paymentTerms', e.target.value)}
+                  aria-invalid={!!errors.paymentTerms}
+                />
+              </FormField>
+              <FormField label="Billing frequency" error={errors.billingFrequency}>
+                <BillingFrequencySelect value={form.billingFrequency} onChange={(v) => set('billingFrequency', v)} />
+              </FormField>
+            </div>
+          </fieldset>
+        )}
         <FormField label="Notes" help="Private, never printed." error={errors.notes}>
           <TextArea value={form.notes} onChange={(e) => set('notes', e.target.value)} rows={2} />
         </FormField>

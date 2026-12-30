@@ -335,3 +335,88 @@ func (s *Service) UnsettledPayments(ctx context.Context) ([]FinanceUnsettledPaym
 	}
 	return out, nil
 }
+
+// MoveSettlement records that the money is in another account after all: the
+// old deposit and fee are voided and recorded again in accountID, in one
+// transaction. The new account must use the same currency, so no amount or
+// rate changes.
+func (s *Service) MoveSettlement(ctx context.Context, id, accountID uuid.UUID) (FinanceSettlement, error) {
+	var out FinanceSettlement
+	err := s.inTx(ctx, false, func(q *dbq.Queries) error {
+		st, err := q.FinanceLockSettlement(ctx, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return notFound("Settlement not found. It may have been removed.")
+		}
+		if err != nil {
+			return err
+		}
+		if st.VoidedAt != nil {
+			return conflict("This settlement is already voided.")
+		}
+		if st.AccountID == accountID {
+			return invalid("body.accountId", "The money is already recorded in this account.")
+		}
+		pay, err := q.FinanceLockPayment(ctx, st.PaymentID)
+		if err != nil {
+			return err
+		}
+		a, c, err := openAccount(ctx, q, accountID, "body.accountId", "body.accountId", st.SettledOn)
+		if err != nil {
+			return err
+		}
+		if c.Code != currencyOf(st.SettledCurrency).Code {
+			return invalid("body.accountId", "That account is in %s, but this money arrived in %s. Void this record and record it again with the amount that arrived.", c.Code, currencyOf(st.SettledCurrency).Code)
+		}
+		var fxRows []dbq.FinanceCreateFxDifferenceParams
+		if currencyOf(st.PaymentCurrency).Code != c.Code {
+			fxRows = append(fxRows, dbq.FinanceCreateFxDifferenceParams{
+				Currency: c.Code, Amount: st.GrossAmount.Sub(st.ExpectedAmount), OccurredOn: st.SettledOn,
+			})
+		}
+		if err := voidSettlementTx(ctx, q, st, "Moved to "+a.Name, map[string]any{"cause": "moved"}); err != nil {
+			return err
+		}
+		dep, err := q.FinanceCreateTransaction(ctx, dbq.FinanceCreateTransactionParams{
+			AccountID: a.ID, Kind: "deposit", OccurredOn: st.SettledOn, Amount: st.GrossAmount, Description: "Payment from " + pay.ClientName,
+			Counterparty: pay.ClientName, Category: "Client payment", PaymentID: &st.PaymentID,
+		})
+		if err != nil {
+			return err
+		}
+		var feeID *uuid.UUID
+		if st.Fee.IsPositive() {
+			ft, err := q.FinanceCreateTransaction(ctx, dbq.FinanceCreateTransactionParams{
+				AccountID: a.ID, Kind: "fee", OccurredOn: st.SettledOn, Amount: st.Fee.Neg(), Description: "Fee on payment from " + pay.ClientName,
+				Category: "Fees", PaymentID: &st.PaymentID, RelatedTransactionID: &dep.ID,
+			})
+			if err != nil {
+				return err
+			}
+			feeID = &ft.ID
+		}
+		row, err := q.FinanceCreateSettlement(ctx, dbq.FinanceCreateSettlementParams{
+			PaymentID: st.PaymentID, AccountID: a.ID, DepositTransactionID: dep.ID, FeeTransactionID: feeID,
+			PaymentCurrency: st.PaymentCurrency, PaymentAmount: st.PaymentAmount, SettledCurrency: st.SettledCurrency,
+			AmountCredited: st.AmountCredited, Fee: st.Fee, GrossAmount: st.GrossAmount, ActualRate: st.ActualRate,
+			MarketRate: st.MarketRate, MarketRateDate: st.MarketRateDate, MarketRateSource: st.MarketRateSource,
+			ExpectedAmount: st.ExpectedAmount, SettledOn: st.SettledOn,
+		})
+		if err != nil {
+			return err
+		}
+		for _, d := range fxRows {
+			d.SettlementID = row.ID
+			if _, err := q.FinanceCreateFxDifference(ctx, d); err != nil {
+				return err
+			}
+		}
+		if err := audit(ctx, q, "payment.settlement_moved", "payment_settlement", row.ID, map[string]any{
+			"paymentId": st.PaymentID, "from": st.AccountID, "to": a.ID,
+		}); err != nil {
+			return err
+		}
+		out, err = getSettlement(ctx, q, row.ID)
+		return err
+	})
+	return out, err
+}

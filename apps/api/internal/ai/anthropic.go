@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/anthropics/anthropic-sdk-go/v2"
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
@@ -75,6 +76,12 @@ func (p *anthropicProvider) complete(ctx context.Context, req Request, loose boo
 	}
 	for _, m := range req.Messages {
 		params.Messages = append(params.Messages, anthropicMessage(m))
+	}
+	// A tool loop resends the whole conversation each turn, so let the API keep
+	// a second breakpoint at its end. One-off requests don't get one: a cache
+	// write costs extra and nothing would read it back.
+	if len(req.Tools) > 0 {
+		params.CacheControl = anthropic.NewCacheControlEphemeralParam()
 	}
 	for _, t := range req.Tools {
 		props, required, extra := splitObjectSchema(t.Schema)
@@ -185,6 +192,9 @@ func (p *anthropicProvider) mapError(ctx context.Context, err error) error {
 // statusError turns an HTTP status from a provider into an Error with advice.
 func statusError(status int, detail string) *Error {
 	switch {
+	case strings.Contains(detail, "usage limits") || strings.Contains(detail, "credit balance is too low"):
+		// Reported as a 400, but nothing is wrong with the request or the model.
+		return newError(ErrRateLimit, "Your AI provider account has reached its spending limit or has no credit. Check the limits in the provider's console. Details: %s", truncate(detail, 300))
 	case status == http.StatusUnauthorized || status == http.StatusForbidden:
 		return newError(ErrAuth, "The AI provider rejected the API key. Check AI_API_KEY on the server.")
 	case status == http.StatusNotFound:

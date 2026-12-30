@@ -19,14 +19,15 @@ const recurringCreate = `-- name: RecurringCreate :one
 INSERT INTO recurring_schedules (
     business_profile_id, client_id, name, frequency, day_of_month, last_day_of_month, start_date,
     next_run_date, end_date, max_runs, currency, title, reference, notes, footer, template_id, tax_base,
-    discount_kind, discount_value, payment_terms_days, source_invoice_id, repeat_every
+    discount_kind, discount_value, payment_terms_days, source_invoice_id, repeat_every,
+    project_id, bill_time
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7,
     $8, $9, $10, $11, $12, $13, $14, $15,
     $16, $17, $18, $19, $20,
-    $21, $22
+    $21, $22, $23, $24
 )
-RETURNING id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every
+RETURNING id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every, project_id, bill_time
 `
 
 type RecurringCreateParams struct {
@@ -52,6 +53,8 @@ type RecurringCreateParams struct {
 	PaymentTermsDays  int32
 	SourceInvoiceID   *uuid.UUID
 	RepeatEvery       int32
+	ProjectID         *uuid.UUID
+	BillTime          bool
 }
 
 // Recurring invoice schedules (used by internal/recurring). Names start with "Recurring".
@@ -79,6 +82,8 @@ func (q *Queries) RecurringCreate(ctx context.Context, arg RecurringCreateParams
 		arg.PaymentTermsDays,
 		arg.SourceInvoiceID,
 		arg.RepeatEvery,
+		arg.ProjectID,
+		arg.BillTime,
 	)
 	var i RecurringSchedule
 	err := row.Scan(
@@ -110,6 +115,8 @@ func (q *Queries) RecurringCreate(ctx context.Context, arg RecurringCreateParams
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.RepeatEvery,
+		&i.ProjectID,
+		&i.BillTime,
 	)
 	return i, err
 }
@@ -202,6 +209,16 @@ func (q *Queries) RecurringDeleteLines(ctx context.Context, scheduleID uuid.UUID
 	return err
 }
 
+const recurringDeleteRun = `-- name: RecurringDeleteRun :exec
+DELETE FROM recurring_runs WHERE id = $1
+`
+
+// A period with nothing to bill leaves no run behind.
+func (q *Queries) RecurringDeleteRun(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, recurringDeleteRun, id)
+	return err
+}
+
 const recurringDeleteTaxes = `-- name: RecurringDeleteTaxes :exec
 DELETE FROM recurring_schedule_taxes WHERE schedule_id = $1
 `
@@ -273,7 +290,7 @@ func (q *Queries) RecurringDraftsToReview(ctx context.Context) ([]RecurringDraft
 }
 
 const recurringGet = `-- name: RecurringGet :one
-SELECT id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every FROM recurring_schedules WHERE id = $1
+SELECT id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every, project_id, bill_time FROM recurring_schedules WHERE id = $1
 `
 
 func (q *Queries) RecurringGet(ctx context.Context, id uuid.UUID) (RecurringSchedule, error) {
@@ -308,12 +325,14 @@ func (q *Queries) RecurringGet(ctx context.Context, id uuid.UUID) (RecurringSche
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.RepeatEvery,
+		&i.ProjectID,
+		&i.BillTime,
 	)
 	return i, err
 }
 
 const recurringGetForUpdate = `-- name: RecurringGetForUpdate :one
-SELECT id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every FROM recurring_schedules WHERE id = $1 FOR UPDATE
+SELECT id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every, project_id, bill_time FROM recurring_schedules WHERE id = $1 FOR UPDATE
 `
 
 func (q *Queries) RecurringGetForUpdate(ctx context.Context, id uuid.UUID) (RecurringSchedule, error) {
@@ -348,6 +367,8 @@ func (q *Queries) RecurringGetForUpdate(ctx context.Context, id uuid.UUID) (Recu
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.RepeatEvery,
+		&i.ProjectID,
+		&i.BillTime,
 	)
 	return i, err
 }
@@ -409,7 +430,7 @@ func (q *Queries) RecurringInsertRun(ctx context.Context, arg RecurringInsertRun
 }
 
 const recurringList = `-- name: RecurringList :many
-SELECT s.id, s.business_profile_id, s.client_id, s.name, s.status, s.frequency, s.day_of_month, s.last_day_of_month, s.start_date, s.next_run_date, s.end_date, s.max_runs, s.runs_created, s.currency, s.title, s.reference, s.notes, s.footer, s.template_id, s.tax_base, s.discount_kind, s.discount_value, s.payment_terms_days, s.source_invoice_id, s.last_error, s.created_at, s.updated_at, s.repeat_every, c.name AS client_name
+SELECT s.id, s.business_profile_id, s.client_id, s.name, s.status, s.frequency, s.day_of_month, s.last_day_of_month, s.start_date, s.next_run_date, s.end_date, s.max_runs, s.runs_created, s.currency, s.title, s.reference, s.notes, s.footer, s.template_id, s.tax_base, s.discount_kind, s.discount_value, s.payment_terms_days, s.source_invoice_id, s.last_error, s.created_at, s.updated_at, s.repeat_every, s.project_id, s.bill_time, c.name AS client_name
 FROM recurring_schedules s
 JOIN clients c ON c.id = s.client_id
 WHERE ($1::uuid IS NULL OR s.client_id = $1::uuid)
@@ -445,6 +466,8 @@ type RecurringListRow struct {
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	RepeatEvery       int32
+	ProjectID         *uuid.UUID
+	BillTime          bool
 	ClientName        string
 }
 
@@ -486,6 +509,8 @@ func (q *Queries) RecurringList(ctx context.Context, clientID *uuid.UUID) ([]Rec
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.RepeatEvery,
+			&i.ProjectID,
+			&i.BillTime,
 			&i.ClientName,
 		); err != nil {
 			return nil, err
@@ -640,7 +665,7 @@ func (q *Queries) RecurringListTaxes(ctx context.Context, scheduleID uuid.UUID) 
 }
 
 const recurringLockNextDue = `-- name: RecurringLockNextDue :one
-SELECT id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every FROM recurring_schedules
+SELECT id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every, project_id, bill_time FROM recurring_schedules
 WHERE status = 'active' AND next_run_date <= $1::date
   AND NOT (id = ANY($2::uuid[]))
 ORDER BY next_run_date, id
@@ -688,6 +713,8 @@ func (q *Queries) RecurringLockNextDue(ctx context.Context, arg RecurringLockNex
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.RepeatEvery,
+		&i.ProjectID,
+		&i.BillTime,
 	)
 	return i, err
 }
@@ -725,7 +752,7 @@ UPDATE recurring_schedules SET
     status = $1, next_run_date = $2, runs_created = $3,
     last_error = $4, updated_at = now()
 WHERE id = $5
-RETURNING id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every
+RETURNING id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every, project_id, bill_time
 `
 
 type RecurringSetStateParams struct {
@@ -774,6 +801,8 @@ func (q *Queries) RecurringSetState(ctx context.Context, arg RecurringSetStatePa
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.RepeatEvery,
+		&i.ProjectID,
+		&i.BillTime,
 	)
 	return i, err
 }
@@ -781,15 +810,15 @@ func (q *Queries) RecurringSetState(ctx context.Context, arg RecurringSetStatePa
 const recurringUpdate = `-- name: RecurringUpdate :one
 UPDATE recurring_schedules SET
     business_profile_id = $1, client_id = $2, name = $3, frequency = $4,
-    repeat_every = $5,
-    day_of_month = $6, last_day_of_month = $7, start_date = $8,
-    next_run_date = $9, end_date = $10, max_runs = $11,
-    status = $12, currency = $13, title = $14, reference = $15, notes = $16, footer = $17,
-    template_id = $18, tax_base = $19, discount_kind = $20,
-    discount_value = $21, payment_terms_days = $22, last_error = '',
+    repeat_every = $5, bill_time = $6,
+    day_of_month = $7, last_day_of_month = $8, start_date = $9,
+    next_run_date = $10, end_date = $11, max_runs = $12,
+    status = $13, currency = $14, title = $15, reference = $16, notes = $17, footer = $18,
+    template_id = $19, tax_base = $20, discount_kind = $21,
+    discount_value = $22, payment_terms_days = $23, last_error = '',
     updated_at = now()
-WHERE id = $23
-RETURNING id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every
+WHERE id = $24
+RETURNING id, business_profile_id, client_id, name, status, frequency, day_of_month, last_day_of_month, start_date, next_run_date, end_date, max_runs, runs_created, currency, title, reference, notes, footer, template_id, tax_base, discount_kind, discount_value, payment_terms_days, source_invoice_id, last_error, created_at, updated_at, repeat_every, project_id, bill_time
 `
 
 type RecurringUpdateParams struct {
@@ -798,6 +827,7 @@ type RecurringUpdateParams struct {
 	Name              string
 	Frequency         string
 	RepeatEvery       int32
+	BillTime          bool
 	DayOfMonth        *int32
 	LastDayOfMonth    bool
 	StartDate         time.Time
@@ -825,6 +855,7 @@ func (q *Queries) RecurringUpdate(ctx context.Context, arg RecurringUpdateParams
 		arg.Name,
 		arg.Frequency,
 		arg.RepeatEvery,
+		arg.BillTime,
 		arg.DayOfMonth,
 		arg.LastDayOfMonth,
 		arg.StartDate,
@@ -874,6 +905,8 @@ func (q *Queries) RecurringUpdate(ctx context.Context, arg RecurringUpdateParams
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.RepeatEvery,
+		&i.ProjectID,
+		&i.BillTime,
 	)
 	return i, err
 }

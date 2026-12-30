@@ -32,6 +32,7 @@ import {
 } from './form-model';
 import { LogoField } from './logo-field';
 import { PaymentDetailsEditor } from './payment-details-editor';
+import { ReceivingAccount } from './receiving-account';
 
 const shownFields = [
   'name',
@@ -50,6 +51,7 @@ const shownFields = [
   'defaultNotes',
   'defaultFooter',
   'paymentDetails',
+  'receivingAccountId',
   'invoicePrefix',
   'invoiceNumberFormat',
   'estimatePrefix',
@@ -336,10 +338,16 @@ export function ProfileEditor({ profile: initial }: { profile?: BusinessProfile 
         </FormSection>
 
         <FormSection
-          title="Payment details"
-          description="How clients pay you: bank, IBAN, PayPal and so on. Printed on invoices in this order."
+          title="Getting paid"
+          description="Pick the account clients pay into. Its details are printed on invoices and payments go to it."
         >
-          <PaymentDetailsEditor rows={form.paymentDetails} onChange={set('paymentDetails')} errors={errors} />
+          <ReceivingAccount
+            value={form.receivingAccountId}
+            onChange={set('receivingAccountId')}
+            error={errors.receivingAccountId}
+          >
+            <PaymentDetailsEditor rows={form.paymentDetails} onChange={set('paymentDetails')} errors={errors} />
+          </ReceivingAccount>
         </FormSection>
 
         <FormSection

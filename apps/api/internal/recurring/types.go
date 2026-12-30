@@ -34,8 +34,10 @@ type RecurringScheduleInput struct {
 	TemplateID        string                         `json:"templateId,omitempty" maxLength:"100"`
 	Discount          *invoicing.InvoiceDiscount     `json:"discount,omitempty"`
 	TaxBase           string                         `json:"taxBase,omitempty" enum:"after_discount,before_discount"`
-	PaymentTermsDays  *int                           `json:"paymentTermsDays,omitempty" minimum:"0" maximum:"365" doc:"Days from the draft's date to its due date. Defaults to the client's terms, then the profile's"`
-	Lines             []invoicing.InvoiceLineInput   `json:"lines" minItems:"1" maxItems:"500"`
+	PaymentTermsDays  *int                           `json:"paymentTermsDays,omitempty" minimum:"0" maximum:"365" doc:"Days from the draft's date to its due date. Defaults to the client's terms, then the profile's. Ignored for a project's schedule, which uses the project's terms"`
+	ProjectID         string                         `json:"projectId,omitempty" format:"uuid" doc:"Make this the project's billing. Set when the schedule is created; updates keep it"`
+	BillTime          *bool                          `json:"billTime,omitempty" doc:"Take each draft's lines from the project's unbilled time instead of lines. Needs a project; updates that leave it out keep it"`
+	Lines             []invoicing.InvoiceLineInput   `json:"lines,omitempty" maxItems:"500" doc:"At least one, unless billTime"`
 	Taxes             []invoicing.InvoiceTaxInput    `json:"taxes,omitempty" maxItems:"10"`
 	Charges           []invoicing.InvoiceChargeInput `json:"charges,omitempty" maxItems:"20"`
 }
@@ -116,6 +118,9 @@ type RecurringSchedule struct {
 	Total             string                     `json:"total" doc:"The total of each draft"`
 	NextLinePreview   []string                   `json:"nextLinePreview" doc:"Line descriptions of the next draft with placeholders filled in"`
 	SourceInvoiceID   *string                    `json:"sourceInvoiceId" nullable:"true" format:"uuid"`
+	ProjectID         *string                    `json:"projectId" nullable:"true" format:"uuid" doc:"The project this schedule bills, if any"`
+	ProjectName       string                     `json:"projectName"`
+	BillTime          bool                       `json:"billTime" doc:"Drafts take their lines from the project's unbilled time"`
 	LastError         string                     `json:"lastError" doc:"Why the last attempt made no draft (for example the client was archived); empty when fine"`
 	Runs              []RecurringRun             `json:"runs" doc:"Recent periods, newest first (only on single-schedule responses)"`
 	CreatedAt         time.Time                  `json:"createdAt"`

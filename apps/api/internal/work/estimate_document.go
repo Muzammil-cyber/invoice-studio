@@ -64,7 +64,10 @@ func (s *Service) EstimateDocument(ctx context.Context, id uuid.UUID) (document.
 	default:
 		return document.Data{}, design.Spec{}, err
 	}
-	biz := business.Snapshot(ctx, p)
+	biz, err := business.Snapshot(ctx, q, p)
+	if err != nil {
+		return document.Data{}, design.Spec{}, err
+	}
 	doc, err := buildEstimateDocument(e, lines, taxes, charges, biz, clients.Snapshot(c))
 	if err != nil {
 		return document.Data{}, design.Spec{}, err

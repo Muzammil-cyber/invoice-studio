@@ -21,6 +21,7 @@ export type ProfileForm = {
   defaultNotes: string;
   defaultFooter: string;
   paymentDetails: PaymentRow[];
+  receivingAccountId: string;
   invoicePrefix: string;
   invoiceNumberFormat: string;
   estimatePrefix: string;
@@ -58,6 +59,7 @@ export function emptyForm(): ProfileForm {
     defaultNotes: '',
     defaultFooter: '',
     paymentDetails: [newRow()],
+    receivingAccountId: '',
     invoicePrefix: 'INV',
     invoiceNumberFormat: DEFAULT_NUMBER_FORMAT,
     estimatePrefix: DEFAULT_ESTIMATE_PREFIX,
@@ -85,6 +87,7 @@ export function toForm(p: BusinessProfile): ProfileForm {
     defaultNotes: p.defaultNotes ?? '',
     defaultFooter: p.defaultFooter ?? '',
     paymentDetails: p.paymentDetails.map((d) => newRow(d.label, d.value)),
+    receivingAccountId: p.receivingAccountId ?? '',
     invoicePrefix: p.invoicePrefix,
     invoiceNumberFormat: p.invoiceNumberFormat,
     estimatePrefix: p.estimatePrefix ?? DEFAULT_ESTIMATE_PREFIX,
@@ -120,6 +123,7 @@ export function toInput(f: ProfileForm): { input: BusinessProfileInput; rowKeys:
       defaultNotes: f.defaultNotes,
       defaultFooter: f.defaultFooter,
       paymentDetails: rows.map((r) => ({ label: r.label.trim(), value: r.value.trim() })),
+      receivingAccountId: f.receivingAccountId || undefined,
       invoicePrefix: f.invoicePrefix.trim(),
       invoiceNumberFormat: f.invoiceNumberFormat.trim(),
       estimatePrefix: f.estimatePrefix.trim(),

@@ -22,6 +22,12 @@ export const ListFinanceAccountsQueryParams = zod.object({
   "limit": zod.int().min(listFinanceAccountsQueryLimitMin).max(listFinanceAccountsQueryLimitMax).default(listFinanceAccountsQueryLimitDefault)
 })
 
+export const listFinanceAccountsResponseItemsItemPaymentDetailsItemLabelMax = 60;
+
+export const listFinanceAccountsResponseItemsItemPaymentDetailsItemValueMax = 300;
+
+
+
 export const ListFinanceAccountsResponse = zod.object({
   "items": zod.array(zod.object({
   "archived": zod.boolean(),
@@ -36,6 +42,10 @@ export const ListFinanceAccountsResponse = zod.object({
   "notes": zod.string(),
   "openingBalance": zod.string(),
   "openingDate": zod.iso.date(),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(listFinanceAccountsResponseItemsItemPaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(listFinanceAccountsResponseItemsItemPaymentDetailsItemValueMax)
+})).describe('Printed on invoices of the business profiles paid into this account'),
   "transactionCount": zod.int(),
   "updatedAt": zod.iso.datetime({"offset":true})
 })),
@@ -53,6 +63,12 @@ export const createFinanceAccountBodyNameMax = 120;
 
 export const createFinanceAccountBodyNotesMax = 2000;
 
+export const createFinanceAccountBodyPaymentDetailsItemLabelMax = 60;
+
+export const createFinanceAccountBodyPaymentDetailsItemValueMax = 300;
+
+export const createFinanceAccountBodyPaymentDetailsMax = 12;
+
 
 
 export const CreateFinanceAccountBody = zod.object({
@@ -62,8 +78,18 @@ export const CreateFinanceAccountBody = zod.object({
   "name": zod.string().min(createFinanceAccountBodyNameMin).max(createFinanceAccountBodyNameMax),
   "notes": zod.string().max(createFinanceAccountBodyNotesMax).optional(),
   "openingBalance": zod.string().optional().describe('Decimal string; may be negative (cards). Default 0.'),
-  "openingDate": zod.iso.date().describe('Transactions can\'t be dated before this')
+  "openingDate": zod.iso.date().describe('Transactions can\'t be dated before this'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(createFinanceAccountBodyPaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(createFinanceAccountBodyPaymentDetailsItemValueMax)
+})).max(createFinanceAccountBodyPaymentDetailsMax).optional().describe('What a client needs to pay into this account. Left out on update, the saved ones are kept')
 })
+
+export const createFinanceAccountResponsePaymentDetailsItemLabelMax = 60;
+
+export const createFinanceAccountResponsePaymentDetailsItemValueMax = 300;
+
+
 
 export const CreateFinanceAccountResponse = zod.object({
   "archived": zod.boolean(),
@@ -78,6 +104,10 @@ export const CreateFinanceAccountResponse = zod.object({
   "notes": zod.string(),
   "openingBalance": zod.string(),
   "openingDate": zod.iso.date(),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(createFinanceAccountResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(createFinanceAccountResponsePaymentDetailsItemValueMax)
+})).describe('Printed on invoices of the business profiles paid into this account'),
   "transactionCount": zod.int(),
   "updatedAt": zod.iso.datetime({"offset":true})
 })
@@ -89,6 +119,12 @@ export const CreateFinanceAccountResponse = zod.object({
 export const GetFinanceAccountParams = zod.object({
   "id": zod.string()
 })
+
+export const getFinanceAccountResponsePaymentDetailsItemLabelMax = 60;
+
+export const getFinanceAccountResponsePaymentDetailsItemValueMax = 300;
+
+
 
 export const GetFinanceAccountResponse = zod.object({
   "archived": zod.boolean(),
@@ -103,6 +139,10 @@ export const GetFinanceAccountResponse = zod.object({
   "notes": zod.string(),
   "openingBalance": zod.string(),
   "openingDate": zod.iso.date(),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(getFinanceAccountResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(getFinanceAccountResponsePaymentDetailsItemValueMax)
+})).describe('Printed on invoices of the business profiles paid into this account'),
   "transactionCount": zod.int(),
   "updatedAt": zod.iso.datetime({"offset":true})
 })
@@ -123,6 +163,12 @@ export const updateFinanceAccountBodyNameMax = 120;
 
 export const updateFinanceAccountBodyNotesMax = 2000;
 
+export const updateFinanceAccountBodyPaymentDetailsItemLabelMax = 60;
+
+export const updateFinanceAccountBodyPaymentDetailsItemValueMax = 300;
+
+export const updateFinanceAccountBodyPaymentDetailsMax = 12;
+
 
 
 export const UpdateFinanceAccountBody = zod.object({
@@ -132,8 +178,18 @@ export const UpdateFinanceAccountBody = zod.object({
   "name": zod.string().min(updateFinanceAccountBodyNameMin).max(updateFinanceAccountBodyNameMax),
   "notes": zod.string().max(updateFinanceAccountBodyNotesMax).optional(),
   "openingBalance": zod.string().optional().describe('Decimal string; may be negative (cards). Default 0.'),
-  "openingDate": zod.iso.date().describe('Transactions can\'t be dated before this')
+  "openingDate": zod.iso.date().describe('Transactions can\'t be dated before this'),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(updateFinanceAccountBodyPaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(updateFinanceAccountBodyPaymentDetailsItemValueMax)
+})).max(updateFinanceAccountBodyPaymentDetailsMax).optional().describe('What a client needs to pay into this account. Left out on update, the saved ones are kept')
 })
+
+export const updateFinanceAccountResponsePaymentDetailsItemLabelMax = 60;
+
+export const updateFinanceAccountResponsePaymentDetailsItemValueMax = 300;
+
+
 
 export const UpdateFinanceAccountResponse = zod.object({
   "archived": zod.boolean(),
@@ -148,6 +204,10 @@ export const UpdateFinanceAccountResponse = zod.object({
   "notes": zod.string(),
   "openingBalance": zod.string(),
   "openingDate": zod.iso.date(),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(updateFinanceAccountResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(updateFinanceAccountResponsePaymentDetailsItemValueMax)
+})).describe('Printed on invoices of the business profiles paid into this account'),
   "transactionCount": zod.int(),
   "updatedAt": zod.iso.datetime({"offset":true})
 })
@@ -159,6 +219,12 @@ export const UpdateFinanceAccountResponse = zod.object({
 export const ArchiveFinanceAccountParams = zod.object({
   "id": zod.string()
 })
+
+export const archiveFinanceAccountResponsePaymentDetailsItemLabelMax = 60;
+
+export const archiveFinanceAccountResponsePaymentDetailsItemValueMax = 300;
+
+
 
 export const ArchiveFinanceAccountResponse = zod.object({
   "archived": zod.boolean(),
@@ -173,6 +239,10 @@ export const ArchiveFinanceAccountResponse = zod.object({
   "notes": zod.string(),
   "openingBalance": zod.string(),
   "openingDate": zod.iso.date(),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(archiveFinanceAccountResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(archiveFinanceAccountResponsePaymentDetailsItemValueMax)
+})).describe('Printed on invoices of the business profiles paid into this account'),
   "transactionCount": zod.int(),
   "updatedAt": zod.iso.datetime({"offset":true})
 })
@@ -494,6 +564,12 @@ export const UnarchiveFinanceAccountParams = zod.object({
   "id": zod.string()
 })
 
+export const unarchiveFinanceAccountResponsePaymentDetailsItemLabelMax = 60;
+
+export const unarchiveFinanceAccountResponsePaymentDetailsItemValueMax = 300;
+
+
+
 export const UnarchiveFinanceAccountResponse = zod.object({
   "archived": zod.boolean(),
   "archivedAt": zod.iso.datetime({"offset":true}).optional(),
@@ -507,6 +583,10 @@ export const UnarchiveFinanceAccountResponse = zod.object({
   "notes": zod.string(),
   "openingBalance": zod.string(),
   "openingDate": zod.iso.date(),
+  "paymentDetails": zod.array(zod.object({
+  "label": zod.string().max(unarchiveFinanceAccountResponsePaymentDetailsItemLabelMax).describe('For example: Bank, IBAN, PayPal'),
+  "value": zod.string().max(unarchiveFinanceAccountResponsePaymentDetailsItemValueMax)
+})).describe('Printed on invoices of the business profiles paid into this account'),
   "transactionCount": zod.int(),
   "updatedAt": zod.iso.datetime({"offset":true})
 })
@@ -2329,6 +2409,7 @@ export const ListBusinessProfilesResponseItem = zod.object({
   "value": zod.string().max(listBusinessProfilesResponsePaymentDetailsItemValueMax)
 })).max(listBusinessProfilesResponsePaymentDetailsMax),
   "phone": zod.string().max(listBusinessProfilesResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(listBusinessProfilesResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(listBusinessProfilesResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(listBusinessProfilesResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -2413,6 +2494,7 @@ export const CreateBusinessProfileBody = zod.object({
   "value": zod.string().max(createBusinessProfileBodyPaymentDetailsItemValueMax)
 })).max(createBusinessProfileBodyPaymentDetailsMax),
   "phone": zod.string().max(createBusinessProfileBodyPhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(createBusinessProfileBodyTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(createBusinessProfileBodyTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(createBusinessProfileBodyTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -2498,6 +2580,7 @@ export const CreateBusinessProfileResponse = zod.object({
   "value": zod.string().max(createBusinessProfileResponsePaymentDetailsItemValueMax)
 })).max(createBusinessProfileResponsePaymentDetailsMax),
   "phone": zod.string().max(createBusinessProfileResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(createBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(createBusinessProfileResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(createBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -2616,6 +2699,7 @@ export const GetBusinessProfileResponse = zod.object({
   "value": zod.string().max(getBusinessProfileResponsePaymentDetailsItemValueMax)
 })).max(getBusinessProfileResponsePaymentDetailsMax),
   "phone": zod.string().max(getBusinessProfileResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(getBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(getBusinessProfileResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(getBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -2703,6 +2787,7 @@ export const UpdateBusinessProfileBody = zod.object({
   "value": zod.string().max(updateBusinessProfileBodyPaymentDetailsItemValueMax)
 })).max(updateBusinessProfileBodyPaymentDetailsMax),
   "phone": zod.string().max(updateBusinessProfileBodyPhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(updateBusinessProfileBodyTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(updateBusinessProfileBodyTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(updateBusinessProfileBodyTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -2788,6 +2873,7 @@ export const UpdateBusinessProfileResponse = zod.object({
   "value": zod.string().max(updateBusinessProfileResponsePaymentDetailsItemValueMax)
 })).max(updateBusinessProfileResponsePaymentDetailsMax),
   "phone": zod.string().max(updateBusinessProfileResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(updateBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(updateBusinessProfileResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(updateBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -2883,6 +2969,7 @@ export const ArchiveBusinessProfileResponse = zod.object({
   "value": zod.string().max(archiveBusinessProfileResponsePaymentDetailsItemValueMax)
 })).max(archiveBusinessProfileResponsePaymentDetailsMax),
   "phone": zod.string().max(archiveBusinessProfileResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(archiveBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(archiveBusinessProfileResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(archiveBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -2978,6 +3065,7 @@ export const SetDefaultBusinessProfileResponse = zod.object({
   "value": zod.string().max(setDefaultBusinessProfileResponsePaymentDetailsItemValueMax)
 })).max(setDefaultBusinessProfileResponsePaymentDetailsMax),
   "phone": zod.string().max(setDefaultBusinessProfileResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(setDefaultBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(setDefaultBusinessProfileResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(setDefaultBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -3073,6 +3161,7 @@ export const DeleteBusinessLogoResponse = zod.object({
   "value": zod.string().max(deleteBusinessLogoResponsePaymentDetailsItemValueMax)
 })).max(deleteBusinessLogoResponsePaymentDetailsMax),
   "phone": zod.string().max(deleteBusinessLogoResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(deleteBusinessLogoResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(deleteBusinessLogoResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(deleteBusinessLogoResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -3172,6 +3261,7 @@ export const UploadBusinessLogoResponse = zod.object({
   "value": zod.string().max(uploadBusinessLogoResponsePaymentDetailsItemValueMax)
 })).max(uploadBusinessLogoResponsePaymentDetailsMax),
   "phone": zod.string().max(uploadBusinessLogoResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(uploadBusinessLogoResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(uploadBusinessLogoResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(uploadBusinessLogoResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -3266,6 +3356,7 @@ export const UnarchiveBusinessProfileResponse = zod.object({
   "value": zod.string().max(unarchiveBusinessProfileResponsePaymentDetailsItemValueMax)
 })).max(unarchiveBusinessProfileResponsePaymentDetailsMax),
   "phone": zod.string().max(unarchiveBusinessProfileResponsePhoneMax).optional(),
+  "receivingAccountId": zod.uuid().optional().describe('The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails'),
   "tagline": zod.string().max(unarchiveBusinessProfileResponseTaglineMax).optional().describe('For example: Software engineering'),
   "taxId": zod.string().max(unarchiveBusinessProfileResponseTaxIdMax).optional(),
   "taxIdLabel": zod.string().max(unarchiveBusinessProfileResponseTaxIdLabelMax).optional().describe('For example: VAT, NTN, GSTIN'),
@@ -10002,6 +10093,7 @@ export const ListRecurringSchedulesQueryParams = zod.object({
 })
 
 export const ListRecurringSchedulesResponseItem = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10039,6 +10131,8 @@ export const ListRecurringSchedulesResponseItem = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -10095,7 +10189,6 @@ export const createRecurringScheduleBodyLinesItemSourceMax = 200;
 
 export const createRecurringScheduleBodyLinesItemUnitMax = 30;
 
-export const createRecurringScheduleBodyLinesMin = 1;
 export const createRecurringScheduleBodyLinesMax = 500;
 
 export const createRecurringScheduleBodyMaxRunsMin = 1;
@@ -10121,6 +10214,7 @@ export const createRecurringScheduleBodyTitleMax = 100;
 
 
 export const CreateRecurringScheduleBody = zod.object({
+  "billTime": zod.boolean().optional().describe('Take each draft\'s lines from the project\'s unbilled time instead of lines. Needs a project; updates that leave it out keep it'),
   "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
   "charges": zod.array(zod.object({
   "amount": zod.string().describe('Decimal string in the invoice currency'),
@@ -10146,11 +10240,12 @@ export const CreateRecurringScheduleBody = zod.object({
   "source": zod.string().max(createRecurringScheduleBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
   "unit": zod.string().max(createRecurringScheduleBodyLinesItemUnitMax).optional(),
   "unitPrice": zod.string().describe('Decimal string in the invoice currency')
-})).min(createRecurringScheduleBodyLinesMin).max(createRecurringScheduleBodyLinesMax),
+})).max(createRecurringScheduleBodyLinesMax).optional().describe('At least one, unless billTime'),
   "maxRuns": zod.int().min(createRecurringScheduleBodyMaxRunsMin).max(createRecurringScheduleBodyMaxRunsMax).optional().describe('Stop after creating this many drafts'),
   "name": zod.string().max(createRecurringScheduleBodyNameMax).optional().describe('Defaults to the client\'s name and the frequency'),
   "notes": zod.string().max(createRecurringScheduleBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
-  "paymentTermsDays": zod.int().min(createRecurringScheduleBodyPaymentTermsDaysMin).max(createRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s'),
+  "paymentTermsDays": zod.int().min(createRecurringScheduleBodyPaymentTermsDaysMin).max(createRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s. Ignored for a project\'s schedule, which uses the project\'s terms'),
+  "projectId": zod.uuid().optional().describe('Make this the project\'s billing. Set when the schedule is created; updates keep it'),
   "reference": zod.string().max(createRecurringScheduleBodyReferenceMax).optional(),
   "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it'),
   "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
@@ -10163,6 +10258,7 @@ export const CreateRecurringScheduleBody = zod.object({
 })
 
 export const CreateRecurringScheduleResponse = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10200,6 +10296,8 @@ export const CreateRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -10275,6 +10373,7 @@ export const CreateRecurringScheduleFromInvoiceBody = zod.object({
 })
 
 export const CreateRecurringScheduleFromInvoiceResponse = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10312,6 +10411,8 @@ export const CreateRecurringScheduleFromInvoiceResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -10358,6 +10459,7 @@ export const GetRecurringScheduleParams = zod.object({
 })
 
 export const GetRecurringScheduleResponse = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10395,6 +10497,8 @@ export const GetRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -10454,7 +10558,6 @@ export const updateRecurringScheduleBodyLinesItemSourceMax = 200;
 
 export const updateRecurringScheduleBodyLinesItemUnitMax = 30;
 
-export const updateRecurringScheduleBodyLinesMin = 1;
 export const updateRecurringScheduleBodyLinesMax = 500;
 
 export const updateRecurringScheduleBodyMaxRunsMin = 1;
@@ -10480,6 +10583,7 @@ export const updateRecurringScheduleBodyTitleMax = 100;
 
 
 export const UpdateRecurringScheduleBody = zod.object({
+  "billTime": zod.boolean().optional().describe('Take each draft\'s lines from the project\'s unbilled time instead of lines. Needs a project; updates that leave it out keep it'),
   "businessProfileId": zod.uuid().optional().describe('Defaults to the default business profile'),
   "charges": zod.array(zod.object({
   "amount": zod.string().describe('Decimal string in the invoice currency'),
@@ -10505,11 +10609,12 @@ export const UpdateRecurringScheduleBody = zod.object({
   "source": zod.string().max(updateRecurringScheduleBodyLinesItemSourceMax).optional().describe('Where the line came from (work_log:…, work_group:…, expense:…). Send back what you received so unbilling can find the line; empty for typed lines'),
   "unit": zod.string().max(updateRecurringScheduleBodyLinesItemUnitMax).optional(),
   "unitPrice": zod.string().describe('Decimal string in the invoice currency')
-})).min(updateRecurringScheduleBodyLinesMin).max(updateRecurringScheduleBodyLinesMax),
+})).max(updateRecurringScheduleBodyLinesMax).optional().describe('At least one, unless billTime'),
   "maxRuns": zod.int().min(updateRecurringScheduleBodyMaxRunsMin).max(updateRecurringScheduleBodyMaxRunsMax).optional().describe('Stop after creating this many drafts'),
   "name": zod.string().max(updateRecurringScheduleBodyNameMax).optional().describe('Defaults to the client\'s name and the frequency'),
   "notes": zod.string().max(updateRecurringScheduleBodyNotesMax).optional().describe('Defaults to the profile\'s notes'),
-  "paymentTermsDays": zod.int().min(updateRecurringScheduleBodyPaymentTermsDaysMin).max(updateRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s'),
+  "paymentTermsDays": zod.int().min(updateRecurringScheduleBodyPaymentTermsDaysMin).max(updateRecurringScheduleBodyPaymentTermsDaysMax).optional().describe('Days from the draft\'s date to its due date. Defaults to the client\'s terms, then the profile\'s. Ignored for a project\'s schedule, which uses the project\'s terms'),
+  "projectId": zod.uuid().optional().describe('Make this the project\'s billing. Set when the schedule is created; updates keep it'),
   "reference": zod.string().max(updateRecurringScheduleBodyReferenceMax).optional(),
   "startDate": zod.iso.date().optional().describe('The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it'),
   "taxBase": zod.enum(['after_discount', 'before_discount']).optional(),
@@ -10522,6 +10627,7 @@ export const UpdateRecurringScheduleBody = zod.object({
 })
 
 export const UpdateRecurringScheduleResponse = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10559,6 +10665,8 @@ export const UpdateRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -10594,6 +10702,7 @@ export const EndRecurringScheduleParams = zod.object({
 })
 
 export const EndRecurringScheduleResponse = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10631,6 +10740,8 @@ export const EndRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -10666,6 +10777,7 @@ export const PauseRecurringScheduleParams = zod.object({
 })
 
 export const PauseRecurringScheduleResponse = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10703,6 +10815,8 @@ export const PauseRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -10738,6 +10852,7 @@ export const ResumeRecurringScheduleParams = zod.object({
 })
 
 export const ResumeRecurringScheduleResponse = zod.object({
+  "billTime": zod.boolean().describe('Drafts take their lines from the project\'s unbilled time'),
   "businessProfileId": zod.uuid(),
   "charges": zod.array(zod.object({
   "amount": zod.string(),
@@ -10775,6 +10890,8 @@ export const ResumeRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
+  "projectName": zod.string(),
   "reference": zod.string(),
   "runs": zod.array(zod.object({
   "id": zod.uuid(),
@@ -11128,6 +11245,45 @@ export const DownloadReportCsvQueryParams = zod.object({
 })
 
 export const DownloadReportCsvResponse = zod.unknown()
+
+
+/**
+ * For money that arrived somewhere else: voids the deposit and fee and records them in the new account, which must use the same currency.
+ * @summary Move a settlement to another account
+ */
+export const MoveFinanceSettlementParams = zod.object({
+  "id": zod.string()
+})
+
+export const MoveFinanceSettlementBody = zod.object({
+  "accountId": zod.string()
+})
+
+export const MoveFinanceSettlementResponse = zod.object({
+  "accountId": zod.string(),
+  "accountName": zod.string(),
+  "actualRate": zod.string().describe('grossAmount ÷ paymentAmount'),
+  "amountCredited": zod.string().describe('What the account gained'),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "depositTransactionId": zod.string(),
+  "expectedAmount": zod.string().describe('paymentAmount at the market rate'),
+  "fee": zod.string().describe('Kept by the bank or provider; its own fee transaction'),
+  "feeTransactionId": zod.string().optional(),
+  "fxDifference": zod.string().describe('grossAmount − expectedAmount, in the settled currency: positive is a gain, negative a loss'),
+  "grossAmount": zod.string().describe('amountCredited + fee'),
+  "id": zod.string(),
+  "marketRate": zod.string().describe('Payment currency → settled currency on the payment\'s received date'),
+  "marketRateDate": zod.iso.date(),
+  "marketRateSource": zod.string(),
+  "paymentAmount": zod.string().describe('The part of the payment that landed, in the payment\'s currency'),
+  "paymentCurrency": zod.string(),
+  "paymentId": zod.string(),
+  "settledCurrency": zod.string().describe('The account\'s currency'),
+  "settledOn": zod.iso.date(),
+  "voidReason": zod.string(),
+  "voided": zod.boolean(),
+  "voidedAt": zod.iso.datetime({"offset":true}).optional()
+})
 
 
 /**

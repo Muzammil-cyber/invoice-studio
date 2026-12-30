@@ -110,6 +110,7 @@ type BusinessProfile struct {
 	EstimatePrefix       string
 	EstimateNumberFormat string
 	Locale               string
+	ReceivingAccountID   *uuid.UUID
 }
 
 type Client struct {
@@ -317,6 +318,7 @@ type FinancialAccount struct {
 	ArchivedAt     *time.Time
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
+	PaymentDetails json.RawMessage
 }
 
 type FxDifference struct {
@@ -531,6 +533,8 @@ type RecurringSchedule struct {
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 	RepeatEvery       int32
+	ProjectID         *uuid.UUID
+	BillTime          bool
 }
 
 type RecurringScheduleCharge struct {

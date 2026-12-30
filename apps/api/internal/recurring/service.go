@@ -24,6 +24,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
 	"github.com/shopspring/decimal"
@@ -34,6 +35,7 @@ import (
 	"invoice-studio/api/internal/money"
 	"invoice-studio/api/internal/platform/database"
 	"invoice-studio/api/internal/platform/jobs"
+	"invoice-studio/api/internal/work"
 )
 
 const dateLayout = "2006-01-02"
@@ -144,13 +146,51 @@ func (s *Service) rule(in RecurringRuleInput) (Rule, *time.Time, *int32, error) 
 	return r, end, maxRuns, nil
 }
 
+// link is the project a schedule bills, if any.
+type link struct {
+	projectID *uuid.UUID
+	billTime  bool
+}
+
+// applyLink checks the project against the input and makes the input follow it:
+// the project's client and currency win.
+func applyLink(ctx context.Context, q *dbq.Queries, in *RecurringScheduleInput, l link) error {
+	if l.projectID == nil {
+		if l.billTime {
+			return validation("the schedule has problems", invoicing.FieldError{Location: "body.projectId", Message: "choose the project whose time should be billed"})
+		}
+		return nil
+	}
+	p, err := q.ProjectGet(ctx, *l.projectID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return validation("the schedule has problems", invoicing.FieldError{Location: "body.projectId", Message: "there is no such project"})
+	}
+	if err != nil {
+		return err
+	}
+	if in.ClientID != "" && in.ClientID != p.ClientID.String() {
+		return validation("the schedule has problems", invoicing.FieldError{Location: "body.clientId", Message: "this project belongs to another client"})
+	}
+	in.ClientID, in.Currency = p.ClientID.String(), p.Currency
+	return nil
+}
+
 // content is a schedule's validated draft content.
 type content struct {
 	checked invoicing.CheckedDraft
 	terms   int32
 }
 
-func (s *Service) checkContent(ctx context.Context, q *dbq.Queries, in RecurringScheduleInput) (content, error) {
+func (s *Service) checkContent(ctx context.Context, q *dbq.Queries, in RecurringScheduleInput, l link) (content, error) {
+	if err := applyLink(ctx, q, &in, l); err != nil {
+		return content{}, err
+	}
+	if l.billTime {
+		// The lines come from logged time; a stand-in lets the rest be checked
+		// by the invoice rules.
+		in.Lines = []invoicing.InvoiceLineInput{{Description: "Time", Quantity: "1", UnitPrice: "0"}}
+		in.Charges = nil
+	}
 	lines := make([]invoicing.InvoiceLineInput, len(in.Lines))
 	for i, l := range in.Lines {
 		l.Source = "" // a schedule's lines are not billed from work or expenses
@@ -178,6 +218,9 @@ func (s *Service) checkContent(ctx context.Context, q *dbq.Queries, in Recurring
 			return content{}, validation("the schedule has problems", invoicing.FieldError{Location: "body.paymentTermsDays", Message: "payment terms must be between 0 and 365 days"})
 		}
 		terms = int32(*in.PaymentTermsDays)
+	}
+	if l.billTime {
+		c.Lines = nil
 	}
 	return content{checked: c, terms: terms}, nil
 }
@@ -249,10 +292,18 @@ func (s *Service) create(ctx context.Context, in RecurringScheduleInput, source 
 	if err != nil {
 		return RecurringSchedule{}, err
 	}
+	bills := link{billTime: in.BillTime != nil && *in.BillTime}
+	if in.ProjectID != "" {
+		pid, err := uuid.Parse(in.ProjectID)
+		if err != nil {
+			return RecurringSchedule{}, validation("the schedule has problems", invoicing.FieldError{Location: "body.projectId", Message: "must be a valid id"})
+		}
+		bills.projectID = &pid
+	}
 	var id uuid.UUID
 	err = database.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		q := dbq.New(tx)
-		c, err := s.checkContent(ctx, q, in)
+		c, err := s.checkContent(ctx, q, in, bills)
 		if err != nil {
 			return err
 		}
@@ -275,8 +326,12 @@ func (s *Service) create(ctx context.Context, in RecurringScheduleInput, source 
 			EndDate: end, MaxRuns: maxRuns, Currency: c.checked.Currency.Code, Title: c.checked.Title,
 			Reference: c.checked.Reference, Notes: c.checked.Notes, Footer: c.checked.Footer, TemplateID: c.checked.TemplateID,
 			TaxBase: string(c.checked.TaxBase), DiscountKind: kind, DiscountValue: value, PaymentTermsDays: c.terms,
-			SourceInvoiceID: source, RepeatEvery: int32(r.Interval),
+			SourceInvoiceID: source, RepeatEvery: int32(r.Interval), ProjectID: bills.projectID, BillTime: bills.billTime,
 		})
+		var pg *pgconn.PgError
+		if errors.As(err, &pg) && pg.Code == "23505" {
+			return conflict("this project already has a billing schedule; change that one instead")
+		}
 		if err != nil {
 			return err
 		}
@@ -367,7 +422,11 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in RecurringSchedule
 		if err != nil {
 			return err
 		}
-		c, err := s.checkContent(ctx, q, in)
+		bills := link{projectID: cur.ProjectID, billTime: cur.BillTime}
+		if in.BillTime != nil {
+			bills.billTime = *in.BillTime
+		}
+		c, err := s.checkContent(ctx, q, in, bills)
 		if err != nil {
 			return err
 		}
@@ -391,8 +450,8 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in RecurringSchedule
 		kind, value := discountColumns(c.checked.Discount)
 		if _, err := q.RecurringUpdate(ctx, dbq.RecurringUpdateParams{
 			ID: id, BusinessProfileID: c.checked.Profile.ID, ClientID: c.checked.Client.ID, Name: name, Frequency: r.Frequency,
-			RepeatEvery: int32(r.Interval),
-			DayOfMonth:  dayColumn(r), LastDayOfMonth: r.LastDay, StartDate: r.Start, NextRunDate: next,
+			RepeatEvery: int32(r.Interval), BillTime: bills.billTime,
+			DayOfMonth: dayColumn(r), LastDayOfMonth: r.LastDay, StartDate: r.Start, NextRunDate: next,
 			EndDate: end, MaxRuns: maxRuns, Status: status, Currency: c.checked.Currency.Code, Title: c.checked.Title,
 			Reference: c.checked.Reference, Notes: c.checked.Notes, Footer: c.checked.Footer, TemplateID: c.checked.TemplateID,
 			TaxBase: string(c.checked.TaxBase), DiscountKind: kind, DiscountValue: value, PaymentTermsDays: c.terms,
@@ -574,6 +633,19 @@ func (s *Service) runOnce(ctx context.Context, tx pgx.Tx, q *dbq.Queries, sched 
 	}
 	start, end := r.Period(runDate)
 	var created *uuid.UUID
+	// A project that is paused, done or archived is not billed: its periods
+	// pass without a draft, so resuming it doesn't create a backlog.
+	var project *dbq.ProjectGetRow
+	if sched.ProjectID != nil {
+		p, err := q.ProjectGet(ctx, *sched.ProjectID)
+		if err != nil {
+			return nil, err
+		}
+		project = &p
+		if p.Status != "active" {
+			return nil, s.advance(ctx, q, sched, r.After(runDate), runs)
+		}
+	}
 	run, err := q.RecurringInsertRun(ctx, dbq.RecurringInsertRunParams{ScheduleID: sched.ID, RunDate: runDate, PeriodStart: start, PeriodEnd: end})
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
@@ -585,9 +657,28 @@ func (s *Service) runOnce(ctx context.Context, tx pgx.Tx, q *dbq.Queries, sched 
 		if err != nil {
 			return nil, err
 		}
-		id, err := s.invoices.CreateDraftFromTx(ctx, tx, in, map[string]any{
-			"source": "recurring", "scheduleId": sched.ID.String(), "periodStart": start.Format(dateLayout),
-		})
+		if project != nil {
+			// The project's terms, else the client's, else the profile's.
+			in.DueDate = ""
+			if project.PaymentTerms != nil {
+				in.DueDate = runDate.AddDate(0, 0, int(*project.PaymentTerms)).Format(dateLayout)
+			}
+		}
+		data := map[string]any{"source": "recurring", "scheduleId": sched.ID.String(), "periodStart": start.Format(dateLayout)}
+		var id uuid.UUID
+		if sched.BillTime {
+			var billed bool
+			id, billed, err = work.BillProjectTx(ctx, tx, s.invoices, project.ID, runDate, in, data)
+			if err == nil && !billed {
+				// Nothing logged: no draft, and time logged later goes on the next one.
+				if err := q.RecurringDeleteRun(ctx, run.ID); err != nil {
+					return nil, err
+				}
+				return nil, s.advance(ctx, q, sched, r.After(runDate), runs)
+			}
+		} else {
+			id, err = s.invoices.CreateDraftFromTx(ctx, tx, in, data)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -603,20 +694,25 @@ func (s *Service) runOnce(ctx context.Context, tx pgx.Tx, q *dbq.Queries, sched 
 			return nil, err
 		}
 	}
-	next := r.After(runDate)
+	if err := s.advance(ctx, q, sched, r.After(runDate), runs); err != nil {
+		return nil, err
+	}
+	return created, nil
+}
+
+// advance moves a schedule on to its next run, ending it when that was the last.
+func (s *Service) advance(ctx context.Context, q *dbq.Queries, sched dbq.RecurringSchedule, next time.Time, runs int32) error {
 	status, nextPtr := StatusActive, &next
 	if limitsReached(next, sched.EndDate, sched.MaxRuns, runs) {
 		status, nextPtr = StatusEnded, nil
 	}
 	if _, err := q.RecurringSetState(ctx, dbq.RecurringSetStateParams{ID: sched.ID, Status: status, NextRunDate: nextPtr, RunsCreated: runs}); err != nil {
-		return nil, err
+		return err
 	}
 	if status == StatusEnded {
-		if err := audit(ctx, q, "recurring.ended", sched.ID, map[string]any{"reason": "last run"}); err != nil {
-			return nil, err
-		}
+		return audit(ctx, q, "recurring.ended", sched.ID, map[string]any{"reason": "last run"})
 	}
-	return created, nil
+	return nil
 }
 
 // draftInput is the invoice draft for one run: the schedule's content with
@@ -711,6 +807,7 @@ func (s *Service) List(ctx context.Context, clientID *uuid.UUID) ([]RecurringSch
 			TemplateID: r.TemplateID, TaxBase: r.TaxBase, DiscountKind: r.DiscountKind, DiscountValue: r.DiscountValue,
 			PaymentTermsDays: r.PaymentTermsDays, SourceInvoiceID: r.SourceInvoiceID, LastError: r.LastError,
 			CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, RepeatEvery: r.RepeatEvery,
+			ProjectID: r.ProjectID, BillTime: r.BillTime,
 		}, r.ClientName, false)
 		if err != nil {
 			return nil, err
@@ -780,6 +877,18 @@ func (s *Service) toAPI(ctx context.Context, q *dbq.Queries, r dbq.RecurringSche
 		Footer: r.Footer, TemplateID: r.TemplateID, TaxBase: r.TaxBase, PaymentTermsDays: int(r.PaymentTermsDays),
 		Lines: []RecurringLine{}, Taxes: []RecurringTax{}, Charges: []RecurringCharge{}, NextLinePreview: []string{},
 		LastError: r.LastError, Runs: []RecurringRun{}, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt,
+	}
+	out.BillTime = r.BillTime
+	if r.ProjectID != nil {
+		p, err := q.ProjectGet(ctx, *r.ProjectID)
+		if err != nil {
+			return RecurringSchedule{}, err
+		}
+		v := p.ID.String()
+		out.ProjectID, out.ProjectName = &v, p.Name
+		if p.PaymentTerms != nil {
+			out.PaymentTermsDays = int(*p.PaymentTerms)
+		}
 	}
 	if r.SourceInvoiceID != nil {
 		v := r.SourceInvoiceID.String()

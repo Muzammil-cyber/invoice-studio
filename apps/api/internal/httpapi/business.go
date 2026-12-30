@@ -389,6 +389,17 @@ func checkProfile(ctx context.Context, q *dbq.Queries, in *business.BusinessProf
 			problems = append(problems, business.FieldError{Field: "defaultTemplateId", Message: "Choose a design from the list."})
 		}
 	}
+	if in.ReceivingAccountID != "" {
+		id, err := uuid.Parse(in.ReceivingAccountID)
+		if err == nil {
+			_, err = q.FinanceGetAccount(ctx, id)
+		}
+		if errors.Is(err, pgx.ErrNoRows) {
+			problems = append(problems, business.FieldError{Field: "receivingAccountId", Message: "Choose an account from the list."})
+		} else if err != nil {
+			return err
+		}
+	}
 	if len(problems) == 0 {
 		return nil
 	}

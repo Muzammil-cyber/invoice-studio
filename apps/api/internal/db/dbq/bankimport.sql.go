@@ -169,7 +169,7 @@ func (q *Queries) BankImportList(ctx context.Context, accountID uuid.UUID) ([]Ba
 }
 
 const bankImportLockAccount = `-- name: BankImportLockAccount :one
-SELECT id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at FROM financial_accounts WHERE id = $1 FOR UPDATE
+SELECT id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at, payment_details FROM financial_accounts WHERE id = $1 FOR UPDATE
 `
 
 func (q *Queries) BankImportLockAccount(ctx context.Context, id uuid.UUID) (FinancialAccount, error) {
@@ -187,6 +187,7 @@ func (q *Queries) BankImportLockAccount(ctx context.Context, id uuid.UUID) (Fina
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentDetails,
 	)
 	return i, err
 }

@@ -4,6 +4,7 @@ import {
   type ProjectSummary,
   useGetProject,
   useGetProjectSummary,
+  useListRecurringSchedules,
   useListWorkLogs,
 } from '@invoice-studio/api-client';
 import { createFileRoute, Link } from '@tanstack/react-router';
@@ -13,9 +14,9 @@ import { Button, buttonVariants } from '@/components/ui/controls';
 import { Badge, PageBody, PageHeader } from '@/components/ui/page';
 import { Table, Td, Th } from '@/components/ui/table';
 import { ProjectContractTerms } from '@/features/ai/contract-terms';
+import { cadence, liveSchedule } from '@/features/work/billing-model';
 import { ProjectDialog } from '@/features/work/project-dialog';
 import { EstimateStatusBadge, Loading, ProjectStatusBadge } from '@/features/work/shared';
-import { frequencyLabel } from '@/features/work/terms';
 import { BillWorkDialog, QuickEntry, WorkLogTable } from '@/features/work/time';
 import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -55,6 +56,8 @@ function ProjectView({ project }: { project: Project }) {
   const [editing, setEditing] = useState(false);
   const [billing, setBilling] = useState(false);
   const s = summary.data ? unwrap(summary.data) : undefined;
+  const schedules = useListRecurringSchedules({ client: project.clientId });
+  const schedule = schedules.data ? liveSchedule(unwrap(schedules.data), project.id) : undefined;
   const unbilled = s?.work.some((w) => Number(w.unbilledAmount) > 0) ?? false;
 
   return (
@@ -73,7 +76,8 @@ function ProjectView({ project }: { project: Project }) {
             {project.hourlyRate && ` · ${formatMoney(project.hourlyRate, project.currency)} per hour`}
             {` · ${project.currency}`}
             {project.paymentTerms != null && ` · ${project.paymentTerms} days to pay`}
-            {project.billingFrequency && ` · billed ${frequencyLabel(project.billingFrequency).toLowerCase()}`}
+            {schedule &&
+              ` · ${schedule.billTime ? 'hours' : formatMoney(schedule.total, schedule.currency)} billed ${cadence(schedule)}${schedule.status === 'paused' ? ' (paused)' : schedule.nextRunDate ? `, next draft ${formatDate(schedule.nextRunDate)}` : ''}`}
             {(project.startDate || project.endDate) &&
               ` · ${project.startDate ? formatDate(project.startDate) : '…'} – ${project.endDate ? formatDate(project.endDate) : 'open-ended'}`}
           </>

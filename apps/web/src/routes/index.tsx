@@ -24,6 +24,7 @@ import {
 } from '@/features/finance/dashboard';
 import { type Basis, basisOptions } from '@/features/finance/model';
 import { type Period, periodRange, periods } from '@/features/finance/period';
+import { EnterOnceBanner } from '@/features/guide/enter-once-banner';
 import { StatusBadge } from '@/features/invoices/status';
 import { todayISO } from '@/features/payments/model';
 import { RecurringDashboardCard } from '@/features/recurring/dashboard-card';
@@ -97,6 +98,7 @@ function Dashboard() {
         }
       />
       <PageBody className="grid max-w-5xl gap-10">
+        <EnterOnceBanner />
         <RecurringDashboardCard />
         <div className="flex flex-wrap items-end gap-4">
           <Field label="Period">

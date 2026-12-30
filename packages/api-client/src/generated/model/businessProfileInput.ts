@@ -73,6 +73,8 @@ export interface BusinessProfileInput {
   paymentDetails: PaymentLine[];
   /** @maxLength 50 */
   phone?: string;
+  /** The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails */
+  receivingAccountId?: string;
   /**
      * For example: Software engineering
      * @maxLength 200

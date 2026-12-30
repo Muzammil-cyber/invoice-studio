@@ -1,35 +1,68 @@
 import {
+  addContractFile,
+  createContract,
   createProject,
+  createRecurringSchedule,
+  endRecurringSchedule,
   type Project,
   type ProjectInputBillingFrequency,
   type ProjectInputStatus,
+  type RecurringSchedule,
   updateProject,
+  updateRecurringSchedule,
+  useListRecurringSchedules,
 } from '@invoice-studio/api-client';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Select } from '@/components/ui/controls';
 import { FormError, FormField, TextArea, TextInput } from '@/components/ui/form';
 import { Dialog } from '@/components/ui/page';
 import { useClientOptions } from '@/features/invoices/pickers';
+import { invalidateRecurring } from '@/features/recurring/cache';
 import { errorMessage, unwrap } from '@/lib/api';
+import { BillingFields } from './billing-fields';
+import { type BillingForm, billingForm, hasSeveralLines, liveSchedule, scheduleInput } from './billing-model';
 import { CurrencySelect } from './currency-select';
 import { problemFields } from './lib';
 import { useInvalidateWork } from './shared';
-import { BillingFrequencySelect } from './terms';
 
-/** Creates a project, or edits one when project is given. */
-export function ProjectDialog({
-  open,
-  onClose,
-  project,
-  clientId,
-  onSaved,
-}: {
+type Props = {
   open: boolean;
   onClose: () => void;
   project?: Project;
   clientId?: string;
   onSaved?: (p: Project) => void;
-}) {
+};
+
+/** Creates a project, or edits one when project is given. */
+export function ProjectDialog(props: Props) {
+  const { project } = props;
+  // The form starts from the project's current billing, so wait for it.
+  const q = useListRecurringSchedules({ client: project?.clientId }, { query: { enabled: !!project && props.open } });
+  if (!project) return <ProjectForm {...props} />;
+  if (!q.data) {
+    return (
+      <Dialog
+        open={props.open}
+        onClose={props.onClose}
+        title="Edit project"
+        footer={<Button onClick={props.onClose}>Cancel</Button>}
+      >
+        <p className="text-[13px] text-ink-muted">{q.isError ? errorMessage(q.error) : 'Loading…'}</p>
+      </Dialog>
+    );
+  }
+  return <ProjectForm {...props} schedule={liveSchedule(unwrap(q.data), project.id)} />;
+}
+
+function ProjectForm({
+  open,
+  onClose,
+  project,
+  clientId,
+  onSaved,
+  schedule,
+}: Props & { schedule?: RecurringSchedule }) {
   const clients = useClientOptions();
   const invalidate = useInvalidateWork();
   const [form, setForm] = useState(() => ({
@@ -45,6 +78,11 @@ export function ProjectDialog({
     startDate: project?.startDate ?? '',
     endDate: project?.endDate ?? '',
   }));
+  const qc = useQueryClient();
+  const [billing, setBilling] = useState<BillingForm>(() => billingForm(schedule));
+  const [contractFile, setContractFile] = useState<File>();
+  // Set once the project exists, so a retry after a billing error updates it.
+  const [savedId, setSavedId] = useState(project?.id);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -67,15 +105,35 @@ export function ProjectDialog({
       endDate: form.endDate || undefined,
     };
     try {
-      const p = project ? unwrap(await updateProject(project.id, body)) : ((await createProject(body)).data as Project);
-      await invalidate();
+      const p = savedId ? unwrap(await updateProject(savedId, body)) : ((await createProject(body)).data as Project);
+      setSavedId(p.id);
+      if (billing.mode !== 'off') {
+        const input = scheduleInput(billing, p, schedule);
+        if (schedule) await updateRecurringSchedule(schedule.id, input);
+        else await createRecurringSchedule(input);
+      } else if (schedule) {
+        await endRecurringSchedule(schedule.id);
+      }
+      if (contractFile) {
+        // The contract takes its client, project and dates from the project.
+        const res = await createContract({
+          clientId: p.clientId,
+          projectId: p.id,
+          title: `${p.name} contract`,
+          startDate: body.startDate,
+          endDate: body.endDate,
+        });
+        await addContractFile((res.data as { id: string }).id, { file: contractFile });
+      }
+      await Promise.all([invalidate(), invalidateRecurring(qc)]);
       setErrors({});
       onSaved?.(p);
       onClose();
     } catch (err) {
       const fields = problemFields(err);
       setErrors(fields);
-      setMessage(Object.keys(fields).length ? undefined : errorMessage(err));
+      setMessage(errorMessage(err));
+      await invalidate();
     } finally {
       setBusy(false);
     }
@@ -138,7 +196,11 @@ export function ProjectDialog({
           </FormField>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <FormField label="Payment terms (days)" error={errors.paymentTerms} help="Empty uses the client's terms.">
+          <FormField
+            label="Payment terms (days)"
+            error={errors.paymentTerms}
+            help="Empty uses the client's terms. Used by this project's invoices."
+          >
             <TextInput
               inputMode="numeric"
               className="text-right"
@@ -146,9 +208,6 @@ export function ProjectDialog({
               onChange={(e) => set('paymentTerms', e.target.value)}
               aria-invalid={!!errors.paymentTerms}
             />
-          </FormField>
-          <FormField label="Billing frequency" error={errors.billingFrequency}>
-            <BillingFrequencySelect value={form.billingFrequency} onChange={(v) => set('billingFrequency', v)} />
           </FormField>
           <FormField label="Starts" error={errors.startDate}>
             <TextInput type="date" value={form.startDate} onChange={(e) => set('startDate', e.target.value)} />
@@ -162,6 +221,20 @@ export function ProjectDialog({
             />
           </FormField>
         </div>
+        <BillingFields value={billing} onChange={setBilling} errors={errors} severalLines={hasSeveralLines(schedule)} />
+        {!project && (
+          <FormField
+            label="Signed contract"
+            help="Optional PDF or image. It is kept under Contracts with this project's client and dates."
+          >
+            <input
+              type="file"
+              accept="application/pdf,image/*"
+              className="text-[13px]"
+              onChange={(e) => setContractFile(e.target.files?.[0])}
+            />
+          </FormField>
+        )}
         {project && (
           <FormField label="Status" error={errors.status}>
             <Select value={form.status} onChange={(e) => set('status', e.target.value)}>

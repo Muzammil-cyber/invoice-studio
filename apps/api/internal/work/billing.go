@@ -174,6 +174,46 @@ func (s *Service) BillWork(ctx context.Context, in WorkBillInput) (WorkBillResul
 	return WorkBillResult{Invoice: inv, WorkLogIDs: billed}, nil
 }
 
+// BillProjectTx puts a project's unbilled, billable work dated up to upTo on a
+// new draft inside tx, using draft for everything but the lines. It reports
+// false, and creates nothing, when there is no such work. Only work in the
+// draft's currency is billed.
+func BillProjectTx(ctx context.Context, tx pgx.Tx, invoices *invoicing.Service, projectID uuid.UUID, upTo time.Time, draft invoicing.InvoiceDraftInput, auditData map[string]any) (uuid.UUID, bool, error) {
+	q := dbq.New(tx)
+	rows, err := q.WorkLogLockUnbilled(ctx, dbq.WorkLogLockUnbilledParams{ProjectID: &projectID, DateTo: &upTo, Ids: []uuid.UUID{}})
+	if err != nil {
+		return uuid.Nil, false, err
+	}
+	var logs []billLog
+	var ids []uuid.UUID
+	for _, r := range rows {
+		if r.Currency != draft.Currency {
+			continue
+		}
+		logs = append(logs, billLog{
+			id: r.ID, projectID: r.ProjectID, projectName: r.ProjectName, date: r.WorkDate,
+			quantity: r.Quantity, unit: r.Unit, desc: r.Description, rate: r.Rate, currency: r.Currency,
+		})
+		ids = append(ids, r.ID)
+	}
+	if len(logs) == 0 {
+		return uuid.Nil, false, nil
+	}
+	draft.Lines = workLines(logs, "project")
+	invoiceID, err := invoices.CreateDraftFromTx(ctx, tx, draft, auditData)
+	if err != nil {
+		return uuid.Nil, false, err
+	}
+	n, err := q.WorkLogMarkBilled(ctx, dbq.WorkLogMarkBilledParams{InvoiceID: &invoiceID, Ids: ids})
+	if err != nil {
+		return uuid.Nil, false, err
+	}
+	if n != int64(len(ids)) {
+		return uuid.Nil, false, conflict("some of the work was billed by another request; try again")
+	}
+	return invoiceID, true, audit(ctx, q, "work_log.billed", "invoice", invoiceID, map[string]any{"workLogIds": ids})
+}
+
 func uniqueIDs(ids []uuid.UUID) map[uuid.UUID]bool {
 	m := make(map[uuid.UUID]bool, len(ids))
 	for _, id := range ids {

@@ -2,7 +2,9 @@ package finance
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -10,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/shopspring/decimal"
 
+	"invoice-studio/api/internal/business"
 	"invoice-studio/api/internal/db/dbq"
 	"invoice-studio/api/internal/money"
 )
@@ -33,6 +36,8 @@ type FinanceAccount struct {
 	ArchivedAt       *time.Time `json:"archivedAt,omitempty"`
 	CreatedAt        time.Time  `json:"createdAt"`
 	UpdatedAt        time.Time  `json:"updatedAt"`
+
+	PaymentDetails []business.PaymentLine `json:"paymentDetails" doc:"Printed on invoices of the business profiles paid into this account"`
 }
 
 // FinanceAccountInput creates or edits an account.
@@ -44,6 +49,8 @@ type FinanceAccountInput struct {
 	OpeningBalance string `json:"openingBalance,omitempty" example:"0.00" doc:"Decimal string; may be negative (cards). Default 0."`
 	OpeningDate    string `json:"openingDate" format:"date" doc:"Transactions can't be dated before this"`
 	Notes          string `json:"notes,omitempty" maxLength:"2000"`
+	// PaymentDetails are printed on invoices of the profiles paid into this account.
+	PaymentDetails *[]business.PaymentLine `json:"paymentDetails,omitempty" maxItems:"12" doc:"What a client needs to pay into this account. Left out on update, the saved ones are kept"`
 }
 
 // FinanceAccountPage is one page of accounts, by name.
@@ -57,6 +64,7 @@ func toAccount(a dbq.FinancialAccount, total decimal.Decimal, count int32) Finan
 	return FinanceAccount{
 		ID: a.ID, Name: a.Name, Kind: a.Kind, Currency: c.Code, Institution: a.Institution,
 		OpeningBalance: amountString(c, a.OpeningBalance), OpeningDate: dateString(a.OpeningDate), Notes: a.Notes,
+		PaymentDetails:   business.DecodePaymentDetails(a.PaymentDetails),
 		Balance:          amountString(c, money.Balance(c, a.OpeningBalance, total)),
 		TransactionCount: count, Archived: a.ArchivedAt != nil, ArchivedAt: a.ArchivedAt,
 		CreatedAt: a.CreatedAt, UpdatedAt: a.UpdatedAt,
@@ -67,7 +75,7 @@ func accountFromRow(r dbq.FinanceGetAccountRow) FinanceAccount {
 	return toAccount(dbq.FinancialAccount{
 		ID: r.ID, Name: r.Name, Kind: r.Kind, Currency: r.Currency, Institution: r.Institution,
 		OpeningBalance: r.OpeningBalance, OpeningDate: r.OpeningDate, Notes: r.Notes, ArchivedAt: r.ArchivedAt,
-		CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt,
+		CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, PaymentDetails: r.PaymentDetails,
 	}, r.TransactionsTotal, r.TransactionCount)
 }
 
@@ -76,6 +84,7 @@ type accountFields struct {
 	currency                       money.Currency
 	opening                        decimal.Decimal
 	openingDate                    time.Time
+	details                        []byte // nil: keep what is saved
 }
 
 func parseAccount(in FinanceAccountInput) (accountFields, error) {
@@ -103,7 +112,28 @@ func parseAccount(in FinanceAccountInput) (accountFields, error) {
 		return f, err
 	}
 	f.institution, f.notes = strings.TrimSpace(in.Institution), strings.TrimSpace(in.Notes)
+	if in.PaymentDetails != nil {
+		if len(*in.PaymentDetails) > business.MaxPaymentDetails {
+			return f, invalid("body.paymentDetails", "Use at most %d payment detail rows.", business.MaxPaymentDetails)
+		}
+		lines := make([]business.PaymentLine, 0, len(*in.PaymentDetails))
+		for i, l := range *in.PaymentDetails {
+			l.Label, l.Value = strings.TrimSpace(l.Label), strings.TrimSpace(l.Value)
+			if l.Label == "" || l.Value == "" {
+				return f, invalid(fmt.Sprintf("body.paymentDetails[%d]", i), "Fill in both the label and the value, or remove the row.")
+			}
+			lines = append(lines, l)
+		}
+		f.details, _ = json.Marshal(lines) // plain strings: cannot fail
+	}
 	return f, nil
+}
+
+func orEmpty(raw []byte) []byte {
+	if len(raw) == 0 {
+		return []byte("[]")
+	}
+	return raw
 }
 
 // CreateAccount adds an account.
@@ -116,7 +146,7 @@ func (s *Service) CreateAccount(ctx context.Context, in FinanceAccountInput) (Fi
 	err = s.inTx(ctx, false, func(q *dbq.Queries) error {
 		a, err := q.FinanceCreateAccount(ctx, dbq.FinanceCreateAccountParams{
 			Name: f.name, Kind: f.kind, Currency: f.currency.Code, Institution: f.institution,
-			OpeningBalance: f.opening, OpeningDate: f.openingDate, Notes: f.notes,
+			OpeningBalance: f.opening, OpeningDate: f.openingDate, Notes: f.notes, PaymentDetails: orEmpty(f.details),
 		})
 		if err != nil {
 			return err
@@ -206,9 +236,13 @@ func (s *Service) UpdateAccount(ctx context.Context, id uuid.UUID, in FinanceAcc
 		if stats.Total > 0 && f.openingDate.After(stats.FirstOn) {
 			return invalid("body.openingDate", "The first transaction is on %s. Pick that date or earlier.", formatDate(stats.FirstOn))
 		}
+		details := f.details
+		if details == nil {
+			details = cur.PaymentDetails
+		}
 		a, err := q.FinanceUpdateAccount(ctx, dbq.FinanceUpdateAccountParams{
 			ID: id, Name: f.name, Kind: f.kind, Currency: f.currency.Code, Institution: f.institution,
-			OpeningBalance: f.opening, OpeningDate: f.openingDate, Notes: f.notes,
+			OpeningBalance: f.opening, OpeningDate: f.openingDate, Notes: f.notes, PaymentDetails: orEmpty(details),
 		})
 		if err != nil {
 			return err

@@ -62,7 +62,10 @@ func (s *Service) Document(ctx context.Context, id uuid.UUID) (document.Data, de
 		if err != nil {
 			return document.Data{}, design.Spec{}, err
 		}
-		biz, cli = business.Snapshot(ctx, p), clients.Snapshot(c)
+		if biz, err = business.Snapshot(ctx, q, p); err != nil {
+			return document.Data{}, design.Spec{}, err
+		}
+		cli = clients.Snapshot(c)
 		t, err := templates.Lookup(ctx, q, inv.TemplateID)
 		switch {
 		case err == nil:

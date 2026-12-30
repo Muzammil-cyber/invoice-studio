@@ -200,3 +200,77 @@ test('contract with a signed copy, flagged when it ends soon; the time page show
   await page.getByRole('button', { name: 'Previous week' }).click();
   await expect(page).toHaveURL(/week=\d{4}-\d{2}-\d{2}/);
 });
+
+test('billing set on a project makes the schedule, and editing shows it again', async ({ page }) => {
+  const client = `Fabrikam ${Date.now()}`;
+  const project = `Support ${Date.now()}`;
+  await addClient(page, client);
+
+  await page.goto('/');
+  await page
+    .getByRole('complementary', { name: 'Getting started with projects' })
+    .getByRole('link', { name: 'Learn more' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Set up a project once' })).toBeVisible();
+
+  await page.goto('/projects');
+  await page.getByRole('button', { name: 'New project' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'New project' });
+  await dialog.getByRole('combobox', { name: 'Client' }).selectOption({ label: client });
+  await dialog.getByRole('textbox', { name: 'Project name' }).fill(project);
+  await dialog.getByRole('textbox', { name: /^Hourly rate/ }).fill('80');
+  await dialog.getByRole('combobox', { name: /^Invoice this project/ }).selectOption('time');
+  await dialog.getByRole('textbox', { name: 'Bill every' }).fill('4');
+  await dialog.getByRole('combobox', { name: 'Billing unit' }).selectOption('weekly');
+  await dialog.locator('input[type=file]').setInputFiles({
+    name: 'signed.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\n%%EOF'),
+  });
+  await dialog.getByRole('button', { name: 'Create project' }).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(/hours billed every 4 weeks, next draft/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit project' }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit project' });
+  await expect(edit.getByRole('textbox', { name: 'Bill every' })).toHaveValue('4');
+  await edit.getByRole('textbox', { name: 'Bill every' }).fill('2');
+  await edit.getByRole('button', { name: 'Save project' }).click();
+  await expect(page.getByText(/hours billed every 2 weeks/)).toBeVisible();
+
+  await page.goto('/invoices/recurring');
+  await expect(page.getByRole('link', { name: 'Edit on project' }).first()).toBeVisible();
+  await page.goto('/contracts');
+  await expect(page.getByText(`${project} contract`)).toBeVisible();
+});
+
+test('bank details are entered on the account, and payments land in it', async ({ page }) => {
+  const client = `Litware ${Date.now()}`;
+  const account = `Main ${Date.now()}`;
+  await addClient(page, client);
+
+  await page.goto('/settings/business');
+  await page.getByRole('link', { name: /Default/ }).click();
+  await page.getByRole('button', { name: 'Add account' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add account' });
+  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(account);
+  await dialog.getByRole('button', { name: 'Add a line' }).click();
+  await dialog.getByRole('textbox', { name: 'Label, row 1' }).fill('IBAN');
+  await dialog.getByRole('textbox', { name: 'Value, row 1' }).fill('XX00 1234');
+  await dialog.getByRole('button', { name: 'Add account' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('combobox', { name: 'Paid into' })).toHaveValue(/[0-9a-f-]{36}/);
+  await expect(page.getByText('XX00 1234')).toBeVisible();
+  await page.getByRole('button', { name: /^Save/ }).first().click();
+
+  // A payment goes to that account without being told.
+  await page.goto('/payments');
+  await page.getByRole('button', { name: 'Record payment' }).first().click();
+  const pay = page.getByRole('dialog', { name: 'Record payment' });
+  await pay.getByRole('combobox', { name: 'Client', exact: true }).selectOption({ label: client });
+  await pay.getByRole('textbox', { name: /^Amount received/ }).fill('120');
+  await expect(pay.getByRole('combobox', { name: 'Paid into' })).toHaveValue(/[0-9a-f-]{36}/);
+  await pay.getByRole('button', { name: 'Record payment' }).click();
+  await expect(page).toHaveURL(/\/payments\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('region', { name: 'Where it landed' })).toContainText(account);
+});

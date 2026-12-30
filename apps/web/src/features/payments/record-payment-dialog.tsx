@@ -2,7 +2,10 @@ import {
   type PaymentDetail,
   type PaymentInput,
   recordPayment,
+  settleFinancePayment,
+  useListBusinessProfiles,
   useListCurrencies,
+  useListFinanceAccounts,
   useListOpenInvoices,
 } from '@invoice-studio/api-client';
 import { useMutation } from '@tanstack/react-query';
@@ -11,7 +14,8 @@ import { type FormEvent, useId, useMemo, useState } from 'react';
 import { Button, Select } from '@/components/ui/controls';
 import { FormError, FormField, TextArea, TextInput } from '@/components/ui/form';
 import { Dialog } from '@/components/ui/page';
-import { unwrap } from '@/lib/api';
+import { cleanAmount } from '@/features/finance/model';
+import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import {
   buildPaymentInput,
@@ -33,6 +37,8 @@ export type PayableInvoice = {
   currency: string;
   /** Server decimal string. */
   balance: string;
+  /** Whose receiving account the payment is expected in; the default profile's when unset. */
+  businessProfileId?: string;
 };
 
 export function RecordPaymentDialog({
@@ -88,6 +94,10 @@ export function RecordPaymentForm({
       unwrap(await recordPayment(data, { headers: { 'Idempotency-Key': idemKey } })) as PaymentDetail,
   });
   const methodsId = useId();
+  const destination = useDestination(invoice?.businessProfileId);
+  const [arrived, setArrived] = useState('');
+  // Set when the payment is saved but could not be added to the account.
+  const [notLanded, setNotLanded] = useState<string | null>(null);
 
   const set = <K extends keyof PaymentForm>(k: K, v: PaymentForm[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -101,21 +111,41 @@ export function RecordPaymentForm({
   // Problems with fields the form shows inline stay there; anything else (an
   // invoice, an allocation) is explained in the preview area.
   const inline = ['clientId', 'currency', 'amount', 'receivedOn'];
+  const account = destination.account;
+  const converted = !!account && account.currency !== form.currency;
+  const arrivedMissing = converted && arrived.trim() === '';
   const previewMessage =
     previewError && !Object.keys(previewError.fields).some((k) => inline.includes(k)) ? previewError.message : null;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
-    if (!input) return;
+    if (!input || arrivedMissing) return;
+    let res: PaymentDetail;
     try {
-      const res = await record.mutateAsync(input);
-      await refresh();
-      onRecorded?.(res);
-      onClose();
+      res = await record.mutateAsync(input);
     } catch {
-      // Shown from record.error.
+      return; // Shown from record.error.
     }
+    if (account) {
+      try {
+        // No idempotency key: the server never records more than the payment.
+        await settleFinancePayment(res.id, {
+          accountId: account.id,
+          amountCredited: cleanAmount(converted ? arrived : form.amount),
+          settledOn: form.receivedOn,
+        });
+      } catch (err) {
+        await refresh();
+        setNotLanded(
+          `The payment is saved, but it isn't in ${account.name} yet: ${errorMessage(err)} Add it from the payment's page.`,
+        );
+        return;
+      }
+    }
+    await refresh();
+    onRecorded?.(res);
+    onClose();
   }
 
   const show = (k: 'clientId' | 'amount' | 'receivedOn') => (touched ? problems[k] : undefined) ?? errors[k];
@@ -169,6 +199,36 @@ export function RecordPaymentForm({
         </FormField>
       </div>
 
+      {destination.accounts.length > 0 && (
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="Paid into" help="Change it if the client paid somewhere else">
+            <Select value={account?.id ?? ''} onChange={(e) => destination.choose(e.target.value)}>
+              <option value="">Don't add to an account</option>
+              {destination.accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} ({a.currency})
+                </option>
+              ))}
+            </Select>
+          </FormField>
+          {converted && (
+            <FormField
+              label={`Amount that arrived (${account.currency})`}
+              help="What the account actually received"
+              error={touched && arrivedMissing ? 'Enter the amount that arrived.' : undefined}
+            >
+              <TextInput
+                inputMode="decimal"
+                autoComplete="off"
+                className="text-right tabular-nums"
+                value={arrived}
+                onChange={(e) => setArrived(e.target.value)}
+              />
+            </FormField>
+          )}
+        </div>
+      )}
+
       <FormField label="Notes" help="Private, never printed">
         <TextArea rows={2} value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={2000} />
       </FormField>
@@ -181,17 +241,34 @@ export function RecordPaymentForm({
         hasInput={input !== null}
       />
 
-      <FormError>{submitError.message}</FormError>
+      <FormError>{notLanded ?? submitError.message}</FormError>
 
       <div className="-mx-5 -mb-4 flex justify-end gap-2 border-t border-line px-5 py-3">
-        <Button onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={record.isPending}>
+        <Button onClick={onClose}>{notLanded ? 'Close' : 'Cancel'}</Button>
+        <Button type="submit" variant="primary" disabled={record.isPending || !!notLanded}>
           {record.isPending && <LoaderCircle className="size-3.5 animate-spin" aria-hidden />}
           Record payment
         </Button>
       </div>
     </form>
   );
+}
+
+/**
+ * The open accounts, and the one a payment goes into: the business profile's
+ * receiving account until another is picked.
+ */
+function useDestination(businessProfileId?: string) {
+  const accountsQuery = useListFinanceAccounts({ limit: 200 });
+  const profilesQuery = useListBusinessProfiles();
+  const [picked, setPicked] = useState<string | null>(null);
+  const accounts = (accountsQuery.data ? unwrap(accountsQuery.data).items : undefined) ?? [];
+  const profiles = profilesQuery.data ? unwrap(profilesQuery.data) : [];
+  const profile = Array.isArray(profiles)
+    ? profiles.find((p) => (businessProfileId ? p.id === businessProfileId : p.isDefault))
+    : undefined;
+  const id = picked ?? profile?.receivingAccountId ?? '';
+  return { accounts, account: accounts.find((a) => a.id === id), choose: setPicked };
 }
 
 /** Client, currency and (optionally) invoices to apply the payment to. */

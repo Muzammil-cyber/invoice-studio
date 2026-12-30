@@ -15,6 +15,8 @@ import type { RecurringScheduleTaxBase } from './recurringScheduleTaxBase';
 import type { RecurringTax } from './recurringTax';
 
 export interface RecurringSchedule {
+  /** Drafts take their lines from the project's unbilled time */
+  billTime: boolean;
   businessProfileId: string;
   charges: RecurringCharge[];
   clientId: string;
@@ -53,6 +55,12 @@ export interface RecurringSchedule {
   nextRunDate: string | null;
   notes: string;
   paymentTermsDays: number;
+  /**
+     * The project this schedule bills, if any
+     * @nullable
+     */
+  projectId: string | null;
+  projectName: string;
   reference: string;
   /** Recent periods, newest first (only on single-schedule responses) */
   runs: RecurringRun[];

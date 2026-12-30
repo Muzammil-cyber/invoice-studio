@@ -166,6 +166,7 @@ import type {
   ListWorkLogsParams,
   Locale,
   LoginInputBody,
+  MoveFinanceSettlementRequest,
   NumberExampleOutputBody,
   OpenInvoice,
   PaymentDetail,
@@ -19827,6 +19828,102 @@ export function useDownloadReportCsv<TData = Awaited<ReturnType<typeof downloadR
 
 
 
+
+export type moveFinanceSettlementResponse200 = {
+  data: FinanceSettlement
+  status: 200
+}
+
+export type moveFinanceSettlementResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type moveFinanceSettlementResponseSuccess = (moveFinanceSettlementResponse200) & {
+  headers: Headers;
+};
+export type moveFinanceSettlementResponseError = (moveFinanceSettlementResponseDefault) & {
+  headers: Headers;
+};
+
+export type moveFinanceSettlementResponse = (moveFinanceSettlementResponseSuccess | moveFinanceSettlementResponseError)
+
+export const getMoveFinanceSettlementUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/settlements/${id}/move`
+}
+
+/**
+ * For money that arrived somewhere else: voids the deposit and fee and records them in the new account, which must use the same currency.
+ * @summary Move a settlement to another account
+ */
+export const moveFinanceSettlement = async (id: string,
+    moveFinanceSettlementRequest: MoveFinanceSettlementRequest, options?: Parameters<typeof apiFetch>[1]): Promise<moveFinanceSettlementResponse> => {
+
+  return apiFetch<moveFinanceSettlementResponse>(getMoveFinanceSettlementUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(moveFinanceSettlementRequest)
+  }
+);}
+
+
+
+
+
+export const getMoveFinanceSettlementMutationKey = () => ['moveFinanceSettlement'] as const;
+
+export const getMoveFinanceSettlementMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveFinanceSettlement>>, TError,MoveFinanceSettlementMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof moveFinanceSettlement>>, TError,MoveFinanceSettlementMutationVariables, TContext> => {
+
+const mutationKey = getMoveFinanceSettlementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof moveFinanceSettlement>>, MoveFinanceSettlementMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  moveFinanceSettlement(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MoveFinanceSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof moveFinanceSettlement>>>
+    export type MoveFinanceSettlementMutationBody = MoveFinanceSettlementRequest
+    export type MoveFinanceSettlementMutationError = ErrorModel
+    export type MoveFinanceSettlementMutationVariables = {id: string;data: MoveFinanceSettlementRequest}
+
+    /**
+ * For money that arrived somewhere else: voids the deposit and fee and records them in the new account, which must use the same currency.
+ * @summary Move a settlement to another account
+ */
+export const useMoveFinanceSettlement = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveFinanceSettlement>>, TError,MoveFinanceSettlementMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof moveFinanceSettlement>>,
+        TError,
+        MoveFinanceSettlementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMoveFinanceSettlementMutationOptions(options), queryClient);
+    }
 
 export type voidFinanceSettlementResponse200 = {
   data: FinanceSettlement

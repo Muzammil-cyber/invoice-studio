@@ -11,6 +11,9 @@ import { type FormEvent, useState } from 'react';
 import { Button, Select } from '@/components/ui/controls';
 import { FormError, FormField, TextArea, TextInput } from '@/components/ui/form';
 import { Dialog } from '@/components/ui/page';
+import type { PaymentRow } from '@/features/business/form-model';
+import { newRow } from '@/features/business/form-model';
+import { PaymentDetailsEditor } from '@/features/business/payment-details-editor';
 import { fieldErrors, todayISO } from '@/features/payments/model';
 import { unwrap } from '@/lib/api';
 import { type AccountKind, accountKinds, cleanAmount } from './model';
@@ -57,6 +60,11 @@ function AccountForm({
     openingDate: account?.openingDate ?? todayISO(),
     notes: account?.notes ?? '',
   }));
+  const [rows, setRows] = useState<PaymentRow[]>(() =>
+    (account?.paymentDetails ?? []).map((l) => newRow(l.label, l.value)),
+  );
+  // Completely empty rows are dropped; `sent[i]` is the row the server calls paymentDetails[i].
+  const sent = rows.filter((r) => r.label.trim() !== '' || r.value.trim() !== '');
   const currencies = useListCurrencies();
   const refresh = useRefreshFinance();
   const save = useMutation({
@@ -72,8 +80,13 @@ function AccountForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    e.stopPropagation();
     try {
-      const a = await save.mutateAsync({ ...form, openingBalance: cleanAmount(form.openingBalance ?? '') || '0' });
+      const a = await save.mutateAsync({
+        ...form,
+        openingBalance: cleanAmount(form.openingBalance ?? '') || '0',
+        paymentDetails: sent.map((r) => ({ label: r.label, value: r.value })),
+      });
       await refresh();
       onSaved?.(a);
       onClose();
@@ -133,10 +146,19 @@ function AccountForm({
       <FormField label="Bank or provider" help="Optional, for your reference">
         <TextInput value={form.institution} onChange={(e) => set('institution', e.target.value)} maxLength={120} />
       </FormField>
+      <fieldset className="m-0 grid gap-2 border-0 p-0">
+        <legend className="mb-1.5 text-[12px] font-medium">Details for getting paid</legend>
+        <p className="text-[12px] text-ink-muted">
+          Account number, IBAN and so on. Invoices print these when a business profile is paid into this account.
+        </p>
+        <PaymentDetailsEditor rows={rows} onChange={setRows} errors={rowErrors(errs.fields, sent)} />
+      </fieldset>
       <FormField label="Notes" help="Private">
         <TextArea rows={2} value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={2000} />
       </FormField>
-      <FormError>{Object.keys(errs.fields).length === 0 ? errs.message : null}</FormError>
+      <FormError>
+        {Object.keys(errs.fields).every((k) => k.startsWith('paymentDetails')) ? errs.message : null}
+      </FormError>
       <div className="-mx-5 -mb-4 flex justify-end gap-2 border-t border-line px-5 py-3">
         <Button onClick={onClose}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={save.isPending}>
@@ -146,4 +168,15 @@ function AccountForm({
       </div>
     </form>
   );
+}
+
+/** Server errors for `paymentDetails[2]` shown on the row that was sent third. */
+function rowErrors(fields: Record<string, string>, sent: PaymentRow[]) {
+  const out: Record<string, string> = {};
+  for (const [field, message] of Object.entries(fields)) {
+    const m = /^paymentDetails\[(\d+)\]/.exec(field);
+    const row = m && sent[Number(m[1])];
+    if (row) out[`paymentDetails.${row.key}.label`] = message;
+  }
+  return out;
 }

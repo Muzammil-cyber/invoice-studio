@@ -50,6 +50,7 @@ type BusinessProfileInput struct {
 	DefaultNotes        string        `json:"defaultNotes,omitempty" maxLength:"2000"`
 	DefaultFooter       string        `json:"defaultFooter,omitempty" maxLength:"1000"`
 	PaymentDetails      []PaymentLine `json:"paymentDetails" maxItems:"12"`
+	ReceivingAccountID  string        `json:"receivingAccountId,omitempty" format:"uuid" doc:"The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails"`
 	InvoicePrefix       string        `json:"invoicePrefix" maxLength:"20"`
 	InvoiceNumberFormat string        `json:"invoiceNumberFormat" minLength:"1" maxLength:"60" doc:"Tokens: {prefix}, {year}, {seq} or {seq:N} (zero-padded to N digits)"`
 	// Estimates are numbered per profile too, from their own gap-free sequence.
@@ -190,7 +191,7 @@ func CreateParams(in BusinessProfileInput) dbq.CreateBusinessProfileParams {
 		Website: u.Website, Address: u.Address, Country: u.Country, TaxIDLabel: u.TaxIDLabel, TaxID: u.TaxID,
 		DefaultCurrency: u.DefaultCurrency, DefaultPaymentTerms: u.DefaultPaymentTerms,
 		DefaultTemplateID: u.DefaultTemplateID, DefaultNotes: u.DefaultNotes, DefaultFooter: u.DefaultFooter,
-		PaymentDetails: u.PaymentDetails, InvoicePrefix: u.InvoicePrefix, InvoiceNumberFormat: u.InvoiceNumberFormat,
+		ReceivingAccountID: u.ReceivingAccountID, PaymentDetails: u.PaymentDetails, InvoicePrefix: u.InvoicePrefix, InvoiceNumberFormat: u.InvoiceNumberFormat,
 		EstimatePrefix: u.EstimatePrefix, EstimateNumberFormat: u.EstimateNumberFormat, Locale: u.Locale,
 	}
 }
@@ -214,8 +215,17 @@ func UpdateParams(id uuid.UUID, in BusinessProfileInput) dbq.UpdateBusinessProfi
 		DefaultTemplateID: in.DefaultTemplateID, DefaultNotes: in.DefaultNotes, DefaultFooter: in.DefaultFooter,
 		PaymentDetails: raw, InvoicePrefix: in.InvoicePrefix, InvoiceNumberFormat: in.InvoiceNumberFormat,
 		EstimatePrefix: in.EstimatePrefix, EstimateNumberFormat: estimateFormat(in.EstimateNumberFormat),
-		Locale: locale.Normalize(in.Locale),
+		Locale: locale.Normalize(in.Locale), ReceivingAccountID: optionalID(in.ReceivingAccountID),
 	}
+}
+
+// optionalID is nil for an empty or malformed id (the API validates the format).
+func optionalID(s string) *uuid.UUID {
+	id, err := uuid.Parse(s)
+	if err != nil {
+		return nil
+	}
+	return &id
 }
 
 func estimateFormat(f string) string {
@@ -223,6 +233,15 @@ func estimateFormat(f string) string {
 		return DefaultNumberFormat
 	}
 	return f
+}
+
+// DecodePaymentDetails decodes saved payment detail rows.
+func DecodePaymentDetails(raw []byte) []PaymentLine {
+	out := []PaymentLine{}
+	if len(raw) > 0 {
+		_ = json.Unmarshal(raw, &out) // written by this application; never invalid
+	}
+	return out
 }
 
 // PaymentDetails decodes a profile's payment details.
@@ -247,7 +266,7 @@ func ToAPI(p dbq.BusinessProfile, nextSeq, nextEstimateSeq int64, year int) Busi
 			Website: p.Website, Address: p.Address, TaxIDLabel: p.TaxIDLabel, TaxID: p.TaxID,
 			DefaultCurrency: p.DefaultCurrency, DefaultPaymentTerms: int(p.DefaultPaymentTerms),
 			DefaultTemplateID: p.DefaultTemplateID, DefaultNotes: p.DefaultNotes, DefaultFooter: p.DefaultFooter,
-			PaymentDetails: PaymentDetails(p), InvoicePrefix: p.InvoicePrefix, InvoiceNumberFormat: p.InvoiceNumberFormat,
+			ReceivingAccountID: idString(p.ReceivingAccountID), PaymentDetails: PaymentDetails(p), InvoicePrefix: p.InvoicePrefix, InvoiceNumberFormat: p.InvoiceNumberFormat,
 			EstimatePrefix: p.EstimatePrefix, EstimateNumberFormat: p.EstimateNumberFormat, Locale: p.Locale,
 		},
 		LogoFileID:            p.LogoFileID,
@@ -299,8 +318,9 @@ func Load(ctx context.Context, q *dbq.Queries, p dbq.BusinessProfile, now time.T
 	return ToAPI(p, seq, est, now.Year()), nil
 }
 
-// Snapshot freezes a profile for an issued invoice.
-func Snapshot(_ context.Context, p dbq.BusinessProfile) document.BusinessSnapshot {
+// Snapshot freezes a profile for an issued invoice. Payment details come from
+// the account the profile is paid into, when that account has any.
+func Snapshot(ctx context.Context, q *dbq.Queries, p dbq.BusinessProfile) (document.BusinessSnapshot, error) {
 	s := document.BusinessSnapshot{
 		ProfileID: p.ID, Name: p.Name, LegalName: p.LegalName, Tagline: p.Tagline, Email: p.Email,
 		Phone: p.Phone, Website: p.Website, Address: p.Address, TaxIDLabel: p.TaxIDLabel, TaxID: p.TaxID,
@@ -309,10 +329,20 @@ func Snapshot(_ context.Context, p dbq.BusinessProfile) document.BusinessSnapsho
 	if p.Country != nil {
 		s.Country = *p.Country
 	}
-	for _, pd := range PaymentDetails(p) {
+	lines := PaymentDetails(p)
+	if p.ReceivingAccountID != nil {
+		a, err := q.FinanceGetAccount(ctx, *p.ReceivingAccountID)
+		if err != nil {
+			return s, fmt.Errorf("receiving account: %w", err)
+		}
+		if own := DecodePaymentDetails(a.PaymentDetails); len(own) > 0 {
+			lines = own
+		}
+	}
+	for _, pd := range lines {
 		s.PaymentDetails = append(s.PaymentDetails, document.KeyValue{Label: pd.Label, Value: pd.Value})
 	}
-	return s
+	return s, nil
 }
 
 // ErrNoDefault means no business profile exists yet.
@@ -338,4 +368,11 @@ func LogoAsset(ctx context.Context, q *dbq.Queries, store storage.Storage, fileI
 		return "logo.jpg", data, nil
 	}
 	return "logo.png", data, nil
+}
+
+func idString(id *uuid.UUID) string {
+	if id == nil {
+		return ""
+	}
+	return id.String()
 }

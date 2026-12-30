@@ -6,6 +6,7 @@
  * OpenAPI spec version: dev
  */
 import type { FinanceAccountKind } from './financeAccountKind';
+import type { PaymentLine } from './paymentLine';
 
 export interface FinanceAccount {
   archived: boolean;
@@ -22,6 +23,8 @@ export interface FinanceAccount {
   notes: string;
   openingBalance: string;
   openingDate: string;
+  /** Printed on invoices of the business profiles paid into this account */
+  paymentDetails: PaymentLine[];
   transactionCount: number;
   updatedAt: string;
 }

@@ -132,7 +132,11 @@ func issue(ctx context.Context, q *dbq.Queries, inv dbq.Invoice, in InvoiceIssue
 	}
 	number := business.FormatNumber(profile.InvoiceNumberFormat, profile.InvoicePrefix, year, seq)
 
-	bjson, err := json.Marshal(business.Snapshot(ctx, profile))
+	biz, err := business.Snapshot(ctx, q, profile)
+	if err != nil {
+		return err
+	}
+	bjson, err := json.Marshal(biz)
 	if err != nil {
 		return err
 	}

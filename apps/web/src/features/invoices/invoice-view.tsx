@@ -141,6 +141,7 @@ export function InvoiceView({ invoice }: { invoice: Invoice }) {
             amountPaid={invoice.amountPaid}
             balance={invoice.balance}
             clientId={invoice.clientId}
+            businessProfileId={invoice.businessProfileId}
           />
         </div>
       </aside>

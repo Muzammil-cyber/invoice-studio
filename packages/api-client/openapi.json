@@ -2142,6 +2142,11 @@
             "maxLength": 50,
             "type": "string"
           },
+          "receivingAccountId": {
+            "description": "The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails",
+            "format": "uuid",
+            "type": "string"
+          },
           "tagline": {
             "description": "For example: Software engineering",
             "maxLength": 200,
@@ -2268,6 +2273,11 @@
           },
           "phone": {
             "maxLength": 50,
+            "type": "string"
+          },
+          "receivingAccountId": {
+            "description": "The account this business is paid into. Its payment details, when it has any, are printed instead of paymentDetails",
+            "format": "uuid",
             "type": "string"
           },
           "tagline": {
@@ -4732,6 +4742,13 @@
             "format": "date",
             "type": "string"
           },
+          "paymentDetails": {
+            "description": "Printed on invoices of the business profiles paid into this account",
+            "items": {
+              "$ref": "#/components/schemas/PaymentLine"
+            },
+            "type": "array"
+          },
           "transactionCount": {
             "format": "int32",
             "type": "integer"
@@ -4754,7 +4771,8 @@
           "transactionCount",
           "archived",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "paymentDetails"
         ],
         "type": "object"
       },
@@ -4800,6 +4818,14 @@
             "description": "Transactions can't be dated before this",
             "format": "date",
             "type": "string"
+          },
+          "paymentDetails": {
+            "description": "What a client needs to pay into this account. Left out on update, the saved ones are kept",
+            "items": {
+              "$ref": "#/components/schemas/PaymentLine"
+            },
+            "maxItems": 12,
+            "type": "array"
           }
         },
         "required": [
@@ -7526,6 +7552,18 @@
         ],
         "type": "object"
       },
+      "MoveFinanceSettlementRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "accountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      },
       "NumberExampleOutputBody": {
         "additionalProperties": false,
         "properties": {
@@ -9181,6 +9219,10 @@
       "RecurringSchedule": {
         "additionalProperties": false,
         "properties": {
+          "billTime": {
+            "description": "Drafts take their lines from the project's unbilled time",
+            "type": "boolean"
+          },
           "businessProfileId": {
             "format": "uuid",
             "type": "string"
@@ -9307,6 +9349,17 @@
             "format": "int64",
             "type": "integer"
           },
+          "projectId": {
+            "description": "The project this schedule bills, if any",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectName": {
+            "type": "string"
+          },
           "reference": {
             "type": "string"
           },
@@ -9402,6 +9455,9 @@
           "total",
           "nextLinePreview",
           "sourceInvoiceId",
+          "projectId",
+          "projectName",
+          "billTime",
           "lastError",
           "runs",
           "createdAt",
@@ -9412,6 +9468,10 @@
       "RecurringScheduleInput": {
         "additionalProperties": false,
         "properties": {
+          "billTime": {
+            "description": "Take each draft's lines from the project's unbilled time instead of lines. Needs a project; updates that leave it out keep it",
+            "type": "boolean"
+          },
           "businessProfileId": {
             "description": "Defaults to the default business profile",
             "format": "uuid",
@@ -9476,11 +9536,11 @@
             "type": "boolean"
           },
           "lines": {
+            "description": "At least one, unless billTime",
             "items": {
               "$ref": "#/components/schemas/InvoiceLineInput"
             },
             "maxItems": 500,
-            "minItems": 1,
             "type": "array"
           },
           "maxRuns": {
@@ -9501,11 +9561,16 @@
             "type": "string"
           },
           "paymentTermsDays": {
-            "description": "Days from the draft's date to its due date. Defaults to the client's terms, then the profile's",
+            "description": "Days from the draft's date to its due date. Defaults to the client's terms, then the profile's. Ignored for a project's schedule, which uses the project's terms",
             "format": "int64",
             "maximum": 365,
             "minimum": 0,
             "type": "integer"
+          },
+          "projectId": {
+            "description": "Make this the project's billing. Set when the schedule is created; updates keep it",
+            "format": "uuid",
+            "type": "string"
           },
           "reference": {
             "maxLength": 200,
@@ -9541,7 +9606,6 @@
         },
         "required": [
           "clientId",
-          "lines",
           "frequency"
         ],
         "type": "object"
@@ -20991,6 +21055,58 @@
         "summary": "Download a report as CSV",
         "tags": [
           "Reports"
+        ]
+      }
+    },
+    "/api/v1/settlements/{id}/move": {
+      "post": {
+        "description": "For money that arrived somewhere else: voids the deposit and fee and records them in the new account, which must use the same currency.",
+        "operationId": "moveFinanceSettlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveFinanceSettlementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinanceSettlement"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Move a settlement to another account",
+        "tags": [
+          "Finance"
         ]
       }
     },

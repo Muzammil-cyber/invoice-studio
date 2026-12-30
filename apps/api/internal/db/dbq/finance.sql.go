@@ -97,9 +97,9 @@ func (q *Queries) FinanceCollectedEntries(ctx context.Context, arg FinanceCollec
 const financeCreateAccount = `-- name: FinanceCreateAccount :one
 
 
-INSERT INTO financial_accounts (name, kind, currency, institution, opening_balance, opening_date, notes)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at
+INSERT INTO financial_accounts (name, kind, currency, institution, opening_balance, opening_date, notes, payment_details)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at, payment_details
 `
 
 type FinanceCreateAccountParams struct {
@@ -110,6 +110,7 @@ type FinanceCreateAccountParams struct {
 	OpeningBalance decimal.Decimal
 	OpeningDate    time.Time
 	Notes          string
+	PaymentDetails json.RawMessage
 }
 
 // Accounts, transactions, transfers, conversions and payment settlements
@@ -125,6 +126,7 @@ func (q *Queries) FinanceCreateAccount(ctx context.Context, arg FinanceCreateAcc
 		arg.OpeningBalance,
 		arg.OpeningDate,
 		arg.Notes,
+		arg.PaymentDetails,
 	)
 	var i FinancialAccount
 	err := row.Scan(
@@ -139,6 +141,7 @@ func (q *Queries) FinanceCreateAccount(ctx context.Context, arg FinanceCreateAcc
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentDetails,
 	)
 	return i, err
 }
@@ -512,7 +515,7 @@ func (q *Queries) FinanceFxDifferenceEntries(ctx context.Context, arg FinanceFxD
 }
 
 const financeGetAccount = `-- name: FinanceGetAccount :one
-SELECT a.id, a.name, a.kind, a.currency, a.institution, a.opening_balance, a.opening_date, a.notes, a.archived_at, a.created_at, a.updated_at,
+SELECT a.id, a.name, a.kind, a.currency, a.institution, a.opening_balance, a.opening_date, a.notes, a.archived_at, a.created_at, a.updated_at, a.payment_details,
        coalesce((SELECT sum(t.amount) FROM transactions t WHERE t.account_id = a.id AND t.voided_at IS NULL), 0)::numeric(20,4) AS transactions_total,
        (SELECT count(*) FROM transactions t WHERE t.account_id = a.id AND t.voided_at IS NULL)::int AS transaction_count
 FROM financial_accounts a
@@ -531,6 +534,7 @@ type FinanceGetAccountRow struct {
 	ArchivedAt        *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	PaymentDetails    json.RawMessage
 	TransactionsTotal decimal.Decimal
 	TransactionCount  int32
 }
@@ -550,6 +554,7 @@ func (q *Queries) FinanceGetAccount(ctx context.Context, id uuid.UUID) (FinanceG
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentDetails,
 		&i.TransactionsTotal,
 		&i.TransactionCount,
 	)
@@ -1068,7 +1073,7 @@ func (q *Queries) FinanceListAccountTransactions(ctx context.Context, arg Financ
 }
 
 const financeListAccounts = `-- name: FinanceListAccounts :many
-SELECT a.id, a.name, a.kind, a.currency, a.institution, a.opening_balance, a.opening_date, a.notes, a.archived_at, a.created_at, a.updated_at,
+SELECT a.id, a.name, a.kind, a.currency, a.institution, a.opening_balance, a.opening_date, a.notes, a.archived_at, a.created_at, a.updated_at, a.payment_details,
        coalesce((SELECT sum(t.amount) FROM transactions t WHERE t.account_id = a.id AND t.voided_at IS NULL), 0)::numeric(20,4) AS transactions_total,
        (SELECT count(*) FROM transactions t WHERE t.account_id = a.id AND t.voided_at IS NULL)::int AS transaction_count
 FROM financial_accounts a
@@ -1097,6 +1102,7 @@ type FinanceListAccountsRow struct {
 	ArchivedAt        *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	PaymentDetails    json.RawMessage
 	TransactionsTotal decimal.Decimal
 	TransactionCount  int32
 }
@@ -1128,6 +1134,7 @@ func (q *Queries) FinanceListAccounts(ctx context.Context, arg FinanceListAccoun
 			&i.ArchivedAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PaymentDetails,
 			&i.TransactionsTotal,
 			&i.TransactionCount,
 		); err != nil {
@@ -1297,7 +1304,7 @@ func (q *Queries) FinanceListPaymentSettlements(ctx context.Context, paymentID u
 }
 
 const financeLockAccount = `-- name: FinanceLockAccount :one
-SELECT id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at FROM financial_accounts WHERE id = $1 FOR UPDATE
+SELECT id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at, payment_details FROM financial_accounts WHERE id = $1 FOR UPDATE
 `
 
 func (q *Queries) FinanceLockAccount(ctx context.Context, id uuid.UUID) (FinancialAccount, error) {
@@ -1315,6 +1322,7 @@ func (q *Queries) FinanceLockAccount(ctx context.Context, id uuid.UUID) (Financi
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentDetails,
 	)
 	return i, err
 }
@@ -1489,7 +1497,7 @@ const financeSetAccountArchived = `-- name: FinanceSetAccountArchived :one
 UPDATE financial_accounts
 SET archived_at = CASE WHEN $2::boolean THEN coalesce(archived_at, now()) ELSE NULL END, updated_at = now()
 WHERE id = $1
-RETURNING id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at
+RETURNING id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at, payment_details
 `
 
 type FinanceSetAccountArchivedParams struct {
@@ -1512,6 +1520,7 @@ func (q *Queries) FinanceSetAccountArchived(ctx context.Context, arg FinanceSetA
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentDetails,
 	)
 	return i, err
 }
@@ -1543,7 +1552,7 @@ func (q *Queries) FinanceSettlementByTransaction(ctx context.Context, depositTra
 }
 
 const financeShareAccount = `-- name: FinanceShareAccount :one
-SELECT id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at FROM financial_accounts WHERE id = $1 FOR SHARE
+SELECT id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at, payment_details FROM financial_accounts WHERE id = $1 FOR SHARE
 `
 
 // Shares the account row so it can't change (currency, opening date, archive)
@@ -1563,6 +1572,7 @@ func (q *Queries) FinanceShareAccount(ctx context.Context, id uuid.UUID) (Financ
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentDetails,
 	)
 	return i, err
 }
@@ -1651,9 +1661,9 @@ func (q *Queries) FinanceUnsettledPayments(ctx context.Context) ([]FinanceUnsett
 
 const financeUpdateAccount = `-- name: FinanceUpdateAccount :one
 UPDATE financial_accounts
-SET name = $2, kind = $3, currency = $4, institution = $5, opening_balance = $6, opening_date = $7, notes = $8, updated_at = now()
+SET name = $2, kind = $3, currency = $4, institution = $5, opening_balance = $6, opening_date = $7, notes = $8, payment_details = $9, updated_at = now()
 WHERE id = $1
-RETURNING id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at
+RETURNING id, name, kind, currency, institution, opening_balance, opening_date, notes, archived_at, created_at, updated_at, payment_details
 `
 
 type FinanceUpdateAccountParams struct {
@@ -1665,6 +1675,7 @@ type FinanceUpdateAccountParams struct {
 	OpeningBalance decimal.Decimal
 	OpeningDate    time.Time
 	Notes          string
+	PaymentDetails json.RawMessage
 }
 
 func (q *Queries) FinanceUpdateAccount(ctx context.Context, arg FinanceUpdateAccountParams) (FinancialAccount, error) {
@@ -1677,6 +1688,7 @@ func (q *Queries) FinanceUpdateAccount(ctx context.Context, arg FinanceUpdateAcc
 		arg.OpeningBalance,
 		arg.OpeningDate,
 		arg.Notes,
+		arg.PaymentDetails,
 	)
 	var i FinancialAccount
 	err := row.Scan(
@@ -1691,6 +1703,7 @@ func (q *Queries) FinanceUpdateAccount(ctx context.Context, arg FinanceUpdateAcc
 		&i.ArchivedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PaymentDetails,
 	)
 	return i, err
 }

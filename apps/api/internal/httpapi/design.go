@@ -388,7 +388,10 @@ func useBusiness(ctx context.Context, d Deps, doc *document.Data, id *uuid.UUID)
 		logo = name
 		doc.Assets = map[string][]byte{name: data}
 	}
-	snap := business.Snapshot(ctx, p)
+	snap, err := business.Snapshot(ctx, d.Queries, p)
+	if err != nil {
+		return nil, err
+	}
 	doc.Business = snap.Party(logo)
 
 	doc.Payment = nil

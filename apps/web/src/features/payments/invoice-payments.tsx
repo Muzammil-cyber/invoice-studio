@@ -29,6 +29,7 @@ export type InvoicePaymentsProps = {
   amountPaid: string;
   balance: string;
   clientId: string;
+  businessProfileId?: string;
 };
 
 export function InvoicePayments(props: InvoicePaymentsProps) {
@@ -43,7 +44,15 @@ export function InvoicePayments(props: InvoicePaymentsProps) {
   return <IssuedInvoicePayments {...props} />;
 }
 
-function IssuedInvoicePayments({ invoiceId, currency, total, amountPaid, balance, clientId }: InvoicePaymentsProps) {
+function IssuedInvoicePayments({
+  invoiceId,
+  currency,
+  total,
+  amountPaid,
+  balance,
+  clientId,
+  businessProfileId,
+}: InvoicePaymentsProps) {
   const query = useListInvoicePayments(invoiceId);
   const data = query.data ? unwrap(query.data) : undefined;
   const refresh = useRefreshAfterPayment();
@@ -155,7 +164,7 @@ function IssuedInvoicePayments({ invoiceId, currency, total, amountPaid, balance
       <RecordPaymentDialog
         open={recording}
         onClose={() => setRecording(false)}
-        invoice={{ id: invoiceId, clientId, currency: cur, balance: totals.balance }}
+        invoice={{ id: invoiceId, clientId, currency: cur, balance: totals.balance, businessProfileId }}
       />
 
       <ConfirmDialog

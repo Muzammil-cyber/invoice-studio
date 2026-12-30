@@ -476,7 +476,7 @@ func (q *Queries) InvoiceCollectedByCurrency(ctx context.Context, arg InvoiceCol
 }
 
 const invoiceGetDefaultBusinessProfile = `-- name: InvoiceGetDefaultBusinessProfile :one
-SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale FROM business_profiles
+SELECT id, name, legal_name, tagline, email, phone, website, address, country, tax_id_label, tax_id, logo_file_id, default_currency, default_payment_terms, default_template_id, default_notes, default_footer, payment_details, invoice_prefix, invoice_number_format, is_default, archived_at, created_at, updated_at, estimate_prefix, estimate_number_format, locale, receiving_account_id FROM business_profiles
 WHERE archived_at IS NULL
 ORDER BY is_default DESC, created_at
 LIMIT 1
@@ -514,6 +514,7 @@ func (q *Queries) InvoiceGetDefaultBusinessProfile(ctx context.Context) (Busines
 		&i.EstimatePrefix,
 		&i.EstimateNumberFormat,
 		&i.Locale,
+		&i.ReceivingAccountID,
 	)
 	return i, err
 }

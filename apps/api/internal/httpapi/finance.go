@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/google/uuid"
 
 	"invoice-studio/api/internal/finance"
 	"invoice-studio/api/internal/fx"
@@ -647,6 +648,29 @@ func registerFinance(api huma.API, d Deps) {
 			return nil, err
 		}
 		s, err := svc.VoidSettlement(ctx, id, in.Body.Reason)
+		if err != nil {
+			return nil, financeError(err)
+		}
+		return &struct{ Body finance.FinanceSettlement }{s}, nil
+	})
+	huma.Register(api, huma.Operation{
+		OperationID: "moveFinanceSettlement",
+		Method:      http.MethodPost,
+		Path:        "/api/v1/settlements/{id}/move",
+		Summary:     "Move a settlement to another account",
+		Description: "For money that arrived somewhere else: voids the deposit and fee and records them in the new account, which must use the same currency.",
+		Tags:        tags,
+	}, func(ctx context.Context, in *struct {
+		ID   string `path:"id"`
+		Body struct {
+			AccountID uuid.UUID `json:"accountId"`
+		}
+	}) (*struct{ Body finance.FinanceSettlement }, error) {
+		id, err := parsePathID(in.ID, "Settlement not found.")
+		if err != nil {
+			return nil, err
+		}
+		s, err := svc.MoveSettlement(ctx, id, in.Body.AccountID)
 		if err != nil {
 			return nil, financeError(err)
 		}

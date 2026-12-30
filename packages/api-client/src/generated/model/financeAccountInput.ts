@@ -6,6 +6,7 @@
  * OpenAPI spec version: dev
  */
 import type { FinanceAccountInputKind } from './financeAccountInputKind';
+import type { PaymentLine } from './paymentLine';
 
 export interface FinanceAccountInput {
   currency: string;
@@ -23,4 +24,9 @@ export interface FinanceAccountInput {
   openingBalance?: string;
   /** Transactions can't be dated before this */
   openingDate: string;
+  /**
+     * What a client needs to pay into this account. Left out on update, the saved ones are kept
+     * @maxItems 12
+     */
+  paymentDetails?: PaymentLine[];
 }

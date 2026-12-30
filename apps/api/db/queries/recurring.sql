@@ -4,19 +4,20 @@
 INSERT INTO recurring_schedules (
     business_profile_id, client_id, name, frequency, day_of_month, last_day_of_month, start_date,
     next_run_date, end_date, max_runs, currency, title, reference, notes, footer, template_id, tax_base,
-    discount_kind, discount_value, payment_terms_days, source_invoice_id, repeat_every
+    discount_kind, discount_value, payment_terms_days, source_invoice_id, repeat_every,
+    project_id, bill_time
 ) VALUES (
     @business_profile_id, @client_id, @name, @frequency, sqlc.narg('day_of_month'), @last_day_of_month, @start_date,
     @next_run_date, sqlc.narg('end_date'), sqlc.narg('max_runs'), @currency, @title, @reference, @notes, @footer,
     @template_id, @tax_base, sqlc.narg('discount_kind'), sqlc.narg('discount_value'), @payment_terms_days,
-    sqlc.narg('source_invoice_id'), @repeat_every
+    sqlc.narg('source_invoice_id'), @repeat_every, sqlc.narg('project_id'), @bill_time
 )
 RETURNING *;
 
 -- name: RecurringUpdate :one
 UPDATE recurring_schedules SET
     business_profile_id = @business_profile_id, client_id = @client_id, name = @name, frequency = @frequency,
-    repeat_every = @repeat_every,
+    repeat_every = @repeat_every, bill_time = @bill_time,
     day_of_month = sqlc.narg('day_of_month'), last_day_of_month = @last_day_of_month, start_date = @start_date,
     next_run_date = sqlc.narg('next_run_date'), end_date = sqlc.narg('end_date'), max_runs = sqlc.narg('max_runs'),
     status = @status, currency = @currency, title = @title, reference = @reference, notes = @notes, footer = @footer,
@@ -120,3 +121,7 @@ LIMIT 100;
 
 -- name: RecurringInsertAudit :exec
 INSERT INTO audit_log (action, entity_type, entity_id, data) VALUES ($1, $2, $3, $4);
+
+-- A period with nothing to bill leaves no run behind.
+-- name: RecurringDeleteRun :exec
+DELETE FROM recurring_runs WHERE id = $1;

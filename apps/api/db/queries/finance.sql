@@ -5,8 +5,8 @@
 -- ── Accounts ───────────────────────────────────────────────────────────────
 
 -- name: FinanceCreateAccount :one
-INSERT INTO financial_accounts (name, kind, currency, institution, opening_balance, opening_date, notes)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO financial_accounts (name, kind, currency, institution, opening_balance, opening_date, notes, payment_details)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING *;
 
 -- name: FinanceGetAccount :one
@@ -37,7 +37,7 @@ LIMIT @row_limit;
 
 -- name: FinanceUpdateAccount :one
 UPDATE financial_accounts
-SET name = $2, kind = $3, currency = $4, institution = $5, opening_balance = $6, opening_date = $7, notes = $8, updated_at = now()
+SET name = $2, kind = $3, currency = $4, institution = $5, opening_balance = $6, opening_date = $7, notes = $8, payment_details = $9, updated_at = now()
 WHERE id = $1
 RETURNING *;
 

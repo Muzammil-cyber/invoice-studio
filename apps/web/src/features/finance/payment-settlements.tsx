@@ -1,10 +1,16 @@
-import { useListFinancePaymentSettlements, voidFinanceSettlement } from '@invoice-studio/api-client';
+import {
+  type FinanceSettlement,
+  moveFinanceSettlement,
+  useListFinanceAccounts,
+  useListFinancePaymentSettlements,
+  voidFinanceSettlement,
+} from '@invoice-studio/api-client';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import { Button } from '@/components/ui/controls';
+import { Button, Select } from '@/components/ui/controls';
 import { Badge } from '@/components/ui/page';
 import { Table, Td, Th } from '@/components/ui/table';
-import { unwrap } from '@/lib/api';
+import { errorMessage, unwrap } from '@/lib/api';
 import { formatDate, formatMoney } from '@/lib/format';
 import { isNegative, isZeroAmount } from './model';
 import { useRefreshFinance } from './queries';
@@ -17,6 +23,18 @@ export function PaymentSettlements({ paymentId, voided }: { paymentId: string; v
   const [settling, setSettling] = useState(false);
   const [voiding, setVoiding] = useState<string | null>(null);
   const refresh = useRefreshFinance();
+  const accountsQuery = useListFinanceAccounts({ limit: 200 });
+  const accounts = (accountsQuery.data ? unwrap(accountsQuery.data).items : undefined) ?? [];
+  const [moveError, setMoveError] = useState<string | null>(null);
+  const move = async (s: FinanceSettlement, accountId: string) => {
+    setMoveError(null);
+    try {
+      await moveFinanceSettlement(s.id, { accountId });
+      await refresh();
+    } catch (err) {
+      setMoveError(errorMessage(err));
+    }
+  };
   const data = q.data ? unwrap(q.data) : undefined;
   if (!data) return null;
   const canSettle = !voided && !isZeroAmount(data.unsettled);
@@ -80,7 +98,24 @@ export function PaymentSettlements({ paymentId, voided }: { paymentId: string; v
                   <Td className={`text-right tabular-nums ${isNegative(s.fxDifference) ? 'text-danger' : ''}`}>
                     {s.paymentCurrency === s.settledCurrency ? '—' : formatMoney(s.fxDifference, s.settledCurrency)}
                   </Td>
-                  <Td className="text-right">
+                  <Td className="whitespace-nowrap text-right">
+                    {!s.voided && accounts.some((a) => a.id !== s.accountId && a.currency === s.settledCurrency) && (
+                      <Select
+                        aria-label={`Move from ${s.accountName} to another account`}
+                        className="mr-2 inline-block w-auto"
+                        value=""
+                        onChange={(e) => e.target.value && move(s, e.target.value)}
+                      >
+                        <option value="">Move to…</option>
+                        {accounts
+                          .filter((a) => a.id !== s.accountId && a.currency === s.settledCurrency)
+                          .map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.name}
+                            </option>
+                          ))}
+                      </Select>
+                    )}
                     {!s.voided && (
                       <Button size="sm" variant="ghost" onClick={() => setVoiding(s.id)}>
                         Void
@@ -92,6 +127,11 @@ export function PaymentSettlements({ paymentId, voided }: { paymentId: string; v
             </tbody>
           </Table>
         </div>
+      )}
+      {moveError && (
+        <p role="alert" className="text-[13px] text-danger">
+          {moveError}
+        </p>
       )}
       <SettleDialog open={settling} onClose={() => setSettling(false)} paymentId={paymentId} />
       <VoidDialog

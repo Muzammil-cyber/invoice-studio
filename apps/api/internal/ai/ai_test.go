@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -204,6 +205,20 @@ func TestAnthropicAdapter(t *testing.T) {
 	}
 	if body["model"] != DefaultAnthropicModel || body["output_config"] == nil || body["tools"] == nil {
 		t.Fatalf("request body: %v", body)
+	}
+	if body["cache_control"] == nil {
+		t.Fatal("a tool loop should cache the conversation")
+	}
+	body = nil
+	if _, err := p.Complete(context.Background(), Request{System: "sys", Messages: []Message{{Role: RoleUser, Text: "hi"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if body["cache_control"] != nil || !strings.Contains(fmt.Sprint(body["system"]), "cache_control") {
+		t.Fatalf("a one-off request caches only the system prompt: %v", body)
+	}
+	limit := statusError(http.StatusBadRequest, "400 You have reached your specified API usage limits.")
+	if limit.Kind != ErrRateLimit || !strings.Contains(limit.Message, "spending limit") {
+		t.Fatalf("usage limit error: %+v", limit)
 	}
 
 	bad, _ := New(Config{Provider: "anthropic", APIKey: "wrong-key-123", BaseURL: srv.URL, Timeout: 5 * time.Second})

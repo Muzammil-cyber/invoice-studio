@@ -14,6 +14,7 @@ import { Route as AskRouteImport } from './routes/ask'
 import { Route as ContractsRouteImport } from './routes/contracts'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as ExpensesRouteImport } from './routes/expenses'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
@@ -71,6 +72,11 @@ const DesignRoute = DesignRouteImport.update({
 const ExpensesRoute = ExpensesRouteImport.update({
   id: '/expenses',
   path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/contracts': typeof ContractsRoute
   '/design': typeof DesignRoute
   '/expenses': typeof ExpensesRoute
+  '/guide': typeof GuideRoute
   '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/setup': typeof SetupRoute
@@ -286,6 +293,7 @@ export interface FileRoutesByTo {
   '/contracts': typeof ContractsRoute
   '/design': typeof DesignRoute
   '/expenses': typeof ExpensesRoute
+  '/guide': typeof GuideRoute
   '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/setup': typeof SetupRoute
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   '/contracts': typeof ContractsRoute
   '/design': typeof DesignRoute
   '/expenses': typeof ExpensesRoute
+  '/guide': typeof GuideRoute
   '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/setup': typeof SetupRoute
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/contracts'
     | '/design'
     | '/expenses'
+    | '/guide'
     | '/login'
     | '/reports'
     | '/setup'
@@ -408,6 +418,7 @@ export interface FileRouteTypes {
     | '/contracts'
     | '/design'
     | '/expenses'
+    | '/guide'
     | '/login'
     | '/reports'
     | '/setup'
@@ -448,6 +459,7 @@ export interface FileRouteTypes {
     | '/contracts'
     | '/design'
     | '/expenses'
+    | '/guide'
     | '/login'
     | '/reports'
     | '/setup'
@@ -489,6 +501,7 @@ export interface RootRouteChildren {
   ContractsRoute: typeof ContractsRoute
   DesignRoute: typeof DesignRoute
   ExpensesRoute: typeof ExpensesRoute
+  GuideRoute: typeof GuideRoute
   LoginRoute: typeof LoginRoute
   ReportsRoute: typeof ReportsRoute
   SetupRoute: typeof SetupRoute
@@ -549,6 +562,13 @@ declare module '@tanstack/react-router' {
       path: '/expenses'
       fullPath: '/expenses'
       preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -820,6 +840,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContractsRoute: ContractsRoute,
   DesignRoute: DesignRoute,
   ExpensesRoute: ExpensesRoute,
+  GuideRoute: GuideRoute,
   LoginRoute: LoginRoute,
   ReportsRoute: ReportsRoute,
   SetupRoute: SetupRoute,

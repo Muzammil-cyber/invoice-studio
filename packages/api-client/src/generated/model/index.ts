@@ -295,6 +295,7 @@ export * from './listWorkLogsParams';
 export * from './locale';
 export * from './loginInputBody';
 export * from './margins';
+export * from './moveFinanceSettlementRequest';
 export * from './numberExampleOutputBody';
 export * from './openInvoice';
 export * from './page';

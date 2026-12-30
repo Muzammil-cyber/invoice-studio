@@ -19,6 +19,8 @@ The first release.
 - Recurring schedules (weekly, monthly, quarterly, yearly, or every N days, weeks, months or years, such
   as every 4 weeks) that create drafts for you to review; they
   never issue or send anything.
+- A project can be billed from its own form: unbilled hours or a fixed amount, on any cadence, with its
+  contract file attached at the same time. A guide at /guide shows where each detail is entered once.
 
 ### Design Studio
 
@@ -37,7 +39,10 @@ The first release.
 ### International finance
 
 - Accounts (bank, wallet, cash, card), transactions, transfers and currency conversions.
-- Settlements that record where a payment landed, possibly in another currency.
+- Settlements that record where a payment landed, possibly in another currency, and can be moved to
+  another account.
+- Payment details are kept on the account. A business profile picks the account it is paid into, and
+  recorded payments go there unless another is chosen.
 - Exchange rates from a free keyless provider, an alternative provider, or entered by hand;
   FX gains and losses, refreshed daily; a reporting currency with a saved conversion basis; a dashboard
   that states its basis and lists every rate used.

@@ -13,6 +13,8 @@ import type { RecurringScheduleInputFrequency } from './recurringScheduleInputFr
 import type { RecurringScheduleInputTaxBase } from './recurringScheduleInputTaxBase';
 
 export interface RecurringScheduleInput {
+  /** Take each draft's lines from the project's unbilled time instead of lines. Needs a project; updates that leave it out keep it */
+  billTime?: boolean;
   /** Defaults to the default business profile */
   businessProfileId?: string;
   /** @maxItems 20 */
@@ -48,10 +50,10 @@ export interface RecurringScheduleInput {
   /** Monthly, quarterly and yearly: run on the last day of the month instead */
   lastDayOfMonth?: boolean;
   /**
-     * @minItems 1
+     * At least one, unless billTime
      * @maxItems 500
      */
-  lines: InvoiceLineInput[];
+  lines?: InvoiceLineInput[];
   /**
      * Stop after creating this many drafts
      * @minimum 1
@@ -69,11 +71,13 @@ export interface RecurringScheduleInput {
      */
   notes?: string;
   /**
-     * Days from the draft's date to its due date. Defaults to the client's terms, then the profile's
+     * Days from the draft's date to its due date. Defaults to the client's terms, then the profile's. Ignored for a project's schedule, which uses the project's terms
      * @minimum 0
      * @maximum 365
      */
   paymentTermsDays?: number;
+  /** Make this the project's billing. Set when the schedule is created; updates keep it */
+  projectId?: string;
   /** @maxLength 200 */
   reference?: string;
   /** The first run is on or after this date. Defaults to today. Weekly schedules run on its weekday; every-N, quarterly and yearly schedules count from it */

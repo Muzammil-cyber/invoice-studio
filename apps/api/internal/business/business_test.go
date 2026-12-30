@@ -165,7 +165,11 @@ func TestMappingRoundTrip(t *testing.T) {
 		t.Fatalf("ToAPI: %+v", out)
 	}
 
-	s := Snapshot(t.Context(), row)
+	// Without a receiving account the query handle is never used.
+	s, err := Snapshot(t.Context(), nil, row)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if s.ProfileID != row.ID || s.Country != "DE" || len(s.PaymentDetails) != 1 || *s.LogoFileID != logo {
 		t.Fatalf("snapshot: %+v", s)
 	}

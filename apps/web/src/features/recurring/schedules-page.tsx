@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ChevronLeft, LoaderCircle, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/controls';
+import { Button, buttonVariants } from '@/components/ui/controls';
 import { FormError } from '@/components/ui/form';
 import { Badge, EmptyState, PageBody, PageHeader } from '@/components/ui/page';
 import { errorMessage, unwrap } from '@/lib/api';
@@ -100,18 +100,27 @@ function ScheduleCard({ schedule: s, onEdit }: { schedule: RecurringSchedule; on
             <Badge tone={statusTone[s.status]}>{statusLabel[s.status]}</Badge>
           </div>
           <span className="text-ink-muted">
-            {s.clientName} · {s.description} · {formatMoney(s.total, s.currency)}
+            {s.clientName} · {s.description} · {s.billTime ? 'Unbilled hours' : formatMoney(s.total, s.currency)}
           </span>
           <span className="text-ink-muted">
             {[next, runsText(s), s.endDate ? `ends ${formatDate(s.endDate)}` : null].filter(Boolean).join(' · ')}
           </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {s.status !== 'ended' && (
-            <Button size="sm" onClick={onEdit} disabled={busy}>
-              Edit
-            </Button>
-          )}
+          {s.status !== 'ended' &&
+            (s.projectId ? (
+              <Link
+                to="/projects/$projectId"
+                params={{ projectId: s.projectId }}
+                className={buttonVariants({ size: 'sm' })}
+              >
+                Edit on project
+              </Link>
+            ) : (
+              <Button size="sm" onClick={onEdit} disabled={busy}>
+                Edit
+              </Button>
+            ))}
           {s.status === 'active' && (
             <Button size="sm" onClick={() => void act(() => pauseRecurringSchedule(s.id))} disabled={busy}>
               Pause
