@@ -178,6 +178,13 @@ func serve() error {
 	if err := queue.Start(ctx); err != nil {
 		return fmt.Errorf("start background jobs: %w", err)
 	}
+	// A backup missed while the server was off runs now. A failure here must not
+	// stop the app from starting.
+	if queued, err := backups.CatchUp(ctx, schedule); err != nil {
+		log.Warn("could not queue the missed backup", "error", err)
+	} else if queued {
+		log.Info("backup overdue: queued one now")
+	}
 
 	router, _ := httpapi.New(httpapi.Deps{
 		Backups:        backups,

@@ -373,6 +373,47 @@ func TestFailedBackupIsRecorded(t *testing.T) {
 	}
 }
 
+func TestCatchUpQueuesOnlyAnOverdueBackup(t *testing.T) {
+	pool := dbtest.New(t)
+	ctx := context.Background()
+	if err := jobs.Migrate(ctx, pool, nil); err != nil {
+		t.Fatal(err)
+	}
+	m := jobs.New(pool, nil)
+	dir := t.TempDir()
+	svc := backup.New(backup.Config{Dir: dir}, pool, m, nil)
+	backup.Register(m, svc, nil)
+	daily, err := backup.ParseSchedule("daily")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catchUp := func(want bool) {
+		t.Helper()
+		got, err := svc.CatchUp(ctx, daily)
+		if err != nil || got != want {
+			t.Fatalf("CatchUp = %v, %v; want %v", got, err, want)
+		}
+	}
+	exec := func(sql string) {
+		t.Helper()
+		if _, err := pool.Exec(ctx, sql); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if got, err := svc.CatchUp(ctx, nil); err != nil || got {
+		t.Fatalf("with backups off: CatchUp = %v, %v", got, err)
+	}
+	catchUp(true)  // never backed up
+	catchUp(false) // one is already queued
+
+	exec(`UPDATE backups SET status = 'succeeded'`)
+	catchUp(false) // the newest one is recent
+
+	exec(`UPDATE backups SET created_at = now() - interval '25 hours'`)
+	catchUp(true) // a scheduled time has passed
+}
+
 func TestOnlyOneBackupAtATime(t *testing.T) {
 	pool := dbtest.New(t)
 	ctx := context.Background()

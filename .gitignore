@@ -26,6 +26,7 @@ apps/web/.tanstack/
 .env
 .env.*
 !.env.example
+!deploy/.env.vps.example
 
 # Tests and coverage
 playwright-report/

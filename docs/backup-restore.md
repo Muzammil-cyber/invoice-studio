@@ -32,7 +32,8 @@ The server makes a backup on a schedule and keeps the newest ones:
 
 Only one backup runs at a time. A failed backup is not retried; the next scheduled
 run tries again, and the failure is listed with its reason. The schedule runs inside
-the server, so a server that is stopped at 02:00 skips that run.
+the server. A run missed while the server was stopped is made up with one backup at the
+next start, which also happens when there is no successful backup yet.
 
 ## Settings → Backups
 

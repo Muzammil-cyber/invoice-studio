@@ -130,6 +130,28 @@ func (s *Service) RunNow(ctx context.Context, trigger string) (Result, error) {
 	return Result{Filename: ptrVal(done.Filename), Path: filepath.Join(s.cfg.Dir, ptrVal(done.Filename)), Size: *done.SizeBytes}, nil
 }
 
+// CatchUp queues a scheduled backup if one is overdue: there is no successful
+// backup, or a scheduled time has passed since the newest one. Call it at
+// startup, after Reconcile, so a server that was off at the scheduled time
+// still gets backed up. A nil schedule means scheduled backups are off.
+func (s *Service) CatchUp(ctx context.Context, schedule river.PeriodicSchedule) (bool, error) {
+	if schedule == nil {
+		return false, nil
+	}
+	rows, err := s.q.BackupsListSucceeded(ctx) // newest first
+	if err != nil {
+		return false, err
+	}
+	if len(rows) > 0 && schedule.Next(rows[0].CreatedAt).After(time.Now()) {
+		return false, nil
+	}
+	_, err = s.Request(ctx, TriggerScheduled)
+	if errors.Is(err, ErrBusy) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
 // List returns the most recent runs, newest first. A successful run whose
 // archive has been deleted from disk is reported as missing.
 func (s *Service) List(ctx context.Context, limit int32) ([]dbq.Backup, error) {
