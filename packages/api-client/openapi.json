@@ -2527,7 +2527,7 @@
             ]
           },
           "canDelete": {
-            "description": "False once the client has invoices or payments; archive instead",
+            "description": "False once the client has invoices, payments, estimates, expenses or logged time; archive instead",
             "type": "boolean"
           },
           "contactName": {
@@ -9376,6 +9376,14 @@
             "format": "int64",
             "type": "integer"
           },
+          "projectEndDate": {
+            "description": "Billing stops at the project's end date; nextRunDate is null once nothing is left",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "projectId": {
             "description": "The project this schedule bills, if any",
             "format": "uuid",
@@ -9485,6 +9493,7 @@
           "projectId",
           "projectName",
           "billTime",
+          "projectEndDate",
           "lastError",
           "runs",
           "createdAt",
@@ -14453,7 +14462,7 @@
     },
     "/api/v1/clients/{id}": {
       "delete": {
-        "description": "Only for clients without invoices or payments. Archive the others.",
+        "description": "Only for clients without invoices, payments, estimates, expenses or logged time; archive the others. Their projects, contracts and billing schedules are removed too.",
         "operationId": "deleteClient",
         "parameters": [
           {
@@ -20217,6 +20226,40 @@
       }
     },
     "/api/v1/projects/{id}": {
+      "delete": {
+        "description": "Only for projects without work, expenses, estimates or invoices. Its billing schedule is removed; its contracts stay.",
+        "operationId": "deleteProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete a project",
+        "tags": [
+          "Projects"
+        ]
+      },
       "get": {
         "operationId": "getProject",
         "parameters": [

@@ -254,6 +254,24 @@ func registerProjects(api huma.API, svc *work.Service) {
 	})
 
 	huma.Register(api, huma.Operation{
+		OperationID: "deleteProject", Method: http.MethodDelete, Path: base + "/{id}", Summary: "Delete a project",
+		Description:   "Only for projects without work, expenses, estimates or invoices. Its billing schedule is removed; its contracts stay.",
+		Tags:          tags,
+		DefaultStatus: http.StatusNoContent,
+	}, func(ctx context.Context, in *struct {
+		ID string `path:"id" format:"uuid"`
+	}) (*struct{}, error) {
+		id, err := parseWorkID(in.ID, "project")
+		if err != nil {
+			return nil, err
+		}
+		if err := svc.DeleteProject(ctx, id); err != nil {
+			return nil, workErr(err)
+		}
+		return nil, nil
+	})
+
+	huma.Register(api, huma.Operation{
 		OperationID: "getProjectSummary", Method: http.MethodGet, Path: base + "/{id}/summary",
 		Summary:     "Totals for a project page",
 		Description: "Logged, billed and unbilled work, budget use, expenses, estimates and the invoices work went onto.",

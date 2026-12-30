@@ -87,7 +87,9 @@ function ScheduleCard({ schedule: s, onEdit }: { schedule: RecurringSchedule; on
       setBusy(false);
     }
   }
-  const next = nextRunText(s, formatDate);
+  const next = nextRunText(s, formatDate) ?? (s.status !== 'ended' && s.projectEndDate ? 'No more drafts' : null);
+  // Whichever comes first stops it.
+  const ends = [s.endDate, s.projectEndDate].filter((d): d is string => !!d).sort()[0];
   return (
     <li
       className="grid gap-2 rounded-lg border border-line bg-panel px-4 py-3 text-[13px]"
@@ -103,7 +105,7 @@ function ScheduleCard({ schedule: s, onEdit }: { schedule: RecurringSchedule; on
             {s.clientName} · {s.description} · {s.billTime ? 'Unbilled hours' : formatMoney(s.total, s.currency)}
           </span>
           <span className="text-ink-muted">
-            {[next, runsText(s), s.endDate ? `ends ${formatDate(s.endDate)}` : null].filter(Boolean).join(' · ')}
+            {[next, runsText(s), ends ? `ends ${formatDate(ends)}` : null].filter(Boolean).join(' · ')}
           </span>
         </div>
         <div className="flex flex-wrap gap-1.5">

@@ -3460,7 +3460,7 @@ export const CreateClientBody = zod.object({
 export const CreateClientResponse = zod.object({
   "address": zod.string(),
   "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
-  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "canDelete": zod.boolean().describe('False once the client has invoices, payments, estimates, expenses or logged time; archive instead'),
   "contactName": zod.string(),
   "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -3697,7 +3697,7 @@ export const PreviewClientImportResponse = zod.object({
 
 
 /**
- * Only for clients without invoices or payments. Archive the others.
+ * Only for clients without invoices, payments, estimates, expenses or logged time; archive the others. Their projects, contracts and billing schedules are removed too.
  * @summary Delete a client
  */
 export const DeleteClientParams = zod.object({
@@ -3717,7 +3717,7 @@ export const GetClientParams = zod.object({
 export const GetClientResponse = zod.object({
   "address": zod.string(),
   "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
-  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "canDelete": zod.boolean().describe('False once the client has invoices, payments, estimates, expenses or logged time; archive instead'),
   "contactName": zod.string(),
   "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -3797,7 +3797,7 @@ export const UpdateClientBody = zod.object({
 export const UpdateClientResponse = zod.object({
   "address": zod.string(),
   "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
-  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "canDelete": zod.boolean().describe('False once the client has invoices, payments, estimates, expenses or logged time; archive instead'),
   "contactName": zod.string(),
   "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -3872,7 +3872,7 @@ export const ArchiveClientParams = zod.object({
 export const ArchiveClientResponse = zod.object({
   "address": zod.string(),
   "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
-  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "canDelete": zod.boolean().describe('False once the client has invoices, payments, estimates, expenses or logged time; archive instead'),
   "contactName": zod.string(),
   "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -3936,7 +3936,7 @@ export const UnarchiveClientParams = zod.object({
 export const UnarchiveClientResponse = zod.object({
   "address": zod.string(),
   "archivedAt": zod.iso.datetime({"offset":true}).nullable(),
-  "canDelete": zod.boolean().describe('False once the client has invoices or payments; archive instead'),
+  "canDelete": zod.boolean().describe('False once the client has invoices, payments, estimates, expenses or logged time; archive instead'),
   "contactName": zod.string(),
   "country": zod.string().describe('ISO 3166-1 alpha-2 code, or empty'),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -9904,6 +9904,17 @@ export const CreateProjectResponse = zod.object({
 
 
 /**
+ * Only for projects without work, expenses, estimates or invoices. Its billing schedule is removed; its contracts stay.
+ * @summary Delete a project
+ */
+export const DeleteProjectParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteProjectResponse = zod.void()
+
+
+/**
  * @summary Get a project
  */
 export const GetProjectParams = zod.object({
@@ -10131,6 +10142,7 @@ export const ListRecurringSchedulesResponseItem = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),
@@ -10297,6 +10309,7 @@ export const CreateRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),
@@ -10413,6 +10426,7 @@ export const CreateRecurringScheduleFromInvoiceResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),
@@ -10520,6 +10534,7 @@ export const GetRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),
@@ -10689,6 +10704,7 @@ export const UpdateRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),
@@ -10764,6 +10780,7 @@ export const EndRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),
@@ -10839,6 +10856,7 @@ export const PauseRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),
@@ -10914,6 +10932,7 @@ export const ResumeRecurringScheduleResponse = zod.object({
   "nextRunDate": zod.iso.date().nullable().describe('Null once the schedule has ended'),
   "notes": zod.string(),
   "paymentTermsDays": zod.int(),
+  "projectEndDate": zod.iso.date().nullable().describe('Billing stops at the project\'s end date; nextRunDate is null once nothing is left'),
   "projectId": zod.uuid().nullable().describe('The project this schedule bills, if any'),
   "projectName": zod.string(),
   "reference": zod.string(),

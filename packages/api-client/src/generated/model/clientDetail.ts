@@ -12,7 +12,7 @@ export interface ClientDetail {
   address: string;
   /** @nullable */
   archivedAt: string | null;
-  /** False once the client has invoices or payments; archive instead */
+  /** False once the client has invoices, payments, estimates, expenses or logged time; archive instead */
   canDelete: boolean;
   contactName: string;
   /** ISO 3166-1 alpha-2 code, or empty */

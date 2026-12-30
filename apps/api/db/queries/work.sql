@@ -63,7 +63,8 @@ WHERE project_id = $1 AND archived_at IS NULL
 GROUP BY currency, (invoice_id IS NOT NULL), billable
 ORDER BY currency;
 
--- Invoices that work, expenses or estimates of a project were billed to.
+-- Invoices that work, expenses or estimates of a project were billed to, and
+-- those its billing schedule made.
 -- name: ProjectInvoices :many
 SELECT i.id, i.number, i.status, i.currency, i.total, i.amount_paid, i.issue_date, i.due_date, i.created_at
 FROM invoices i
@@ -73,8 +74,12 @@ WHERE i.id IN (
     SELECT e.invoice_id FROM expenses e WHERE e.project_id = @project_id AND e.invoice_id IS NOT NULL
     UNION
     SELECT s.converted_invoice_id FROM estimates s WHERE s.project_id = @project_id AND s.converted_invoice_id IS NOT NULL
+    UNION
+    SELECT r.invoice_id FROM recurring_runs r
+    JOIN recurring_schedules rs ON rs.id = r.schedule_id
+    WHERE rs.project_id = @project_id AND r.invoice_id IS NOT NULL
 )
-ORDER BY i.created_at DESC
+ORDER BY i.issue_date DESC, i.created_at DESC
 LIMIT 100;
 
 -- ── Contracts ──────────────────────────────────────────────────────────────
@@ -383,3 +388,24 @@ WHERE invoice_id = @invoice_id
   AND ('work_log:' || id::text = ANY(@removed::text[])
     OR ('work_group:' || project_id::text || ':' || unit || ':' || trim_scale(rate)::text = ANY(@removed::text[])
       AND NOT ('work_log:' || id::text = ANY(@kept::text[]))));
+
+-- Anything that makes a project part of the books: it then can't be deleted.
+-- name: ProjectHasRecords :one
+SELECT EXISTS (SELECT 1 FROM work_logs w WHERE w.project_id = @project_id::uuid)
+    OR EXISTS (SELECT 1 FROM expenses e WHERE e.project_id = @project_id::uuid)
+    OR EXISTS (SELECT 1 FROM estimates s WHERE s.project_id = @project_id::uuid)
+    OR EXISTS (SELECT 1 FROM recurring_runs r JOIN recurring_schedules rs ON rs.id = r.schedule_id
+               WHERE rs.project_id = @project_id::uuid AND r.invoice_id IS NOT NULL)
+    AS has_records;
+
+-- name: ProjectDeleteRuns :exec
+DELETE FROM recurring_runs WHERE schedule_id IN (SELECT id FROM recurring_schedules WHERE project_id = @project_id::uuid);
+
+-- name: ProjectDeleteSchedules :exec
+DELETE FROM recurring_schedules WHERE project_id = @project_id::uuid;
+
+-- name: ProjectUnlinkContracts :exec
+UPDATE contracts SET project_id = NULL, updated_at = now() WHERE project_id = @project_id::uuid;
+
+-- name: ProjectDelete :exec
+DELETE FROM projects WHERE id = @id;

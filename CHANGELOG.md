@@ -20,7 +20,8 @@ The first release.
   as every 4 weeks) that create drafts for you to review; they
   never issue or send anything.
 - A project can be billed from its own form: unbilled hours or a fixed amount, on any cadence, with its
-  contract file attached at the same time. A guide at /guide shows where each detail is entered once.
+  contract file attached at the same time. It can be invoiced from any business profile, and billing
+  stops at the project's end date. A project or client with no work or money records can be deleted. A guide at /guide shows where each detail is entered once.
 
 ### Design Studio
 

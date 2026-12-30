@@ -2,6 +2,7 @@ import type { RecurringSchedule } from '@invoice-studio/api-client';
 import { Select } from '@/components/ui/controls';
 import { FormField, TextInput } from '@/components/ui/form';
 import { PastDrafts } from '@/features/recurring/past-drafts';
+import { ProfileSelect } from '@/features/recurring/profile-select';
 import { type BillingForm, type BillingMode, type BillingUnit, retimed } from './billing-model';
 
 const units: { value: BillingUnit; label: string }[] = [
@@ -77,6 +78,9 @@ export function BillingFields({
             <TextInput type="date" value={f.startDate} onChange={(e) => set('startDate', e.target.value)} />
           </FormField>
         </div>
+      )}
+      {f.mode !== 'off' && (
+        <ProfileSelect value={f.profileId} onChange={(v) => set('profileId', v)} error={errors.businessProfileId} />
       )}
       {f.mode !== 'off' && retimed(f, schedule) && (
         <PastDrafts

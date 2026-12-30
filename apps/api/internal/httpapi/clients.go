@@ -53,7 +53,7 @@ type ClientInvoiceCounts struct {
 type ClientDetail struct {
 	Client
 	ClientInvoiceCounts ClientInvoiceCounts `json:"invoiceCounts"`
-	CanDelete           bool                `json:"canDelete" doc:"False once the client has invoices or payments; archive instead"`
+	CanDelete           bool                `json:"canDelete" doc:"False once the client has invoices, payments, estimates, expenses or logged time; archive instead"`
 }
 
 type ClientListOutput struct {
@@ -262,7 +262,7 @@ func registerClients(api huma.API, d Deps) {
 		Method:        http.MethodDelete,
 		Path:          "/api/v1/clients/{id}",
 		Summary:       "Delete a client",
-		Description:   "Only for clients without invoices or payments. Archive the others.",
+		Description:   "Only for clients without invoices, payments, estimates, expenses or logged time; archive the others. Their projects, contracts and billing schedules are removed too.",
 		Tags:          tags,
 		DefaultStatus: http.StatusNoContent,
 	}, func(ctx context.Context, in *clientIDInput) (*struct{}, error) {
@@ -277,6 +277,14 @@ func registerClients(api huma.API, d Deps) {
 			}
 			if has != nil && *has {
 				return errClientInUse()
+			}
+			// No records, so only setup is left: it goes with the client.
+			for _, step := range []func(context.Context, uuid.UUID) error{
+				q.ClientDeleteRuns, q.ClientDeleteSchedules, q.ClientDeleteContractFiles, q.ClientDeleteContracts, q.ClientDeleteProjects,
+			} {
+				if err := step(ctx, in.ID); err != nil {
+					return err
+				}
 			}
 			_, err = q.DeleteClient(ctx, in.ID)
 			return err
@@ -496,7 +504,7 @@ func clientErr(err error) error {
 }
 
 func errClientInUse() error {
-	return huma.Error409Conflict("This client has invoices or payments, so it can't be deleted. Archive the client instead: it disappears from lists and its records are kept.")
+	return huma.Error409Conflict("This client has invoices, payments, estimates, expenses or logged time, so it can't be deleted. Archive the client instead: it disappears from lists and its records are kept.")
 }
 
 func toClient(c dbq.Client) Client {

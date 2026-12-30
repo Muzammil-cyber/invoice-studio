@@ -473,6 +473,19 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, in RecurringSchedule
 	return s.Get(ctx, id)
 }
 
+// projectOver reports whether a project's end date leaves nothing to bill on
+// date. A fixed amount stops at the end date. Hours are billed after they are
+// worked, so the first run on or after the end date still happens.
+func projectOver(r Rule, billTime bool, end *time.Time, date time.Time) bool {
+	if end == nil {
+		return false
+	}
+	if billTime {
+		return r.FirstOnOrAfter(*end).Before(date)
+	}
+	return date.After(*end)
+}
+
 // firstRun is the next date a new or re-timed schedule runs. A start date in
 // the past only sets the rhythm (such as "day 1") unless backfill asks for the
 // past periods too. Nothing on or before last, the latest run made, repeats.
@@ -708,6 +721,10 @@ func (s *Service) runOnce(ctx context.Context, tx pgx.Tx, q *dbq.Queries, sched 
 		if p.Status != "active" {
 			return nil, s.advance(ctx, q, sched, r.After(runDate), runs)
 		}
+		// Nor is one whose end date has passed; moving the date picks it up again.
+		if projectOver(r, sched.BillTime, p.EndDate, runDate) {
+			return nil, s.advance(ctx, q, sched, r.After(runDate), runs)
+		}
 	}
 	run, err := q.RecurringInsertRun(ctx, dbq.RecurringInsertRunParams{ScheduleID: sched.ID, RunDate: runDate, PeriodStart: start, PeriodEnd: end})
 	switch {
@@ -731,7 +748,12 @@ func (s *Service) runOnce(ctx context.Context, tx pgx.Tx, q *dbq.Queries, sched 
 		var id uuid.UUID
 		if sched.BillTime {
 			var billed bool
-			id, billed, err = work.BillProjectTx(ctx, tx, s.invoices, project.ID, runDate, in, data)
+			// The run after the project's end bills only what was logged within it.
+			upTo := runDate
+			if project.EndDate != nil && project.EndDate.Before(upTo) {
+				upTo = *project.EndDate
+			}
+			id, billed, err = work.BillProjectTx(ctx, tx, s.invoices, project.ID, upTo, in, data)
 			if err == nil && !billed {
 				// Nothing logged: no draft, and time logged later goes on the next one.
 				if err := q.RecurringDeleteRun(ctx, run.ID); err != nil {
@@ -951,6 +973,10 @@ func (s *Service) toAPI(ctx context.Context, q *dbq.Queries, r dbq.RecurringSche
 		out.ProjectID, out.ProjectName = &v, p.Name
 		if p.PaymentTerms != nil {
 			out.PaymentTermsDays = int(*p.PaymentTerms)
+		}
+		out.ProjectEndDate = datePtr(p.EndDate)
+		if r.NextRunDate != nil && projectOver(rule, r.BillTime, p.EndDate, *r.NextRunDate) {
+			r.NextRunDate, out.NextRunDate = nil, nil
 		}
 	}
 	if r.SourceInvoiceID != nil {

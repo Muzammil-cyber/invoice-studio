@@ -19,6 +19,7 @@ import { errorMessage } from '@/lib/api';
 import { invalidateRecurring } from './cache';
 import { newRule, placeholders, type RuleForm, ruleFromSchedule, toRuleInput } from './model';
 import { PastDrafts } from './past-drafts';
+import { ProfileSelect } from './profile-select';
 import { RuleFields } from './rule-fields';
 
 /** Where field errors can't be shown next to a field, list them under the form. */
@@ -146,6 +147,7 @@ export function ScheduleDialog({
     schedule?.lines.length ? schedule.lines.map((l) => row(l)) : [row({ description: 'Retainer {month} {year}' })],
   );
   const [backfill, setBackfill] = useState(false);
+  const [profileId, setProfileId] = useState(schedule?.businessProfileId ?? '');
   // Past periods only come into it for a new schedule or one being re-timed.
   const retimed =
     !schedule || JSON.stringify(toRuleInput(rule)) !== JSON.stringify(toRuleInput(ruleFromSchedule(schedule)));
@@ -161,6 +163,7 @@ export function ScheduleDialog({
       name: name.trim() || undefined,
       ...toRuleInput(rule),
       backfillPast: retimed && backfill,
+      businessProfileId: profileId || undefined,
       lines: lines.map((l) => ({
         ...l.rest,
         description: l.description.trim(),
@@ -171,7 +174,6 @@ export function ScheduleDialog({
     if (!schedule) return base;
     return {
       ...base,
-      businessProfileId: schedule.businessProfileId,
       currency: schedule.clientId === clientId ? schedule.currency : undefined,
       title: schedule.title,
       reference: schedule.reference,
@@ -249,6 +251,7 @@ export function ScheduleDialog({
             />
           </FormField>
         </div>
+        <ProfileSelect value={profileId} onChange={setProfileId} error={errors.businessProfileId} />
         <RuleFields rule={rule} onChange={setRule} errors={errors} />
         {retimed && (
           <PastDrafts

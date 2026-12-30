@@ -265,6 +265,30 @@ test('a first draft date in the past asks before making drafts for it', async ({
   await expect(dialog.getByRole('status')).toContainText(/drafts will be made for past months/);
 });
 
+test('a project and then its client can be deleted', async ({ page }) => {
+  const client = `Proseware ${Date.now()}`;
+  const project = `Mistake ${Date.now()}`;
+  await addClient(page, client);
+  const clientPage = page.url();
+  await page.goto('/projects');
+  await page.getByRole('button', { name: 'New project' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'New project' });
+  await dialog.getByRole('combobox', { name: 'Client' }).selectOption({ label: client });
+  await dialog.getByRole('textbox', { name: 'Project name' }).fill(project);
+  await dialog.getByRole('button', { name: 'Create project' }).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete project' }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.getByText(project)).toHaveCount(0);
+
+  await page.goto(clientPage);
+  await page.getByRole('button', { name: 'Delete client' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete client' }).click();
+  await expect(page).toHaveURL(/\/clients$/);
+});
+
 test('bank details are entered on the account, and payments land in it', async ({ page }) => {
   const client = `Litware ${Date.now()}`;
   const account = `Main ${Date.now()}`;

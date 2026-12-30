@@ -6518,7 +6518,7 @@ export const getDeleteClientUrl = (id: string,) => {
 }
 
 /**
- * Only for clients without invoices or payments. Archive the others.
+ * Only for clients without invoices, payments, estimates, expenses or logged time; archive the others. Their projects, contracts and billing schedules are removed too.
  * @summary Delete a client
  */
 export const deleteClient = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteClientResponse> => {
@@ -6571,7 +6571,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteClientMutationVariables = {id: string}
 
     /**
- * Only for clients without invoices or payments. Archive the others.
+ * Only for clients without invoices, payments, estimates, expenses or logged time; archive the others. Their projects, contracts and billing schedules are removed too.
  * @summary Delete a client
  */
 export const useDeleteClient = <TError = ErrorModel,
@@ -17988,6 +17988,101 @@ export const useCreateProject = <TError = ErrorModel,
         TContext
       > => {
       return useMutation(getCreateProjectMutationOptions(options), queryClient);
+    }
+
+export type deleteProjectResponse204 = {
+  data: void
+  status: 204
+}
+
+export type deleteProjectResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type deleteProjectResponseSuccess = (deleteProjectResponse204) & {
+  headers: Headers;
+};
+export type deleteProjectResponseError = (deleteProjectResponseDefault) & {
+  headers: Headers;
+};
+
+export type deleteProjectResponse = (deleteProjectResponseSuccess | deleteProjectResponseError)
+
+export const getDeleteProjectUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/projects/${id}`
+}
+
+/**
+ * Only for projects without work, expenses, estimates or invoices. Its billing schedule is removed; its contracts stay.
+ * @summary Delete a project
+ */
+export const deleteProject = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<deleteProjectResponse> => {
+
+  return apiFetch<deleteProjectResponse>(getDeleteProjectUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteProjectMutationKey = () => ['deleteProject'] as const;
+
+export const getDeleteProjectMutationOptions = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProject>>, TError,DeleteProjectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteProject>>, TError,DeleteProjectMutationVariables, TContext> => {
+
+const mutationKey = getDeleteProjectMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteProject>>, DeleteProjectMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteProject(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteProjectMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProject>>>
+
+    export type DeleteProjectMutationError = ErrorModel
+    export type DeleteProjectMutationVariables = {id: string}
+
+    /**
+ * Only for projects without work, expenses, estimates or invoices. Its billing schedule is removed; its contracts stay.
+ * @summary Delete a project
+ */
+export const useDeleteProject = <TError = ErrorModel,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProject>>, TError,DeleteProjectMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteProject>>,
+        TError,
+        DeleteProjectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteProjectMutationOptions(options), queryClient);
     }
 
 export type getProjectResponse200 = {

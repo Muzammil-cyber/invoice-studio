@@ -193,8 +193,8 @@ function ClientView({ client }: { client: ClientDetail }) {
               title="Delete client"
               body={
                 client.canDelete
-                  ? 'Removes the client for good. Only clients without invoices or payments can be deleted.'
-                  : 'This client has invoices or payments, so it can’t be deleted: those records need it. Archive the client instead.'
+                  ? 'Removes the client for good, with its projects, contracts and billing schedules.'
+                  : 'This client has invoices, payments, estimates, expenses or logged time, so it can’t be deleted: those records need it. Archive the client instead.'
               }
               button={
                 <Button
@@ -279,11 +279,14 @@ function ClientView({ client }: { client: ClientDetail }) {
         }
       >
         <div className="grid gap-3 text-[13px]">
-          <p>This removes the client and their details for good. It can't be undone.</p>
+          <p>
+            This removes the client and their details for good, along with their projects, contracts (and attached
+            files) and billing schedules. It can't be undone.
+          </p>
           {remove.isError && (
             <FormError>
               {remove.error instanceof ApiError && remove.error.status === 409
-                ? 'This client now has invoices or payments, so it can’t be deleted. Archive the client instead.'
+                ? 'This client now has records, so it can’t be deleted. Archive the client instead.'
                 : `The client wasn't deleted: ${errorMessage(remove.error)}`}
             </FormError>
           )}

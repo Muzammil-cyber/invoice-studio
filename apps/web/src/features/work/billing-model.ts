@@ -15,6 +15,8 @@ export type BillingForm = {
   startDate: string;
   /** Also make drafts for periods before today; only offered for a past start date. */
   backfill: boolean;
+  /** Business profile to invoice from; empty means the default. */
+  profileId: string;
   /** Fixed mode with a single line: what it says and costs. */
   description: string;
   amount: string;
@@ -33,6 +35,7 @@ export function billingForm(s?: RecurringSchedule): BillingForm {
       unit: 'monthly',
       startDate: '',
       backfill: false,
+      profileId: '',
       description: 'Retainer {month} {year}',
       amount: '',
     };
@@ -44,6 +47,7 @@ export function billingForm(s?: RecurringSchedule): BillingForm {
     unit: quarterly ? 'monthly' : (s.frequency as BillingUnit),
     startDate: s.startDate,
     backfill: false,
+    profileId: s.businessProfileId,
     description: s.lines[0]?.description ?? '',
     amount: s.lines[0]?.unitPrice ?? '',
   };
@@ -103,7 +107,6 @@ export function scheduleInput(
       ];
   return {
     ...(current && {
-      businessProfileId: current.businessProfileId,
       title: current.title,
       reference: current.reference,
       notes: current.notes,
@@ -121,6 +124,7 @@ export function scheduleInput(
         lastDayOfMonth: current.lastDayOfMonth,
       }),
     }),
+    businessProfileId: f.profileId || undefined,
     name: current?.name ?? project.name,
     clientId: project.clientId,
     projectId: project.id,

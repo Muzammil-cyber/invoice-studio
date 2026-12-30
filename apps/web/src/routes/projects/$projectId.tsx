@@ -1,5 +1,6 @@
 import {
   ApiError,
+  deleteProject,
   type Project,
   type ProjectSummary,
   useGetProject,
@@ -7,13 +8,15 @@ import {
   useListRecurringSchedules,
   useListWorkLogs,
 } from '@invoice-studio/api-client';
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowLeft, FilePlus2, Pencil, Receipt } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { ArrowLeft, FilePlus2, Pencil, Receipt, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/controls';
 import { Badge, PageBody, PageHeader } from '@/components/ui/page';
 import { Table, Td, Th } from '@/components/ui/table';
 import { ProjectContractTerms } from '@/features/ai/contract-terms';
+import { ConfirmDialog } from '@/features/payments/confirm-dialog';
 import { cadence, liveSchedule } from '@/features/work/billing-model';
 import { ProjectDialog } from '@/features/work/project-dialog';
 import { EstimateStatusBadge, Loading, ProjectStatusBadge } from '@/features/work/shared';
@@ -55,6 +58,25 @@ function ProjectView({ project }: { project: Project }) {
   const logs = useListWorkLogs({ project: project.id, limit: 100 });
   const [editing, setEditing] = useState(false);
   const [billing, setBilling] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  async function remove() {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteProject(project.id);
+      await navigate({ to: '/projects' });
+      // Its queries are gone with the page; everything else refetches.
+      qc.removeQueries({ predicate: (q) => String(q.queryKey[0]).startsWith(`/api/v1/projects/${project.id}`) });
+      await qc.invalidateQueries();
+    } catch (err) {
+      setDeleteError(errorMessage(err));
+      setDeleting(false);
+    }
+  }
   const s = summary.data ? unwrap(summary.data) : undefined;
   const schedules = useListRecurringSchedules({ client: project.clientId });
   const schedule = schedules.data ? liveSchedule(unwrap(schedules.data), project.id) : undefined;
@@ -90,6 +112,16 @@ function ProjectView({ project }: { project: Project }) {
             <Button onClick={() => setEditing(true)}>
               <Pencil className="size-3.5" aria-hidden /> Edit project
             </Button>
+            <Button
+              variant="ghost"
+              className="text-danger"
+              onClick={() => {
+                setDeleteError(null);
+                setConfirming(true);
+              }}
+            >
+              <Trash2 className="size-3.5" aria-hidden /> Delete
+            </Button>
             <ProjectContractTerms project={project} />
             <Link
               to="/estimates/new"
@@ -119,6 +151,21 @@ function ProjectView({ project }: { project: Project }) {
 
         {s && <EstimatesAndInvoices summary={s} />}
       </PageBody>
+      <ConfirmDialog
+        open={confirming}
+        title={`Delete ${project.name}?`}
+        confirmLabel="Delete project"
+        danger
+        pending={deleting}
+        error={deleteError}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => void remove()}
+      >
+        <p>
+          This removes the project and its billing schedule. Its contracts stay with the client. It can't be undone.
+        </p>
+        <p className="text-ink-muted">A project with logged time, expenses, estimates or invoices can't be deleted.</p>
+      </ConfirmDialog>
       {editing && <ProjectDialog open project={project} onClose={() => setEditing(false)} />}
       {billing && (
         <BillWorkDialog

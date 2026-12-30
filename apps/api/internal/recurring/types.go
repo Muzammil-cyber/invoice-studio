@@ -128,6 +128,7 @@ type RecurringSchedule struct {
 	ProjectID         *string                    `json:"projectId" nullable:"true" format:"uuid" doc:"The project this schedule bills, if any"`
 	ProjectName       string                     `json:"projectName"`
 	BillTime          bool                       `json:"billTime" doc:"Drafts take their lines from the project's unbilled time"`
+	ProjectEndDate    *string                    `json:"projectEndDate" nullable:"true" format:"date" doc:"Billing stops at the project's end date; nextRunDate is null once nothing is left"`
 	LastError         string                     `json:"lastError" doc:"Why the last attempt made no draft (for example the client was archived); empty when fine"`
 	Runs              []RecurringRun             `json:"runs" doc:"Recent periods, newest first (only on single-schedule responses)"`
 	CreatedAt         time.Time                  `json:"createdAt"`

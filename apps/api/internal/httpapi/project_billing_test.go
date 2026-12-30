@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -110,5 +111,54 @@ func (f recurringFixture) expect(t *testing.T, rec *httptest.ResponseRecorder, s
 	t.Helper()
 	if rec.Code != status {
 		t.Fatalf("status %d, want %d: %s", rec.Code, status, rec.Body)
+	}
+}
+
+// The project page lists what its billing schedule made, not only logged work.
+func TestProjectShowsItsScheduledInvoices(t *testing.T) {
+	f := newRecurringFixture(t)
+	p := f.project(t, nil)
+	workPost[recurring.RecurringSchedule](t, f.ts, "/api/v1/recurring-invoices", map[string]any{
+		"clientId": f.client, "projectId": p.ID, "frequency": "monthly", "startDate": "2027-01-01", "backfillPast": true,
+		"lines": []any{invLine("Retainer", "1", "100")},
+	}, http.StatusCreated)
+	if res := f.run(t); res.Created != 3 {
+		t.Fatalf("run: %+v", res)
+	}
+	summary := workGet[work.ProjectSummary](t, f.ts, "/api/v1/projects/"+p.ID+"/summary")
+	if len(summary.Invoices) != 3 || summary.Invoices[0].IssueDate == nil || *summary.Invoices[0].IssueDate != "2027-03-01" {
+		t.Fatalf("project invoices: %+v", summary.Invoices)
+	}
+}
+
+func TestProjectBillingStopsAtTheProjectsEnd(t *testing.T) {
+	f := newRecurringFixture(t) // today is 15 March 2027
+	ended := map[string]any{"startDate": "2027-01-01", "endDate": "2027-02-10"}
+	fixed, hours := f.project(t, ended), f.project(t, map[string]any{"name": "Hourly", "startDate": "2027-01-01", "endDate": "2027-02-10"})
+	create := func(project string, extra map[string]any) recurring.RecurringSchedule {
+		body := map[string]any{"clientId": f.client, "projectId": project, "frequency": "monthly", "startDate": "2027-01-01", "backfillPast": true}
+		maps.Copy(body, extra)
+		return workPost[recurring.RecurringSchedule](t, f.ts, "/api/v1/recurring-invoices", body, http.StatusCreated)
+	}
+	a := create(fixed.ID, map[string]any{"lines": []any{invLine("Retainer", "1", "100")}})
+	b := create(hours.ID, map[string]any{"billTime": true})
+	// Within the project, then after its end: only the first is billed.
+	f.logTime(t, hours.ID, "2027-02-05", "2")
+	f.logTime(t, hours.ID, "2027-02-20", "7")
+
+	res := f.run(t)
+	// Fixed: January and February. Hours: the run of 1 March bills the 5th of February.
+	if res.Created != 3 || res.Failed != 0 {
+		t.Fatalf("run: %+v", res)
+	}
+	for _, id := range []string{a.ID, b.ID} {
+		got := workGet[recurring.RecurringSchedule](t, f.ts, "/api/v1/recurring-invoices/"+id)
+		if got.NextRunDate != nil || got.ProjectEndDate == nil || *got.ProjectEndDate != "2027-02-10" {
+			t.Fatalf("still billing after the end: %+v", got)
+		}
+	}
+	summary := workGet[work.ProjectSummary](t, f.ts, "/api/v1/projects/"+hours.ID+"/summary")
+	if len(summary.Invoices) != 1 || summary.Invoices[0].Total != "100.00" {
+		t.Fatalf("hours billed: %+v", summary.Invoices)
 	}
 }

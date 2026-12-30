@@ -32,6 +32,7 @@ const schedule = (extra: Partial<RecurringSchedule> = {}): RecurringSchedule => 
   projectId: null,
   projectName: '',
   billTime: false,
+  projectEndDate: null,
   lastError: '',
   lines: [],
   taxes: [],

@@ -185,6 +185,36 @@ func (s *Service) UpdateProject(ctx context.Context, id uuid.UUID, in ProjectInp
 	return s.GetProject(ctx, id)
 }
 
+// DeleteProject removes a project that has no work, expenses, estimates or
+// invoices. Its billing schedule goes with it; its contracts stay with the client.
+func (s *Service) DeleteProject(ctx context.Context, id uuid.UUID) error {
+	return s.tx(ctx, func(_ pgx.Tx, q *dbq.Queries) error {
+		p, err := q.ProjectGetForUpdate(ctx, id)
+		if err != nil {
+			return notFound("project", err)
+		}
+		has, err := q.ProjectHasRecords(ctx, id)
+		if err != nil {
+			return err
+		}
+		if has != nil && *has {
+			return &ConflictError{Message: "This project has logged time, expenses, estimates or invoices, so it can't be deleted. Set its status to archived to hide it."}
+		}
+		for _, step := range []func(context.Context, uuid.UUID) error{q.ProjectDeleteRuns, q.ProjectDeleteSchedules} {
+			if err := step(ctx, id); err != nil {
+				return err
+			}
+		}
+		if err := q.ProjectUnlinkContracts(ctx, id); err != nil {
+			return err
+		}
+		if err := q.ProjectDelete(ctx, id); err != nil {
+			return err
+		}
+		return audit(ctx, q, "project.deleted", "project", id, map[string]any{"name": p.Name})
+	})
+}
+
 // GetProject returns one project.
 func (s *Service) GetProject(ctx context.Context, id uuid.UUID) (Project, error) {
 	p, err := dbq.New(s.pool).ProjectGet(ctx, id)

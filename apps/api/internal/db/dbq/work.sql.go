@@ -1130,6 +1130,33 @@ func (q *Queries) ProjectCreate(ctx context.Context, arg ProjectCreateParams) (P
 	return i, err
 }
 
+const projectDelete = `-- name: ProjectDelete :exec
+DELETE FROM projects WHERE id = $1
+`
+
+func (q *Queries) ProjectDelete(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, projectDelete, id)
+	return err
+}
+
+const projectDeleteRuns = `-- name: ProjectDeleteRuns :exec
+DELETE FROM recurring_runs WHERE schedule_id IN (SELECT id FROM recurring_schedules WHERE project_id = $1::uuid)
+`
+
+func (q *Queries) ProjectDeleteRuns(ctx context.Context, projectID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, projectDeleteRuns, projectID)
+	return err
+}
+
+const projectDeleteSchedules = `-- name: ProjectDeleteSchedules :exec
+DELETE FROM recurring_schedules WHERE project_id = $1::uuid
+`
+
+func (q *Queries) ProjectDeleteSchedules(ctx context.Context, projectID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, projectDeleteSchedules, projectID)
+	return err
+}
+
 const projectExpenseTotals = `-- name: ProjectExpenseTotals :many
 SELECT currency, (invoice_id IS NOT NULL)::boolean AS billed, billable,
        count(*)::bigint AS entries, sum(amount)::numeric(20,4) AS amount
@@ -1246,6 +1273,23 @@ func (q *Queries) ProjectGetForUpdate(ctx context.Context, id uuid.UUID) (Projec
 	return i, err
 }
 
+const projectHasRecords = `-- name: ProjectHasRecords :one
+SELECT EXISTS (SELECT 1 FROM work_logs w WHERE w.project_id = $1::uuid)
+    OR EXISTS (SELECT 1 FROM expenses e WHERE e.project_id = $1::uuid)
+    OR EXISTS (SELECT 1 FROM estimates s WHERE s.project_id = $1::uuid)
+    OR EXISTS (SELECT 1 FROM recurring_runs r JOIN recurring_schedules rs ON rs.id = r.schedule_id
+               WHERE rs.project_id = $1::uuid AND r.invoice_id IS NOT NULL)
+    AS has_records
+`
+
+// Anything that makes a project part of the books: it then can't be deleted.
+func (q *Queries) ProjectHasRecords(ctx context.Context, projectID uuid.UUID) (*bool, error) {
+	row := q.db.QueryRow(ctx, projectHasRecords, projectID)
+	var has_records *bool
+	err := row.Scan(&has_records)
+	return has_records, err
+}
+
 const projectInvoices = `-- name: ProjectInvoices :many
 SELECT i.id, i.number, i.status, i.currency, i.total, i.amount_paid, i.issue_date, i.due_date, i.created_at
 FROM invoices i
@@ -1255,8 +1299,12 @@ WHERE i.id IN (
     SELECT e.invoice_id FROM expenses e WHERE e.project_id = $1 AND e.invoice_id IS NOT NULL
     UNION
     SELECT s.converted_invoice_id FROM estimates s WHERE s.project_id = $1 AND s.converted_invoice_id IS NOT NULL
+    UNION
+    SELECT r.invoice_id FROM recurring_runs r
+    JOIN recurring_schedules rs ON rs.id = r.schedule_id
+    WHERE rs.project_id = $1 AND r.invoice_id IS NOT NULL
 )
-ORDER BY i.created_at DESC
+ORDER BY i.issue_date DESC, i.created_at DESC
 LIMIT 100
 `
 
@@ -1272,7 +1320,8 @@ type ProjectInvoicesRow struct {
 	CreatedAt  time.Time
 }
 
-// Invoices that work, expenses or estimates of a project were billed to.
+// Invoices that work, expenses or estimates of a project were billed to, and
+// those its billing schedule made.
 func (q *Queries) ProjectInvoices(ctx context.Context, projectID uuid.UUID) ([]ProjectInvoicesRow, error) {
 	rows, err := q.db.Query(ctx, projectInvoices, projectID)
 	if err != nil {
@@ -1392,6 +1441,15 @@ func (q *Queries) ProjectList(ctx context.Context, arg ProjectListParams) ([]Pro
 		return nil, err
 	}
 	return items, nil
+}
+
+const projectUnlinkContracts = `-- name: ProjectUnlinkContracts :exec
+UPDATE contracts SET project_id = NULL, updated_at = now() WHERE project_id = $1::uuid
+`
+
+func (q *Queries) ProjectUnlinkContracts(ctx context.Context, projectID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, projectUnlinkContracts, projectID)
+	return err
 }
 
 const projectUpdate = `-- name: ProjectUpdate :one

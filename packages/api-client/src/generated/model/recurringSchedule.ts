@@ -56,6 +56,11 @@ export interface RecurringSchedule {
   notes: string;
   paymentTermsDays: number;
   /**
+     * Billing stops at the project's end date; nextRunDate is null once nothing is left
+     * @nullable
+     */
+  projectEndDate: string | null;
+  /**
      * The project this schedule bills, if any
      * @nullable
      */
